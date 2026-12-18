@@ -1,0 +1,209 @@
+{
+ "_comment": [
+  "Johnny agent config. PLACEHOLDERS marked TODO must be confirmed on the real robot:",
+  "servo id per joint, bus per joint, sign (+1/-1 so that +rad matches the MJCF joint axis), zero_ticks (servo ticks at MJCF q=0).",
+  "Joint limits are copied from johnny_e1.xml (unlimited joints get +-180 deg) and are enforced by the agent."
+ ],
+ "buses": {
+  "left": {
+   "port": "/dev/ttyUSB0",
+   "baud": 1000000,
+   "_note": "FE-URT-1 bus A: left leg + left arm (TODO confirm port; prefer /dev/serial/by-id/...)"
+  },
+  "right": {
+   "port": "/dev/ttyUSB1",
+   "baud": 1000000,
+   "_note": "FE-URT-1 bus B: right leg + right arm"
+  }
+ },
+ "ina226": {
+  "i2c_bus": 1,
+  "address": 64,
+  "shunt_ohm": 0.002,
+  "_note": "TODO confirm shunt resistor value"
+ },
+ "imu": {
+  "type": "bno085",
+  "i2c_bus": 1,
+  "address": 74,
+  "mount_rpy_deg": [
+   0,
+   0,
+   0
+  ],
+  "_note": "TODO mounting rotation into base_link frame"
+ },
+ "server": {
+  "ws_port": 8765,
+  "telemetry_hz": 20
+ },
+ "uart": {
+  "port": "/dev/serial0",
+  "baud": 921600,
+  "telemetry_hz": 10
+ },
+ "joints": [
+  {
+   "name": "left-hip-yaw",
+   "id": 1,
+   "bus": "left",
+   "sign": 1,
+   "zero_ticks": 2048,
+   "min_deg": -90.0,
+   "max_deg": 45.0
+  },
+  {
+   "name": "left-hip-roll",
+   "id": 2,
+   "bus": "left",
+   "sign": 1,
+   "zero_ticks": 2048,
+   "min_deg": -180.0,
+   "max_deg": 180.0
+  },
+  {
+   "name": "left-hip-pitch",
+   "id": 3,
+   "bus": "left",
+   "sign": 1,
+   "zero_ticks": 2048,
+   "min_deg": -120.0,
+   "max_deg": 37.0
+  },
+  {
+   "name": "left-knee",
+   "id": 4,
+   "bus": "left",
+   "sign": 1,
+   "zero_ticks": 2048,
+   "min_deg": -90.0,
+   "max_deg": 90.0
+  },
+  {
+   "name": "left-ankle-pitch",
+   "id": 5,
+   "bus": "left",
+   "sign": 1,
+   "zero_ticks": 2048,
+   "min_deg": -250.0,
+   "max_deg": 90.0
+  },
+  {
+   "name": "left-ankle-roll",
+   "id": 6,
+   "bus": "left",
+   "sign": 1,
+   "zero_ticks": 2048,
+   "min_deg": -30.0,
+   "max_deg": 60.0
+  },
+  {
+   "name": "left-arm-roll",
+   "id": 7,
+   "bus": "left",
+   "sign": 1,
+   "zero_ticks": 2048,
+   "min_deg": -180.0,
+   "max_deg": 180.0
+  },
+  {
+   "name": "left-arm-pitch",
+   "id": 8,
+   "bus": "left",
+   "sign": 1,
+   "zero_ticks": 2048,
+   "min_deg": -120.0,
+   "max_deg": 120.0
+  },
+  {
+   "name": "left-arm-elbow",
+   "id": 9,
+   "bus": "left",
+   "sign": 1,
+   "zero_ticks": 2048,
+   "min_deg": -120.0,
+   "max_deg": 120.0
+  },
+  {
+   "name": "right-hip-yaw",
+   "id": 10,
+   "bus": "right",
+   "sign": 1,
+   "zero_ticks": 2048,
+   "min_deg": -45.0,
+   "max_deg": 90.0
+  },
+  {
+   "name": "right-hip-roll",
+   "id": 11,
+   "bus": "right",
+   "sign": 1,
+   "zero_ticks": 2048,
+   "min_deg": -180.0,
+   "max_deg": 180.0
+  },
+  {
+   "name": "right-hip-pitch",
+   "id": 12,
+   "bus": "right",
+   "sign": 1,
+   "zero_ticks": 2048,
+   "min_deg": -120.0,
+   "max_deg": 37.0
+  },
+  {
+   "name": "right-knee",
+   "id": 13,
+   "bus": "right",
+   "sign": 1,
+   "zero_ticks": 2048,
+   "min_deg": -90.0,
+   "max_deg": 90.0
+  },
+  {
+   "name": "right-ankle-pitch",
+   "id": 14,
+   "bus": "right",
+   "sign": 1,
+   "zero_ticks": 2048,
+   "min_deg": -250.0,
+   "max_deg": 90.0
+  },
+  {
+   "name": "right-ankle-roll",
+   "id": 15,
+   "bus": "right",
+   "sign": 1,
+   "zero_ticks": 2048,
+   "min_deg": -60.0,
+   "max_deg": 30.0
+  },
+  {
+   "name": "right-arm-roll",
+   "id": 16,
+   "bus": "right",
+   "sign": 1,
+   "zero_ticks": 2048,
+   "min_deg": -180.0,
+   "max_deg": 180.0
+  },
+  {
+   "name": "right-arm-pitch",
+   "id": 17,
+   "bus": "right",
+   "sign": 1,
+   "zero_ticks": 2048,
+   "min_deg": -120.0,
+   "max_deg": 120.0
+  },
+  {
+   "name": "right-arm-elbow",
+   "id": 18,
+   "bus": "right",
+   "sign": 1,
+   "zero_ticks": 2048,
+   "min_deg": -120.0,
+   "max_deg": 120.0
+  }
+ ]
+}

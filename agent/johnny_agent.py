@@ -1,0 +1,413 @@
+#!/usr/bin/env python3
+"""johnny-agent — runs ON the Raspberry Pi. Owns the servo buses + sensors and speaks one JSON protocol over
+  * WebSocket  ws://<pi>:8765   (WiFi, default)
+  * UART       newline-delimited JSON on /dev/serial0 (dock fallback)
+
+Run on the Pi:   python3 johnny_agent.py                (real hardware, config: robot_config.json)
+Run on the Mac:  python3 johnny_agent.py --mock         (18 simulated STS3215 + INA226 + IMU)
+
+Protocol (every client message may carry "rid"; the reply echoes it):
+  -> {"cmd": "...", "rid": 7, ...}            <- {"type": "reply", "rid": 7, "ok": true, "result": ...}
+  <- {"type": "hello", ...}  on connect       <- {"type": "telemetry", ...} at telemetry_hz
+  <- {"type": "event", "event": "gesture_started|gesture_done|gesture_stopped|log", ...}
+Commands: ping, get_config, torque, set_position, set_joints, read_reg, read_all_regs, write_reg, set_zero,
+          update_joint, play_gesture, stop, scan
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import logging
+import math
+import os
+import threading
+import time
+from pathlib import Path
+
+import sts
+from sensors import INA226, BNO085, MockINA226, MockIMU, Unavailable
+
+log = logging.getLogger("johnny")
+HERE = Path(__file__).resolve().parent
+
+
+def min_jerk(u: float) -> float:
+    u = max(0.0, min(1.0, u))
+    return u * u * u * (10 - 15 * u + 6 * u * u)
+
+
+class Robot:
+    def __init__(self, cfg_path: Path, mock: bool):
+        self.cfg_path = cfg_path
+        self.cfg = json.loads(cfg_path.read_text())
+        self.mock = mock
+        self.joints = {j["name"]: j for j in self.cfg["joints"]}
+        self.by_id = {j["id"]: j for j in self.cfg["joints"]}
+        self.buses: dict[str, sts.StsBus] = {}
+        for bname, b in self.cfg["buses"].items():
+            ids = [j["id"] for j in self.cfg["joints"] if j["bus"] == bname]
+            try:
+                port = sts.MockSerial(ids) if mock else b["port"]
+                self.buses[bname] = sts.StsBus(port, b.get("baud", 1_000_000), name=bname)
+            except Exception as e:
+                log.error("bus %s (%s) unavailable: %s", bname, b.get("port"), e)
+        self.last_servo: dict[int, dict] = {}
+        if mock:
+            self.ina = MockINA226(lambda: sum(abs(s.get("current_ma", 0)) for s in self.last_servo.values()) / 1000)
+            self.imu = MockIMU()
+        else:
+            try:
+                c = self.cfg["ina226"]; self.ina = INA226(c["i2c_bus"], c["address"], c["shunt_ohm"])
+            except Exception as e:
+                self.ina = Unavailable(f"INA226: {e}")
+            try:
+                self.imu = BNO085(self.cfg["imu"]["address"])
+            except Exception as e:
+                self.imu = Unavailable(f"BNO085: {e}")
+        self.gesture_task: asyncio.Task | None = None
+        self.gesture_state = None
+
+    # ------------------------------------------------------------------ helpers
+    def bus_of(self, sid: int) -> sts.StsBus:
+        j = self.by_id.get(sid)
+        if j and j["bus"] in self.buses:
+            return self.buses[j["bus"]]
+        if len(self.buses) == 1:
+            return next(iter(self.buses.values()))
+        raise KeyError(f"servo {sid} is not in robot_config.json (add it, or pass 'bus')")
+
+    def clamp_q(self, j, q):
+        return max(math.radians(j["min_deg"]), min(math.radians(j["max_deg"]), q))
+
+    def q_to_ticks(self, j, q):
+        return sts.rad_to_ticks(self.clamp_q(j, q), j["zero_ticks"], j["sign"])
+
+    def save_cfg(self):
+        tmp = self.cfg_path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(self.cfg, indent=1)); os.replace(tmp, self.cfg_path)
+
+    # ------------------------------------------------------------------ telemetry (blocking, run in a thread)
+    def read_telemetry(self) -> dict:
+        servos = []
+        for bname, bus in self.buses.items():
+            ids = [j["id"] for j in self.cfg["joints"] if j["bus"] == bname]
+            fast = bus.sync_read(ids, 56, 15)
+            ctrl = bus.sync_read(ids, 40, 4)
+            for sid in ids:
+                j = self.by_id[sid]
+                f, c = fast.get(sid), ctrl.get(sid)
+                if f is None:
+                    servos.append(dict(id=sid, joint=j["name"], ok=False)); continue
+                u = lambda a, n=2, sb=None: sts.decode(int.from_bytes(f[a - 56:a - 56 + n], "little"), n, sb)
+                pos = u(56, 2, 15)
+                s = dict(id=sid, joint=j["name"], ok=True, ticks=pos,
+                         q=round(sts.ticks_to_rad(pos, j["zero_ticks"], j["sign"]), 4),
+                         speed=round(u(58, 2, 15) * 2 * math.pi / 4096 * j["sign"], 3),
+                         load=u(60, 2, 10) / 10.0, voltage=f[62 - 56] / 10.0, temp=f[63 - 56],
+                         status=f[65 - 56], moving=f[66 - 56], current_ma=round(u(69, 2, 15) * 6.5, 1))
+                if c is not None:
+                    goal = sts.decode(int.from_bytes(c[2:4], "little"), 2, 15)
+                    s.update(torque=c[0], goal_ticks=goal, q_goal=round(sts.ticks_to_rad(goal, j["zero_ticks"], j["sign"]), 4))
+                self.last_servo[sid] = s
+                servos.append(s)
+        return dict(type="telemetry", t=time.time(), servos=servos, power=self.ina.read(), imu=self.imu.read(),
+                    gesture=self.gesture_state, bus_errors={k: b.errors for k, b in self.buses.items()})
+
+    # ------------------------------------------------------------------ commands (blocking parts in threads)
+    def torque(self, ids, on: bool):
+        ids = [j["id"] for j in self.cfg["joints"]] if ids == "all" else ids
+        for bname, bus in self.buses.items():
+            mine = {i: bytes([1 if on else 0]) for i in ids if self.by_id.get(i, {}).get("bus") == bname}
+            bus.sync_write(40, mine)
+        return {"ids": ids, "on": on}
+
+    def set_position(self, sid, ticks=None, rad=None, deg=None, speed=0, acc=0, enable_torque=True):
+        j = self.by_id.get(sid)
+        if ticks is None:
+            if j is None:
+                raise ValueError("rad/deg need the servo in robot_config.json; send raw 'ticks' instead")
+            q = math.radians(deg) if deg is not None else rad
+            ticks = self.q_to_ticks(j, q)
+        ticks = int(max(0, min(4095, ticks)))
+        bus = self.bus_of(sid)
+        data = bytes([int(acc)]) + sts.encode(ticks, 2, 15) + b"\x00\x00" + int(speed).to_bytes(2, "little")
+        bus.write(sid, 41, data)
+        if enable_torque:
+            bus.write(sid, 40, b"\x01")
+        return {"id": sid, "goal_ticks": ticks}
+
+    def write_targets(self, q: dict[str, float], torque_on=False):
+        for bname, bus in self.buses.items():
+            per = {j["id"]: sts.encode(self.q_to_ticks(j, v), 2, 15)
+                   for n, v in q.items() if (j := self.joints.get(n)) and j["bus"] == bname}
+            if torque_on:
+                bus.sync_write(40, {i: b"\x01" for i in per})
+            bus.sync_write(42, per)
+
+    def read_all_regs(self, sid):
+        bus = self.bus_of(sid)
+        raw = bus.read(sid, 0, 71)
+        out = {}
+        for a, (name, size, acc, area, sb, desc) in sts.REGISTERS.items():
+            out[a] = sts.decode(int.from_bytes(raw[a:a + size], "little"), size, sb)
+        return out
+
+    def set_zero(self, sid, method="servo"):
+        j = self.by_id[sid]
+        bus = self.bus_of(sid)
+        if method == "servo":
+            # STS calibration: torque register = 128 -> the servo stores an offset so present position reads 2048
+            bus.write(sid, 40, bytes([128]))
+            time.sleep(0.1)
+            j["zero_ticks"] = 2048
+        else:  # software: remember the current raw ticks as q = 0 in robot_config.json
+            j["zero_ticks"] = bus.read_reg(sid, 56)
+        self.save_cfg()
+        return {"id": sid, "method": method, "zero_ticks": j["zero_ticks"], "present": bus.read_reg(sid, 56)}
+
+    def scan(self, bus_name):
+        bus = self.buses[bus_name]
+        return [i for i in range(0, 254) if bus.ping(i)]
+
+    def current_q(self):
+        return {s["joint"]: s["q"] for s in self.last_servo.values() if s.get("ok")}
+
+    # ------------------------------------------------------------------ gesture player (runs on the Pi)
+    async def play_gesture(self, g: dict, emit):
+        if self.gesture_task and not self.gesture_task.done():
+            self.gesture_task.cancel()
+        self.gesture_task = asyncio.create_task(self._play(g, emit))
+        return {"name": g.get("name"), "keyframes": len(g.get("keyframes", []))}
+
+    async def _play(self, g, emit):
+        hz = 50
+        kfs = sorted(g["keyframes"], key=lambda k: k["t"])
+        lead = float(g.get("lead_in", 1.0))
+        start_q = self.current_q()
+        names = [n for n in self.joints if any(n in k["q"] for k in kfs)]
+        # timeline: current pose at 0, then keyframes shifted by the lead-in; missing joints hold their last value
+        times, poses, last = [0.0], [dict(start_q)], dict(start_q)
+        for k in kfs:
+            last = {**last, **k["q"]}
+            times.append(lead + float(k["t"])); poses.append(dict(last))
+        total = times[-1]
+        loops = int(g.get("loops", 1))
+        await asyncio.to_thread(self.torque, [self.joints[n]["id"] for n in names], True)
+        await emit(dict(type="event", event="gesture_started", name=g.get("name"), duration=total))
+        try:
+            for loop in range(loops):
+                t0 = time.monotonic()
+                while True:
+                    t = time.monotonic() - t0
+                    if t > total:
+                        break
+                    i = max(0, min(len(times) - 2, next((k for k in range(len(times) - 1) if t < times[k + 1]), len(times) - 2)))
+                    u = min_jerk((t - times[i]) / max(1e-6, times[i + 1] - times[i]))
+                    q = {n: poses[i].get(n, poses[i + 1].get(n, 0.0)) * (1 - u) + poses[i + 1].get(n, poses[i].get(n, 0.0)) * u
+                         for n in names}
+                    self.gesture_state = dict(name=g.get("name"), t=round(t, 3), duration=total, loop=loop)
+                    await asyncio.to_thread(self.write_targets, q)
+                    await asyncio.sleep(max(0.0, 1 / hz - (time.monotonic() - t0 - t)))
+                if loops > 1:
+                    times[0], poses[0] = 0.0, dict(poses[-1])
+            await emit(dict(type="event", event="gesture_done", name=g.get("name")))
+        except asyncio.CancelledError:
+            await emit(dict(type="event", event="gesture_stopped", name=g.get("name")))
+            raise
+        finally:
+            self.gesture_state = None
+
+    def stop(self):
+        if self.gesture_task and not self.gesture_task.done():
+            self.gesture_task.cancel()
+        # hold where we are
+        q = self.current_q()
+        self.write_targets(q)
+        return {"held": len(q)}
+
+
+class Agent:
+    def __init__(self, robot: Robot):
+        self.robot = robot
+        self.clients: set = set()  # objects with async send(str) and .hz
+
+    def hello(self):
+        return dict(type="hello", agent="johnny-agent", version=1, mock=self.robot.mock,
+                    config=self.robot.cfg, registers={a: dict(name=r[0], size=r[1], access=r[2], area=r[3],
+                                                              signed=r[4] is not None, desc=r[5])
+                                                      for a, r in sts.REGISTERS.items()},
+                    status_bits=sts.STATUS_BITS)
+
+    async def emit(self, msg):
+        data = json.dumps(msg)
+        for c in list(self.clients):
+            try:
+                await c.send(data)
+            except Exception:
+                self.clients.discard(c)
+
+    async def handle(self, msg: dict):
+        r = self.robot
+        cmd = msg.get("cmd")
+        th = asyncio.to_thread
+        if cmd == "ping":
+            return {"pong": time.time(), "mock": r.mock}
+        if cmd == "get_config":
+            return r.cfg
+        if cmd == "torque":
+            return await th(r.torque, msg.get("ids", "all"), bool(msg["on"]))
+        if cmd == "set_position":
+            return await th(r.set_position, int(msg["id"]), msg.get("ticks"), msg.get("rad"), msg.get("deg"),
+                            msg.get("speed", 0), msg.get("acc", 0), msg.get("enable_torque", True))
+        if cmd == "set_joints":
+            await th(r.write_targets, msg["q"], bool(msg.get("torque_on", True)))
+            return {"n": len(msg["q"])}
+        if cmd == "read_reg":
+            sid = int(msg["id"]); return {"addr": msg["addr"], "value": await th(r.bus_of(sid).read_reg, sid, int(msg["addr"]))}
+        if cmd == "read_all_regs":
+            return await th(r.read_all_regs, int(msg["id"]))
+        if cmd == "write_reg":
+            sid = int(msg["id"]); await th(r.bus_of(sid).write_reg, sid, int(msg["addr"]), int(msg["value"]))
+            return {"written": True}
+        if cmd == "set_zero":
+            return await th(r.set_zero, int(msg["id"]), msg.get("method", "servo"))
+        if cmd == "update_joint":
+            j = r.joints[msg["name"]]
+            for k in ("id", "bus", "sign", "zero_ticks", "min_deg", "max_deg"):
+                if k in msg.get("fields", {}):
+                    j[k] = msg["fields"][k]
+            r.by_id = {jj["id"]: jj for jj in r.cfg["joints"]}
+            r.save_cfg()
+            return j
+        if cmd == "play_gesture":
+            return await r.play_gesture(msg["gesture"], self.emit)
+        if cmd == "stop":
+            return await th(r.stop)
+        if cmd == "scan":
+            return {b: await th(r.scan, b) for b in ([msg["bus"]] if msg.get("bus") else r.buses)}
+        raise ValueError(f"unknown cmd {cmd!r}")
+
+    async def on_message(self, client, text: str):
+        try:
+            msg = json.loads(text)
+        except json.JSONDecodeError:
+            return
+        rid = msg.get("rid")
+        try:
+            res = await self.handle(msg)
+            reply = dict(type="reply", rid=rid, ok=True, result=res)
+        except Exception as e:
+            log.warning("cmd %s failed: %s", msg.get("cmd"), e)
+            reply = dict(type="reply", rid=rid, ok=False, error=f"{type(e).__name__}: {e}")
+        try:
+            await client.send(json.dumps(reply))
+        except Exception:
+            pass
+
+    async def telemetry_loop(self, hz: float):
+        n = 0
+        while True:
+            t0 = time.monotonic()
+            try:
+                tel = await asyncio.to_thread(self.robot.read_telemetry)
+                data = json.dumps(tel)
+                for c in list(self.clients):
+                    if n % max(1, round(hz / c.hz)) == 0:
+                        try:
+                            await c.send(data)
+                        except Exception:
+                            self.clients.discard(c)
+            except Exception as e:
+                log.exception("telemetry: %s", e)
+            n += 1
+            await asyncio.sleep(max(0.0, 1 / hz - (time.monotonic() - t0)))
+
+
+class WsClient:
+    def __init__(self, ws, hz):
+        self.ws, self.hz = ws, hz
+
+    async def send(self, s):
+        await self.ws.send(s)
+
+
+class UartClient:
+    """Newline-delimited JSON over the Pi UART (dock). Reader runs in a thread."""
+
+    def __init__(self, port, baud, hz, agent: Agent, loop):
+        import serial
+        self.ser = serial.Serial(port, baud, timeout=0.5)
+        self.hz, self.agent, self.loop = hz, agent, loop
+        self.wlock = threading.Lock()
+        threading.Thread(target=self._reader, daemon=True).start()
+
+    async def send(self, s):
+        await asyncio.to_thread(self._write, s)
+
+    def _write(self, s):
+        with self.wlock:
+            self.ser.write(s.encode() + b"\n")
+
+    def _reader(self):
+        buf = b""
+        while True:
+            buf += self.ser.read(self.ser.in_waiting or 1)
+            while b"\n" in buf:
+                line, buf = buf.split(b"\n", 1)
+                line = line.strip()
+                if line == b'{"cmd":"hello"}':
+                    asyncio.run_coroutine_threadsafe(self.send(json.dumps(self.agent.hello())), self.loop)
+                elif line:
+                    asyncio.run_coroutine_threadsafe(self.agent.on_message(self, line.decode(errors="replace")), self.loop)
+
+
+async def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config", default=str(HERE / "robot_config.json"))
+    ap.add_argument("--mock", action="store_true", help="simulated servos + sensors (no hardware)")
+    ap.add_argument("--host", default="0.0.0.0")
+    ap.add_argument("--port", type=int)
+    ap.add_argument("--uart", help="also serve on this serial port (dock), e.g. /dev/serial0")
+    ap.add_argument("--no-uart", action="store_true")
+    a = ap.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    import websockets
+
+    robot = Robot(Path(a.config), a.mock)
+    agent = Agent(robot)
+    cfg = robot.cfg
+    port = a.port or cfg["server"]["ws_port"]
+    hz = cfg["server"]["telemetry_hz"]
+
+    async def ws_handler(ws):
+        c = WsClient(ws, hz)
+        await ws.send(json.dumps(agent.hello()))
+        agent.clients.add(c)
+        log.info("client connected: %s", ws.remote_address)
+        try:
+            async for text in ws:
+                await agent.on_message(c, text)
+        finally:
+            agent.clients.discard(c)
+            log.info("client left: %s", ws.remote_address)
+
+    uart_port = a.uart or (None if (a.no_uart or a.mock) else cfg.get("uart", {}).get("port"))
+    if uart_port and os.path.exists(uart_port):
+        try:
+            agent.clients.add(UartClient(uart_port, cfg["uart"]["baud"], cfg["uart"]["telemetry_hz"], agent,
+                                         asyncio.get_running_loop()))
+            log.info("UART link on %s", uart_port)
+        except Exception as e:
+            log.error("UART %s: %s", uart_port, e)
+
+    async with websockets.serve(ws_handler, a.host, port, max_size=8 * 2**20):
+        log.info("johnny-agent %s on ws://%s:%d  (%d Hz telemetry)", "MOCK" if a.mock else "", a.host, port, hz)
+        await agent.telemetry_loop(hz)
+
+
+if __name__ == "__main__":
+    try:
+        asyncio.run(main())
+    except KeyboardInterrupt:
+        pass
