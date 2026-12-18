@@ -26,3 +26,15 @@ bus.sync_write(42, {1: sts.encode(1000, 2, 15), 2: sts.encode(1100, 2, 15)})
 assert bus.read_reg(2, 42) == 1100
 bus.write(3, 40, bytes([128])); assert bus.read_reg(3, 56) == 2048  # calibration
 print("all agent tests passed")
+
+# targets outside the servo's travel are clamped to 0..4095 (never a negative / multi-turn goal)
+import json, tempfile
+sys.argv = ["x"]
+import johnny_agent
+cfg = json.loads((Path(__file__).resolve().parents[1] / "agent" / "robot_config.json").read_text())
+with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+    json.dump(cfg, f)
+robot = johnny_agent.Robot(Path(f.name), mock=True)
+ank = robot.joints["left-ankle-pitch"]
+assert robot.q_to_ticks(ank, math.radians(-240)) == 0 and 0 <= robot.q_to_ticks(ank, math.radians(80)) <= 4095
+print("clamp test passed")

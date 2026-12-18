@@ -116,7 +116,9 @@ class Robot:
         return max(math.radians(j["min_deg"]), min(math.radians(j["max_deg"]), q))
 
     def q_to_ticks(self, j, q):
-        return sts.rad_to_ticks(self.clamp_q(j, q), j["zero_ticks"], j["sign"])
+        # clamp to the joint limits, then to the servo's single-turn travel (0..4095) so nothing is ever sent
+        # as a negative / multi-turn goal
+        return max(0, min(4095, sts.rad_to_ticks(self.clamp_q(j, q), j["zero_ticks"], j["sign"])))
 
     def save_cfg(self):
         tmp = self.cfg_path.with_suffix(".tmp")
