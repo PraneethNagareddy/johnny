@@ -107,4 +107,6 @@ tests/            test_agent.py (protocol + mock bus)
 .venv/bin/python tests/test_agent.py          # STS packets, sign-magnitude, mock bus incl. missing servo, calibration
 .venv/bin/python studio/model_export.py       # re-export + FK check vs MuJoCo (prints max error, ~1e-15 m)
 .venv/bin/python studio/physics.py gestures/wave.gesture.json
+.venv/bin/python tests/smoke_ui.py [--webkit]  # with the server running: 11 end-to-end UI flows against the mock robot
+.venv/bin/python scripts/make_gestures.py      # rebuild + physics-validate the starter gesture library
 ```
