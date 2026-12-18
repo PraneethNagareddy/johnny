@@ -102,12 +102,12 @@ const qmul = (a, b) => [a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3], a[0]*b[1]+a[1]*
                         a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1], a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]];
 const qrot = (q, v) => qmul(qmul(q, [0, ...v]), [q[0], -q[1], -q[2], -q[3]]).slice(1);
 const vadd = (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]], vsub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
-function fk(model, q) {
+function fk(model, q, root) {
   const P = [], Q = [], A = {};
   model.bodies.forEach((b, i) => {
     let p, r;
     if (i === 0) { P[0] = [0, 0, 0]; Q[0] = [1, 0, 0, 0]; return; }
-    if (i === 1) { p = model.rootPos; r = model.rootQuat; }
+    if (i === 1) { p = root ? root.slice(0, 3) : model.rootPos; r = root ? root.slice(3, 7) : model.rootQuat; }
     else { p = vadd(P[b.parent], qrot(Q[b.parent], b.pos)); r = qmul(Q[b.parent], b.quat); }
     if (b.joint >= 0) {
       const j = model.joints[b.joint], a = q[j.name] || 0;
@@ -148,8 +148,8 @@ class RobotView {
     }
     scene.add(this.tilt);
   }
-  setPose(q) {
-    const { P, Q, A } = fk(this.model, q);
+  setPose(q, root) {
+    const { P, Q, A } = fk(this.model, q, root);
     this.bodies.forEach((g, i) => { g.position.fromArray(P[i]); g.quaternion.set(Q[i][1], Q[i][2], Q[i][3], Q[i][0]); });
     this.anchors = A; return A;
   }
@@ -287,7 +287,7 @@ function renderLabels() {
     labels[j.name].visible = on;
     el.classList.toggle('sel', S.popJoint === j.name || S.selected === j.name);
     if (S.mode === 'pose') {
-      el.innerHTML = `${short(j.name)} <small>${fmt(deg(S.simQ[j.name] || 0))}°</small>`; el.className = el.className.replace(' dead', '');
+      el.innerHTML = `${short(j.name)} <small>${fmt(deg((S.shownQ || S.simQ)[j.name] || 0))}°</small>`; el.className = el.className.replace(' dead', '');
       el.style.borderLeftColor = S.selected === j.name ? '#4aa3ff' : '#6b7785'; mk.material.color.set(S.selected === j.name ? 0x4aa3ff : 0x8592a0);
       continue;
     }
@@ -483,12 +483,39 @@ function stepSimPlay() {
   for (const j of S.model.joints) { const a = p.poses[i][j.name] ?? 0, b = p.poses[i + 1][j.name] ?? a; S.simQ[j.name] = a + (b - a) * u; }
   syncSliders(); $('#g-progress div').style.width = (100 * t / T) + '%';
 }
+$('#g-physics').onclick = async () => {
+  const g = gestureFile(); if (!g.keyframes.length) return toast('add keyframes first', true);
+  $('#g-physics').disabled = true; $('#g-physics').textContent = '⚖ simulating…';
+  try {
+    const r = await call('studio.simulate', { gesture: g, start_q: { ...S.simQ } });
+    S.physPlay = { t0: performance.now(), r, startQ: { ...S.simQ } }; S.simPlay = null; renderPhysics(r);
+  } finally { $('#g-physics').disabled = false; $('#g-physics').textContent = '⚖ Physics check'; }
+};
+function renderPhysics(r) {
+  const box = $('#g-physics-res'); box.classList.remove('hidden');
+  const v = r.fell ? `<span class="bad">✗ Falls at t = ${fmt(r.fell_at, 2)} s</span>`
+    : (r.too_fast.length ? `<span class="warn">⚠ Stays up, but faster than the servos can move</span>` : `<span class="ok">✓ Stays upright</span>`);
+  const top = Object.entries(r.peak_torque).slice(0, 6);
+  box.innerHTML = `<div class="verdict">${v}</div>
+    max torso tilt ${fmt(r.max_tilt)}° · height drop ${fmt(r.height_drop * 1000, 0)} mm · foot slip ${fmt(r.slip * 1000, 0)} mm · ${fmt(r.duration, 1)} s
+    ${r.too_fast.length ? `<div class="warn">needs > 4.7 rad/s: ${r.too_fast.map(short).join(', ')} — lengthen those keyframes</div>` : ''}
+    ${r.saturated.length ? `<div class="hint">at the 3 N·m torque limit (normal for fast moves, watch it on legs): ${r.saturated.map(short).join(', ')}</div>` : ''}
+    <div class="bars">${top.map(([n, t]) => `<span>${short(n)}</span><div class="bar"><i class="${t >= 0.98 * r.torque_limit ? 'sat' : ''}" style="width:${Math.min(100, 100 * t / r.torque_limit)}%"></i></div><span>${fmt(t, 2)} N·m</span>`).join('')}</div>
+    <div class="hint">MuJoCo, johnny_e1.xml, kp 17 · 3 N·m · damping 0.64. Replaying in the viewport (with body motion).</div>`;
+}
+function stepPhysPlay() {
+  const p = S.physPlay; if (!p) return null;
+  const t = (performance.now() - p.t0) / 1000, k = Math.floor(t * p.r.fps);
+  if (k >= p.r.frames.length) { S.physPlay = null; $('#g-progress div').style.width = '100%'; return null; }
+  $('#g-progress div').style.width = (100 * k / p.r.frames.length) + '%';
+  return p.r.frames[k];
+}
 $('#g-play-robot').onclick = async () => {
   const g = gestureFile(); if (!g.keyframes.length) return toast('add keyframes first', true);
   if (!confirm(`Play “${g.name}” (${fmt(g.lead_in + g.keyframes.at(-1).t, 1)} s) on the REAL robot?`)) return;
   S.gestureRobot = true; await call('play_gesture', { gesture: g }, 'playing on robot');
 };
-$('#g-stop').onclick = () => { S.simPlay = null; if (S.link === 'connected') call('stop', {}, 'stopped'); };
+$('#g-stop').onclick = () => { S.simPlay = null; S.physPlay = null; if (S.link === 'connected') call('stop', {}, 'stopped'); };
 $('#g-save').onclick = async () => { const r = await call('studio.save_gesture', { gesture: gestureFile() }); toast(`saved gestures/${r.file}`); refreshGestureFiles(r.file); };
 $('#g-files').onchange = async e => { if (!e.target.value) return; loadGesture(await call('studio.load_gesture', { file: e.target.value })); };
 $('#g-delete').onclick = async () => { const f = $('#g-files').value; if (!f || !confirm(`Delete ${f}?`)) return; await call('studio.delete_gesture', { file: f }, 'deleted'); refreshGestureFiles(); };
@@ -534,14 +561,15 @@ async function boot() {
   $('#view-mode-badge').textContent = `${model.source.split('/').pop()} · ${model.joints.length} joints · ${model.geoms.length} meshes`;
   connectUI(); resize(); loop();
 }
-let lastUi = 0;
+let lastUi = 0, physFrame = null;
 function loop() {
   requestAnimationFrame(loop);
   stepSimPlay();
   const rq = robotQ(), haveRobot = Object.keys(rq).length > 0;
   let A;
   if (S.mode === 'telemetry') { A = main.setPose(haveRobot ? rq : S.simQ); ghost.tilt.visible = false; }
-  else { A = main.setPose(S.simQ); ghost.tilt.visible = haveRobot && $('#opt-ghost').checked; if (ghost.tilt.visible) ghost.setPose(rq); }
+  else if ((physFrame = stepPhysPlay())) { A = main.setPose(physFrame.q, physFrame.root); S.shownQ = physFrame.q; ghost.tilt.visible = false; }
+  else { S.shownQ = null; A = main.setPose(S.simQ); ghost.tilt.visible = haveRobot && $('#opt-ghost').checked; if (ghost.tilt.visible) ghost.setPose(rq); }
   placeMarkers(A);
   const imu = S.tel?.imu;
   if ($('#opt-imu').checked && imu?.ok && S.mode === 'telemetry') { main.tilt.rotation.set(rad(imu.rpy_deg[1]), 0, -rad(imu.rpy_deg[0])); }
@@ -551,3 +579,4 @@ function loop() {
   controls.update(); renderer.render(scene, camera); labelR.render(scene, camera);
 }
 boot().catch(e => { console.error(e); toast('boot failed: ' + e.message, true); });
+window.studio = { openServo, setMode, selectSlider, loadGesture, gestureFile, call };

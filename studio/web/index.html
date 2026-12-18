@@ -103,7 +103,8 @@
         </div>
         <div id="g-timeline"></div>
         <div class="row-btns">
-          <button id="g-play-sim">▶ Play in sim</button>
+          <button id="g-play-sim" title="kinematic preview (no gravity)">▶ Play in sim</button>
+          <button id="g-physics" title="MuJoCo with gravity, servo limits and the floor: does Johnny stay up?">⚖ Physics check</button>
           <button id="g-play-robot" class="accent">▶ Play on robot</button>
           <button id="g-stop" class="warn">■ Stop</button>
         </div>
@@ -114,6 +115,7 @@
           <button id="g-new" class="small ghost">New</button>
         </div>
         <div id="g-progress"><div></div></div>
+        <div id="g-physics-res" class="hidden"></div>
       </div>
     </div>
   </aside>

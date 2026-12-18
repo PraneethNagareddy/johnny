@@ -1,0 +1,4 @@
+#!/bin/zsh
+# Launches johnny_studio.py from the project folder this .app sits in.
+HERE="$(cd "$(dirname "$0")/../../.." && pwd)"
+exec "$HERE/.venv/bin/python" "$HERE/johnny_studio.py" >> "$HERE/studio/cache/studio.log" 2>&1

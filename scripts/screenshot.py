@@ -23,6 +23,7 @@ async def main():
         logs = []
         pg.on("console", lambda m: logs.append(f"{m.type}: {m.text}"))
         pg.on("pageerror", lambda e: logs.append(f"PAGEERROR: {e}"))
+        pg.on("dialog", lambda d: asyncio.ensure_future(d.accept()))
         await pg.goto(a.url)
         await pg.wait_for_function("window.S && window.S.model", timeout=30000)
         await asyncio.sleep(1)

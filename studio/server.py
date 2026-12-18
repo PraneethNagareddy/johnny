@@ -212,6 +212,9 @@ class Studio:
             p.write_text(json.dumps(g, indent=1)); return {"file": p.name, "path": str(p)}
         if c == "load_gesture":
             return json.loads((GESTURES / Path(msg["file"]).name).read_text())
+        if c == "simulate":
+            import physics
+            return await asyncio.to_thread(physics.simulate, msg["gesture"], msg.get("start_q", {}))
         if c == "delete_gesture":
             (GESTURES / Path(msg["file"]).name).unlink(); return {}
         raise ValueError(f"unknown studio cmd {c}")
@@ -276,8 +279,7 @@ class Studio:
         return app
 
 
-def run(port=8710, autoconnect=True):
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+def make_app(autoconnect=True):
     studio = Studio()
     app = studio.app()
 
@@ -285,7 +287,29 @@ def run(port=8710, autoconnect=True):
         if autoconnect and studio.settings().get("autoconnect"):
             await studio.link.connect(studio.settings()["target"])
     app.on_startup.append(startup)
-    web.run_app(app, host="127.0.0.1", port=port, print=lambda *a: log.info("Johnny Studio on http://127.0.0.1:%d", port))
+    return app
+
+
+def run(port=8710):
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    web.run_app(make_app(), host="127.0.0.1", port=port,
+                print=lambda *a: log.info("Johnny Studio on http://127.0.0.1:%d", port))
+
+
+def start_in_thread(port=8710) -> threading.Event:
+    """Run the server on a background thread (for the desktop window). Returns an event set once it listens."""
+    ready = threading.Event()
+
+    def target():
+        loop = asyncio.new_event_loop(); asyncio.set_event_loop(loop)
+        runner = web.AppRunner(make_app())
+        loop.run_until_complete(runner.setup())
+        loop.run_until_complete(web.TCPSite(runner, "127.0.0.1", port).start())
+        ready.set()
+        loop.run_forever()
+
+    threading.Thread(target=target, daemon=True, name="studio-server").start()
+    return ready
 
 
 if __name__ == "__main__":

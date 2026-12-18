@@ -133,3 +133,11 @@ code { background: var(--bg); padding: 0 4px; border-radius: 3px; font-size: 11p
   border-radius: 8px; opacity: 0; transition: opacity .2s; z-index: 50; pointer-events: none; max-width: 70%; }
 #toast.show { opacity: 1; }
 #toast.err { border-color: var(--bad); color: #ffb3b1; }
+
+#g-physics-res { margin-top: 10px; font-size: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+#g-physics-res .verdict { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+#g-physics-res .ok { color: var(--ok); } #g-physics-res .bad { color: var(--bad); } #g-physics-res .warn { color: var(--warn); }
+#g-physics-res .bars { display: grid; grid-template-columns: 100px 1fr 64px; gap: 2px 8px; align-items: center; margin-top: 6px; }
+#g-physics-res .bar { height: 6px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+#g-physics-res .bar i { display: block; height: 100%; background: var(--accent); }
+#g-physics-res .bar i.sat { background: var(--warn); }
