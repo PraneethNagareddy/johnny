@@ -95,6 +95,7 @@
         <button id="btn-pose-zero" class="small ghost">All zero</button>
         <button id="btn-pose-from-robot" class="small ghost" title="Copy the robot's measured joint angles into the sliders">From robot</button>
         <button id="btn-teach" class="small ghost" title="Torque off so you can pose Johnny by hand, then 'From robot'">Teach (torque off)</button>
+        <button id="btn-demo" class="small ghost" title="Record the robot's motion while you move it by hand (torque off), then turn it into keyframes">● Record demo</button>
         <button id="btn-mirror-lr" class="small ghost" title="copy the left side onto the right, mirrored">Mirror L→R</button>
         <button id="btn-mirror-rl" class="small ghost" title="copy the right side onto the left, mirrored">Mirror R→L</button>
       </div>
@@ -136,6 +137,8 @@
     <button id="sp-close" class="ghost small">✕</button>
   </div>
   <div class="pop-live" id="sp-live"></div>
+  <div class="pop-chart"><canvas id="sp-chart" height="70"></canvas>
+    <div class="chart-key"><span class="k1">position°</span><span class="k2">goal°</span><span class="k3">current mA</span><span class="hint">last 20 s</span></div></div>
   <div class="pop-tabs">
     <button data-tab="pos" class="active">Set position</button>
     <button data-tab="reg">Registers</button>

@@ -151,3 +151,9 @@ button.rec { border-color: var(--bad); color: #ff8b88; }
 #btn-estop { background: #5a1513; border-color: #a3302c; color: #ffd0ce; font-weight: 700; letter-spacing: .5px; }
 #btn-estop:hover { background: #7a1c19; }
 #latency { color: var(--fg3); font-size: 11px; min-width: 36px; font-variant-numeric: tabular-nums; }
+
+.pop-chart { padding: 6px 12px 0; border-bottom: 1px solid var(--line); }
+#sp-chart { width: 100%; height: 70px; display: block; }
+.chart-key { display: flex; gap: 12px; font-size: 10.5px; padding: 2px 0 6px; }
+.chart-key .k1 { color: #4aa3ff; } .chart-key .k2 { color: #8592a0; } .chart-key .k3 { color: #e3a33a; }
+.chart-key .hint { margin-left: auto; }

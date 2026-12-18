@@ -16,7 +16,7 @@ const S = {
   mode: 'telemetry', model: null, robotCfg: null, registers: null, statusBits: {},
   tel: null, telById: {}, telByJoint: {}, link: 'disconnected', target: '', mock: false,
   simQ: {}, selected: null, gesture: { name: 'wave', keyframes: [] }, activeKf: -1,
-  powerHist: [], simPlay: null, metric: 'temp',
+  powerHist: [], hist: {}, simPlay: null, metric: 'temp',
 };
 window.S = S; // handy in devtools
 
@@ -228,6 +228,12 @@ function updateLegend() {
 function onTelemetry(t) {
   S.tel = t; S.telById = {}; S.telByJoint = {};
   for (const s of t.servos) { S.telById[s.id] = s; S.telByJoint[s.joint] = s; }
+  const now = performance.now() / 1000;
+  for (const sv of t.servos) if (sv.ok) {
+    const h = (S.hist[sv.joint] ||= []); h.push([now, deg(sv.q), sv.torque ? deg(sv.q_goal) : null, sv.current_ma]);
+    while (h.length && h[0][0] < now - 20) h.shift();
+  }
+  if (S.demo) S.demo.samples.push([now, robotQ()]);
   if (t.power?.ok) { S.powerHist.push(t.power.power_w); if (S.powerHist.length > 300) S.powerHist.shift(); }
   if (S.gestureRobot && t.gesture) $('#g-progress div').style.width = (100 * t.gesture.t / t.gesture.duration) + '%';
   if (S.popJoint) updatePopLive();
@@ -366,6 +372,25 @@ function updatePopLive() {
     (s?.ok && s.status ? `<div style="grid-column: span 4;color:var(--bad)">error bits: ${statusText(s.status)}</div>` : '');
 }
 const popId = () => cfgJoint(S.popJoint)?.id;
+function drawPopChart() {
+  const cv = $('#sp-chart'); if (!cv || !S.popJoint) return;
+  const ctx = cv.getContext('2d'), dpr = devicePixelRatio;
+  const w = cv.width = cv.clientWidth * dpr, h = cv.height = 70 * dpr; ctx.clearRect(0, 0, w, h);
+  const d = S.hist[S.popJoint] || []; if (d.length < 2) return;
+  const now = performance.now() / 1000, X = t => (1 - (now - t) / 20) * w;
+  const angs = d.flatMap(r => r[2] === null ? [r[1]] : [r[1], r[2]]);
+  let lo = Math.min(...angs), hi = Math.max(...angs); if (hi - lo < 10) { const m = (hi + lo) / 2; lo = m - 5; hi = m + 5; }
+  const Y = v => h - 4 * dpr - (v - lo) / (hi - lo) * (h - 8 * dpr);
+  const cmax = Math.max(100, ...d.map(r => Math.abs(r[3]))), YC = v => h - 2 * dpr - Math.abs(v) / cmax * (h - 4 * dpr);
+  const line = (col, f, dash) => { ctx.strokeStyle = col; ctx.lineWidth = 1.5 * dpr; ctx.setLineDash(dash ? [4 * dpr, 3 * dpr] : []); ctx.beginPath();
+    let pen = false; for (const r of d) { const y = f(r); if (y === null) { pen = false; continue; } pen ? ctx.lineTo(X(r[0]), y) : ctx.moveTo(X(r[0]), y); pen = true; } ctx.stroke(); };
+  line('rgba(227,163,58,.55)', r => YC(r[3]));
+  line('#8592a0', r => r[2] === null ? null : Y(r[2]), true);
+  line('#4aa3ff', r => Y(r[1]));
+  ctx.setLineDash([]); ctx.fillStyle = '#6b7785'; ctx.font = `${10 * dpr}px sans-serif`;
+  ctx.fillText(`${fmt(hi, 0)}°`, 2, 10 * dpr); ctx.fillText(`${fmt(lo, 0)}°`, 2, h - 3 * dpr);
+  ctx.textAlign = 'right'; ctx.fillText(`${fmt(cmax, 0)} mA`, w - 2, 10 * dpr); ctx.textAlign = 'left';
+}
 $('#sp-close').onclick = () => { $('#servo-pop').classList.add('hidden'); S.popJoint = null; };
 $$('.pop-tabs button').forEach(b => b.onclick = () => {
   $$('.pop-tabs button').forEach(x => x.classList.toggle('active', x === b));
@@ -483,6 +508,43 @@ function mirrorPose(from) {
 }
 $('#btn-mirror-lr').onclick = () => mirrorPose('left');
 $('#btn-mirror-rl').onclick = () => mirrorPose('right');
+
+// record by demonstration: sample the robot while it is moved by hand, then keep only the poses needed to
+// reproduce the motion within `tol` (Ramer-Douglas-Peucker over all joints, max-norm, in radians).
+function rdp(samples, tol) {
+  const keep = new Set([0, samples.length - 1]);
+  const names = Object.keys(samples[0][1]);
+  const rec = (a, b) => {
+    let worst = 0, idx = -1; const [ta, qa] = samples[a], [tb, qb] = samples[b];
+    for (let i = a + 1; i < b; i++) {
+      const [t, q] = samples[i], u = (t - ta) / (tb - ta);
+      const e = Math.max(...names.map(n => Math.abs(q[n] - (qa[n] + (qb[n] - qa[n]) * u))));
+      if (e > worst) { worst = e; idx = i; }
+    }
+    if (worst > tol) { keep.add(idx); rec(a, idx); rec(idx, b); }
+  };
+  rec(0, samples.length - 1);
+  return [...keep].sort((x, y) => x - y).map(i => samples[i]);
+}
+$('#btn-demo').onclick = async () => {
+  if (!S.demo) {
+    if (S.link !== 'connected') return toast('connect to the robot first', true);
+    if (!confirm('Record demo: torque goes OFF on all servos (support Johnny!). Move the limbs by hand, then press “■ Stop demo”.')) return;
+    await call('torque', { ids: 'all', on: false });
+    S.demo = { samples: [] }; $('#btn-demo').textContent = '■ Stop demo'; $('#btn-demo').classList.add('rec');
+    toast('recording — move Johnny by hand', false, 4000); return;
+  }
+  const smp = S.demo.samples.filter(s => Object.keys(s[1]).length); S.demo = null;
+  $('#btn-demo').textContent = '● Record demo'; $('#btn-demo').classList.remove('rec');
+  if (smp.length < 5) return toast('too short', true);
+  const kept = rdp(smp, rad(3)).slice(1);   // first sample = start pose (the player's lead-in moves there)
+  const t0 = smp[0][0];
+  let prev = 0;
+  S.gesture = { name: 'demo ' + new Date().toTimeString().slice(0, 5), keyframes: kept.map(([t, q]) => {
+    const tt = t - t0, dt = Math.max(0.1, +(tt - prev).toFixed(2)); prev = tt; return { dt, q: { ...q } }; }) };
+  $('#g-name').value = S.gesture.name; S.activeKf = -1; renderTimeline();
+  toast(`demo: ${smp.length} samples → ${kept.length} keyframes (3° tolerance). Run ⚖ Physics check before playing.`, false, 7000);
+};
 
 // ------------------------------------------------------------------ gestures
 function kfTimes() { let t = 0; return S.gesture.keyframes.map(k => (t += k.dt)); }
@@ -667,7 +729,7 @@ function loop() {
   if ($('#opt-imu').checked && imu?.ok && S.mode === 'telemetry') { main.tilt.rotation.set(rad(imu.rpy_deg[1]), 0, -rad(imu.rpy_deg[0])); }
   else main.tilt.rotation.set(0, 0, 0);
   const now = performance.now();
-  if (now - lastUi > 100) { lastUi = now; renderTelemetry(); renderLabels(); }
+  if (now - lastUi > 100) { lastUi = now; renderTelemetry(); renderLabels(); drawPopChart(); }
   controls.update(); renderer.render(scene, camera); labelR.render(scene, camera);
 }
 boot().catch(e => { console.error(e); toast('boot failed: ' + e.message, true); });
