@@ -41,7 +41,7 @@ main { display: flex; height: calc(100% - 48px); }
 #view-legend .bar { width: 120px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #3fb950, #e3a33a, #f0524f); }
 #view-mode-badge { position: absolute; top: 10px; right: 12px; z-index: 3; font-size: 11px; color: var(--fg3); text-align: right; }
 
-#panel { width: 560px; background: var(--bg2); border-left: 1px solid var(--line); overflow-y: auto; padding: 12px; }
+#panel { width: clamp(470px, 34vw, 600px); background: var(--bg2); border-left: 1px solid var(--line); overflow-y: auto; padding: 12px; }
 h3 { margin: 0 0 8px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
 .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
 .card { background: var(--bg3); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
@@ -51,7 +51,9 @@ h3 { margin: 0 0 8px; font-size: 13px; font-weight: 600; display: flex; align-it
 .kpis span { font-size: 11px; color: var(--fg3); }
 .sub { color: var(--fg3); font-size: 11px; margin-top: 6px; font-family: ui-monospace, Menlo, monospace; }
 #spark-power { width: 100%; height: 46px; margin-top: 6px; }
-.table-head { display: flex; align-items: center; justify-content: space-between; }
+.table-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.table-head h3 { margin: 0; }
+.btns button { white-space: nowrap; }
 .btns { display: flex; gap: 6px; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th { text-align: right; color: var(--fg3); font-weight: 500; font-size: 11px; padding: 4px 5px; border-bottom: 1px solid var(--line); }
@@ -104,7 +106,7 @@ td.hot { color: var(--bad); font-weight: 600; } td.warm { color: var(--warn); }
 .jl:hover { background: rgba(30, 50, 80, .95); }
 
 /* servo popup */
-#servo-pop { position: fixed; top: 70px; left: 24px; width: 470px; max-height: calc(100% - 90px); display: flex; flex-direction: column; background: var(--bg2);
+#servo-pop { position: fixed; top: 96px; left: 16px; width: 470px; max-height: calc(100% - 90px); display: flex; flex-direction: column; background: var(--bg2);
   border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 16px 50px rgba(0,0,0,.55); z-index: 20; }
 .pop-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--line); cursor: move; }
 .pop-head b { font-size: 15px; }
