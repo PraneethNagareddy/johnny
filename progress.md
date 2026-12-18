@@ -38,6 +38,15 @@ cd ~/PycharmProjects/johnny-studio
 - [x] 03:25 **Safety**: "Mirror to robot" now starts from the robot's current pose and streams only touched joints
       (before, it would snap every joint to the sliders at full speed). "Play on robot" confirmation shows the
       physics-check status. ICM-45686 mount rotation (`mount_rpy_deg`) is now applied to orientation, gyro and accel.
+- [x] 03:26 Pi health in telemetry (CPU temp, WiFi dBm, load, uptime); the studio reconnects to the last robot on start
+- [x] 03:26 `tests/smoke_ui.py`: 11 end-to-end UI flows against the mock robot; **11/11 pass in Chrome and WebKit**
+- [x] 03:27 `agent/bringup.py`: first-power-up checklist on the Pi. It found a real bug: gesture/mirror targets outside
+      the servo's 0..4095 travel were not clamped (negative goal). Fixed, with a test.
+
+## Owner attention
+- **Ankle-pitch range in johnny_e1.xml is −250°..+90°** (−4.36..1.57 rad), more than one servo turn. The agent clamps
+  to the servo travel, but the real mechanical limits should go into robot_config.json (servo → Config tab).
+- Hip-roll and arm-roll have no limit in the MJCF, so they get ±180°. Set real limits in Config once known.
 
 ## Not verified (needs the real robot)
 - Real STS3215 timing: sync-read at 1 Mbaud through the FE-URT-1, 20 Hz telemetry + 50 Hz gesture writes sharing a bus

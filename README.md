@@ -35,6 +35,16 @@ It prints `/dev/serial/by-id/...` for the two FE-URT-1s and an `i2cdetect` scan 
 
 Run by hand: `python3 johnny_agent.py` (real hardware) · `python3 johnny_agent.py --mock` (no hardware).
 
+### First power-up: bring-up checklist (on the Pi)
+```bash
+sudo systemctl stop johnny-agent@$USER          # frees the serial ports
+cd ~/johnny-agent && .venv/bin/python bringup.py --full-scan
+sudo systemctl start johnny-agent@$USER
+```
+PASS/WARN/FAIL for: each bus port opens, every configured servo answers (and no stray IDs), servo mode = position,
+voltage 9–13 V, temperature, EEPROM angle limits vs the joint range, sync-read time per bus, INA226 manufacturer/die
+IDs, ICM-45686 WHO_AM_I and |accel| ≈ 1 g. (`--mock` shows the format on any machine.)
+
 ### `agent/robot_config.json` — fill these in once (or from the app: servo → Config tab)
 | key | meaning |
 |---|---|
