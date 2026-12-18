@@ -1,0 +1,82 @@
+{
+ "format": "johnny-gesture",
+ "version": 1,
+ "name": "nod_bow",
+ "lead_in": 1.0,
+ "loops": 1,
+ "interp": "min-jerk",
+ "units": "rad",
+ "keyframes": [
+  {
+   "t": 1.0,
+   "q": {
+    "left-arm-pitch": 1.4,
+    "right-arm-pitch": -1.4,
+    "left-arm-elbow": 0.0,
+    "right-arm-elbow": 0.0,
+    "left-arm-roll": 0.0,
+    "right-arm-roll": 0.0,
+    "left-hip-pitch": 0.0,
+    "left-knee": 0.0,
+    "left-ankle-pitch": 0.0,
+    "right-hip-pitch": 0.0,
+    "right-knee": 0.0,
+    "right-ankle-pitch": 0.0
+   }
+  },
+  {
+   "t": 2.2,
+   "q": {
+    "left-arm-pitch": 1.4,
+    "right-arm-pitch": -1.4,
+    "left-arm-elbow": 0.0,
+    "right-arm-elbow": 0.0,
+    "left-arm-roll": 0.0,
+    "right-arm-roll": 0.0,
+    "left-hip-pitch": -0.35,
+    "right-hip-pitch": -0.35,
+    "left-ankle-pitch": 0.1,
+    "right-ankle-pitch": 0.1
+   }
+  },
+  {
+   "t": 2.8,
+   "q": {
+    "left-arm-pitch": 1.4,
+    "right-arm-pitch": -1.4,
+    "left-arm-elbow": 0.0,
+    "right-arm-elbow": 0.0,
+    "left-arm-roll": 0.0,
+    "right-arm-roll": 0.0,
+    "left-hip-pitch": -0.35,
+    "right-hip-pitch": -0.35,
+    "left-ankle-pitch": 0.1,
+    "right-ankle-pitch": 0.1
+   }
+  },
+  {
+   "t": 4.0,
+   "q": {
+    "left-arm-pitch": 1.4,
+    "right-arm-pitch": -1.4,
+    "left-arm-elbow": 0.0,
+    "right-arm-elbow": 0.0,
+    "left-arm-roll": 0.0,
+    "right-arm-roll": 0.0,
+    "left-hip-pitch": 0.0,
+    "left-knee": 0.0,
+    "left-ankle-pitch": 0.0,
+    "right-hip-pitch": 0.0,
+    "right-knee": 0.0,
+    "right-ankle-pitch": 0.0
+   }
+  }
+ ],
+ "_note": "small bow from the hips, arms down",
+ "physics_check": {
+  "passed": true,
+  "max_tilt_deg": 12.0,
+  "foot_slip_m": 0.0017,
+  "fell": false
+ }
+}

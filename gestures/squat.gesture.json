@@ -1,0 +1,86 @@
+{
+ "format": "johnny-gesture",
+ "version": 1,
+ "name": "squat",
+ "lead_in": 1.0,
+ "loops": 1,
+ "interp": "min-jerk",
+ "units": "rad",
+ "keyframes": [
+  {
+   "t": 1.0,
+   "q": {
+    "left-arm-pitch": 1.4,
+    "right-arm-pitch": -1.4,
+    "left-arm-elbow": 0.0,
+    "right-arm-elbow": 0.0,
+    "left-arm-roll": 0.0,
+    "right-arm-roll": 0.0,
+    "left-hip-pitch": 0.0,
+    "left-knee": 0.0,
+    "left-ankle-pitch": 0.0,
+    "right-hip-pitch": 0.0,
+    "right-knee": 0.0,
+    "right-ankle-pitch": 0.0
+   }
+  },
+  {
+   "t": 2.5,
+   "q": {
+    "left-arm-pitch": 0.0,
+    "right-arm-pitch": 0.0,
+    "left-arm-elbow": 0.0,
+    "right-arm-elbow": 0.0,
+    "left-arm-roll": 0.0,
+    "right-arm-roll": 0.0,
+    "left-hip-pitch": -0.55,
+    "right-hip-pitch": -0.55,
+    "left-knee": 1.1,
+    "right-knee": 1.1,
+    "left-ankle-pitch": -0.55,
+    "right-ankle-pitch": -0.55
+   }
+  },
+  {
+   "t": 3.3,
+   "q": {
+    "left-arm-pitch": 0.0,
+    "right-arm-pitch": 0.0,
+    "left-arm-elbow": 0.0,
+    "right-arm-elbow": 0.0,
+    "left-arm-roll": 0.0,
+    "right-arm-roll": 0.0,
+    "left-hip-pitch": -0.55,
+    "right-hip-pitch": -0.55,
+    "left-knee": 1.1,
+    "right-knee": 1.1,
+    "left-ankle-pitch": -0.55,
+    "right-ankle-pitch": -0.55
+   }
+  },
+  {
+   "t": 4.8,
+   "q": {
+    "left-arm-pitch": 1.4,
+    "right-arm-pitch": -1.4,
+    "left-arm-elbow": 0.0,
+    "right-arm-elbow": 0.0,
+    "left-arm-roll": 0.0,
+    "right-arm-roll": 0.0,
+    "left-hip-pitch": 0.0,
+    "left-knee": 0.0,
+    "left-ankle-pitch": 0.0,
+    "right-hip-pitch": 0.0,
+    "right-knee": 0.0,
+    "right-ankle-pitch": 0.0
+   }
+  }
+ ],
+ "_note": "slow squat and stand, arms forward for balance",
+ "physics_check": {
+  "passed": true,
+  "max_tilt_deg": 4.2,
+  "foot_slip_m": 0.0016,
+  "fell": false
+ }
+}

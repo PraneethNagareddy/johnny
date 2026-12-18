@@ -12,91 +12,106 @@
    "q": {
     "left-arm-pitch": 1.4,
     "right-arm-pitch": -1.4,
-    "left-arm-elbow": 0,
-    "right-arm-elbow": 0,
-    "right-arm-roll": 0
-   }
-  },
-  {
-   "t": 2.0,
-   "q": {
-    "left-arm-pitch": 1.4,
-    "right-arm-pitch": 1.3,
-    "left-arm-elbow": 0,
+    "left-arm-elbow": 0.0,
     "right-arm-elbow": 0.0,
-    "right-arm-roll": 0
+    "left-arm-roll": 0.0,
+    "right-arm-roll": 0.0
    }
   },
   {
-   "t": 2.35,
+   "t": 2.4,
    "q": {
     "left-arm-pitch": 1.4,
     "right-arm-pitch": 1.3,
-    "left-arm-elbow": 0,
+    "left-arm-elbow": 0.0,
+    "right-arm-elbow": 0.0,
+    "left-arm-roll": 0.0,
+    "right-arm-roll": 0.0
+   }
+  },
+  {
+   "t": 2.75,
+   "q": {
+    "left-arm-pitch": 1.4,
+    "right-arm-pitch": 1.3,
+    "left-arm-elbow": 0.0,
     "right-arm-elbow": 0.5,
-    "right-arm-roll": 0
+    "left-arm-roll": 0.0,
+    "right-arm-roll": 0.0
    }
   },
   {
-   "t": 2.7,
+   "t": 3.1,
    "q": {
     "left-arm-pitch": 1.4,
     "right-arm-pitch": 1.3,
-    "left-arm-elbow": 0,
+    "left-arm-elbow": 0.0,
     "right-arm-elbow": -0.3,
-    "right-arm-roll": 0
+    "left-arm-roll": 0.0,
+    "right-arm-roll": 0.0
    }
   },
   {
-   "t": 3.05,
+   "t": 3.45,
    "q": {
     "left-arm-pitch": 1.4,
     "right-arm-pitch": 1.3,
-    "left-arm-elbow": 0,
+    "left-arm-elbow": 0.0,
     "right-arm-elbow": 0.5,
-    "right-arm-roll": 0
+    "left-arm-roll": 0.0,
+    "right-arm-roll": 0.0
    }
   },
   {
-   "t": 3.4,
+   "t": 3.8,
    "q": {
     "left-arm-pitch": 1.4,
     "right-arm-pitch": 1.3,
-    "left-arm-elbow": 0,
+    "left-arm-elbow": 0.0,
     "right-arm-elbow": -0.3,
-    "right-arm-roll": 0
+    "left-arm-roll": 0.0,
+    "right-arm-roll": 0.0
    }
   },
   {
-   "t": 3.75,
+   "t": 4.15,
    "q": {
     "left-arm-pitch": 1.4,
     "right-arm-pitch": 1.3,
-    "left-arm-elbow": 0,
+    "left-arm-elbow": 0.0,
     "right-arm-elbow": 0.5,
-    "right-arm-roll": 0
+    "left-arm-roll": 0.0,
+    "right-arm-roll": 0.0
    }
   },
   {
-   "t": 4.1,
+   "t": 4.5,
    "q": {
     "left-arm-pitch": 1.4,
     "right-arm-pitch": 1.3,
-    "left-arm-elbow": 0,
+    "left-arm-elbow": 0.0,
     "right-arm-elbow": -0.3,
-    "right-arm-roll": 0
+    "left-arm-roll": 0.0,
+    "right-arm-roll": 0.0
    }
   },
   {
-   "t": 5.1,
+   "t": 5.9,
    "q": {
     "left-arm-pitch": 1.4,
     "right-arm-pitch": -1.4,
-    "left-arm-elbow": 0,
-    "right-arm-elbow": 0,
-    "right-arm-roll": 0
+    "left-arm-elbow": 0.0,
+    "right-arm-elbow": 0.0,
+    "left-arm-roll": 0.0,
+    "right-arm-roll": 0.0
    }
   }
  ],
- "_note": "sample: arms down, raise right arm, wave the elbow 3x, arms down. Signs from the RL reference (left pitch + / right pitch - = arm down). Verify on the robot slowly."
+ "_note": "raise right arm, wave the elbow 3x, lower",
+ "physics_check": {
+  "passed": true,
+  "max_tilt_deg": 3.5,
+  "foot_slip_m": 0.0017,
+  "fell": false
+ }
 }
