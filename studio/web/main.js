@@ -1,0 +1,553 @@
+// Johnny Studio UI — three.js viewer + telemetry + servo menu + pose/gesture editor.
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/CSS2DRenderer.js';
+
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const deg = r => r * 180 / Math.PI, rad = d => d * Math.PI / 180;
+const fmt = (v, d = 1) => (v === undefined || v === null || Number.isNaN(v)) ? '–' : Number(v).toFixed(d);
+const short = n => n.replace(/^left-/, 'L ').replace(/^right-/, 'R ').replace(/-/g, ' ');
+const LIMBS = [['Left leg', /^left-(hip|knee|ankle)/], ['Right leg', /^right-(hip|knee|ankle)/],
+               ['Left arm', /^left-arm/], ['Right arm', /^right-arm/]];
+
+// ------------------------------------------------------------------ state
+const S = {
+  mode: 'telemetry', model: null, robotCfg: null, registers: null, statusBits: {},
+  tel: null, telById: {}, telByJoint: {}, link: 'disconnected', target: '', mock: false,
+  simQ: {}, selected: null, gesture: { name: 'wave', keyframes: [] }, activeKf: -1,
+  powerHist: [], simPlay: null, metric: 'temp',
+};
+window.S = S; // handy in devtools
+
+// ------------------------------------------------------------------ link to studio server
+let ws, rid = 1; const pending = new Map();
+function connectUI() {
+  ws = new WebSocket(`ws://${location.host}/ws`);
+  ws.onmessage = ev => onMsg(JSON.parse(ev.data));
+  ws.onclose = () => { setLink('disconnected', 'studio server gone'); setTimeout(connectUI, 1500); };
+  ws.onopen = async () => {
+    const st = await rpc('studio.status');
+    $('#target').value = st.target || st.settings?.target || 'ws://johnny.local:8765';
+    refreshGestureFiles(); refreshPorts();
+  };
+}
+function rpc(cmd, args = {}) {
+  return new Promise((res, rej) => {
+    if (!ws || ws.readyState !== 1) return rej(new Error('studio not connected'));
+    const id = rid++; pending.set(id, { res, rej });
+    ws.send(JSON.stringify({ cmd, rid: id, ...args }));
+    setTimeout(() => { if (pending.has(id)) { pending.delete(id); rej(new Error(`${cmd}: timeout`)); } }, cmd === 'scan' ? 20000 : 6000);
+  });
+}
+async function call(cmd, args, okMsg) {
+  try { const r = await rpc(cmd, args); if (okMsg) toast(okMsg); return r; }
+  catch (e) { toast(e.message, true); throw e; }
+}
+function onMsg(m) {
+  if (m.type === 'reply') {
+    const p = pending.get(m.rid); if (!p) return; pending.delete(m.rid);
+    m.ok ? p.res(m.result) : p.rej(new Error(m.error));
+  } else if (m.type === 'telemetry') onTelemetry(m);
+  else if (m.type === 'hello') { S.robotCfg = m.config; S.registers = m.registers; S.statusBits = m.status_bits; S.mock = m.mock; buildTable(); setLink(S.link); }
+  else if (m.type === 'link') setLink(m.state, m.detail, m.target);
+  else if (m.type === 'event') onEvent(m);
+}
+function setLink(state, detail = '', target) {
+  S.link = state; if (target !== undefined) S.target = target;
+  const p = $('#link-pill');
+  p.className = 'pill ' + (state === 'connected' ? (S.mock ? 'mock' : 'on') : state === 'disconnected' ? 'off' : 'wait');
+  p.textContent = state === 'connected' ? (S.mock ? 'mock robot' : 'connected') : state;
+  p.title = detail || S.target || '';
+  if (state !== 'connected') { S.tel = null; }
+  if (S.target && document.activeElement !== $('#target')) $('#target').value = S.target;
+  $('#btn-connect').textContent = state === 'disconnected' ? 'Connect' : 'Disconnect';
+}
+let toastT;
+function toast(msg, err = false) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'show' + (err ? ' err' : '');
+  clearTimeout(toastT); toastT = setTimeout(() => t.className = '', err ? 4500 : 2200);
+}
+
+// ------------------------------------------------------------------ 3D scene
+const view = $('#viewport');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(devicePixelRatio);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+view.appendChild(renderer.domElement);
+const labelR = new CSS2DRenderer();
+Object.assign(labelR.domElement.style, { position: 'absolute', top: 0, left: 0, pointerEvents: 'none' });
+view.appendChild(labelR.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 20);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+function resetView() { camera.position.set(0.5, 0.36, 0.78); controls.target.set(0, 0.16, 0); controls.update(); }
+resetView();
+scene.add(new THREE.HemisphereLight(0xdde8ff, 0x20242a, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(1, 2, 1.5); scene.add(sun);
+const fill = new THREE.DirectionalLight(0x88aaff, 0.6); fill.position.set(-1.5, 0.8, -1); scene.add(fill);
+const grid = new THREE.GridHelper(2, 40, 0x33404f, 0x1f2731); scene.add(grid);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(0.35, 48), new THREE.MeshBasicMaterial({ color: 0x141a22, transparent: true, opacity: 0.6 }));
+floor.rotation.x = -Math.PI / 2; floor.position.y = -0.0005; scene.add(floor);
+
+function resize() {
+  const w = view.clientWidth, h = view.clientHeight;
+  renderer.setSize(w, h); labelR.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(view);
+
+// --- quaternion helpers (MuJoCo order w,x,y,z) — same FK as studio/model_export.py (verified vs MuJoCo)
+const qmul = (a, b) => [a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3], a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],
+                        a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1], a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]];
+const qrot = (q, v) => qmul(qmul(q, [0, ...v]), [q[0], -q[1], -q[2], -q[3]]).slice(1);
+const vadd = (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]], vsub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+function fk(model, q) {
+  const P = [], Q = [], A = {};
+  model.bodies.forEach((b, i) => {
+    let p, r;
+    if (i === 0) { P[0] = [0, 0, 0]; Q[0] = [1, 0, 0, 0]; return; }
+    if (i === 1) { p = model.rootPos; r = model.rootQuat; }
+    else { p = vadd(P[b.parent], qrot(Q[b.parent], b.pos)); r = qmul(Q[b.parent], b.quat); }
+    if (b.joint >= 0) {
+      const j = model.joints[b.joint], a = q[j.name] || 0;
+      const jq = [Math.cos(a / 2), ...j.axis.map(x => Math.sin(a / 2) * x)];
+      const anchor = vadd(p, qrot(r, j.pos));
+      r = qmul(r, jq); p = vsub(anchor, qrot(r, j.pos)); A[j.name] = anchor;
+    }
+    P[i] = p; Q[i] = r;
+  });
+  return { P, Q, A };
+}
+
+// --- robot instance (main or ghost)
+class RobotView {
+  constructor(model, blob, { ghost = false } = {}) {
+    this.model = model; this.ghost = ghost;
+    this.root = new THREE.Group(); this.root.rotation.x = -Math.PI / 2; // MuJoCo z-up -> three y-up
+    this.tilt = new THREE.Group(); this.tilt.add(this.root);
+    this.bodies = model.bodies.map(() => { const g = new THREE.Group(); this.root.add(g); return g; });
+    this.meshes = [];
+    const geoCache = RobotView.geoCache || (RobotView.geoCache = {});
+    for (const g of model.geoms) {
+      const mi = model.meshes[g.mesh];
+      let geo = geoCache[g.mesh];
+      if (!geo) {
+        geo = new THREE.BufferGeometry();
+        const v = new Float32Array(blob, mi.vOff, mi.vCount * 3), f = new Uint32Array(blob, mi.fOff, mi.fCount * 3);
+        geo.setAttribute('position', new THREE.BufferAttribute(v, 3)); geo.setIndex(new THREE.BufferAttribute(f, 1));
+        geo = geo.toNonIndexed(); geo.computeVertexNormals(); geoCache[g.mesh] = geo;
+      }
+      const c = new THREE.Color(g.rgba[0], g.rgba[1], g.rgba[2]);
+      const mat = ghost ? new THREE.MeshBasicMaterial({ color: 0x4aa3ff, transparent: true, opacity: 0.16, depthWrite: false })
+                        : new THREE.MeshStandardMaterial({ color: c, metalness: 0.25, roughness: 0.55, flatShading: true });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.fromArray(g.pos); mesh.quaternion.set(g.quat[1], g.quat[2], g.quat[3], g.quat[0]);
+      mesh.userData = { body: g.body, baseColor: c.clone(), name: g.name };
+      this.bodies[g.body].add(mesh); this.meshes.push(mesh);
+    }
+    scene.add(this.tilt);
+  }
+  setPose(q) {
+    const { P, Q, A } = fk(this.model, q);
+    this.bodies.forEach((g, i) => { g.position.fromArray(P[i]); g.quaternion.set(Q[i][1], Q[i][2], Q[i][3], Q[i][0]); });
+    this.anchors = A; return A;
+  }
+  centre() { // put the feet on the floor and the robot on the origin
+    this.setPose({}); this.tilt.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(this.root);
+    const c = box.getCenter(new THREE.Vector3());
+    this.offset = new THREE.Vector3(-c.x, -box.min.y, -c.z);
+    this.root.position.add(this.offset);
+    this.height = box.max.y - box.min.y;
+  }
+}
+
+// joint markers + labels (live on the main robot)
+const markers = {}, labels = {};
+function buildMarkers(robot) {
+  for (const j of S.model.joints) {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.0065, 16, 12), new THREE.MeshBasicMaterial({ color: 0x3fb950, depthTest: false, transparent: true, opacity: 0.9 }));
+    m.renderOrder = 5; m.userData.joint = j.name; robot.root.add(m); markers[j.name] = m;
+    const el = document.createElement('div'); el.className = 'jl'; el.innerHTML = short(j.name);
+    el.addEventListener('pointerdown', e => { e.stopPropagation(); openServo(j.name); });
+    const o = new CSS2DObject(el); robot.root.add(o); labels[j.name] = o;
+  }
+}
+function placeMarkers(A) {
+  for (const n in A) { markers[n]?.position.fromArray(A[n]); labels[n]?.position.fromArray(A[n]); }
+}
+
+// ------------------------------------------------------------------ picking
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+let hoverJoint = null, downAt = null;
+function jointOfBody(b) {
+  const B = S.model.bodies;
+  while (b > 0) { if (B[b].joint >= 0) return S.model.joints[B[b].joint].name; b = B[b].parent; }
+  return null;
+}
+function pick(ev) {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(mouse, camera);
+  const hit = ray.intersectObjects([...main.meshes, ...Object.values(markers)], false)[0];
+  if (!hit) return null;
+  return hit.object.userData.joint || jointOfBody(hit.object.userData.body);
+}
+function highlight(jn) {
+  if (jn === hoverJoint) return; hoverJoint = jn;
+  const bodiesOf = new Set();
+  if (jn) S.model.bodies.forEach((b, i) => { if (jointOfBody(i) === jn) bodiesOf.add(i); });
+  for (const m of main.meshes) m.material.emissive?.setHex(bodiesOf.has(m.userData.body) ? 0x16385c : 0x000000);
+  renderer.domElement.style.cursor = jn ? 'pointer' : '';
+}
+renderer.domElement.addEventListener('pointermove', e => highlight(pick(e)));
+renderer.domElement.addEventListener('pointerdown', e => downAt = [e.clientX, e.clientY]);
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 4) return;
+  const jn = pick(e); if (jn) { S.mode === 'pose' ? selectSlider(jn) : openServo(jn); }
+});
+
+// ------------------------------------------------------------------ colours for metrics
+const METRICS = {
+  temp: { label: 'temperature', lo: 35, hi: 65, unit: '°C', get: s => s.temp },
+  load: { label: 'load', lo: 0, hi: 80, unit: '%', get: s => Math.abs(s.load) },
+  current: { label: 'current', lo: 0, hi: 1500, unit: 'mA', get: s => Math.abs(s.current_ma) },
+  error: { label: 'tracking error', lo: 0, hi: 8, unit: '°', get: s => s.torque ? Math.abs(deg(s.q - s.q_goal)) : 0 },
+};
+function heat(x) { // 0..1 -> green..amber..red
+  const c = new THREE.Color(); x = Math.max(0, Math.min(1, x));
+  return x < 0.5 ? c.setRGB(0.25 + 1.3 * x * 0.5, 0.72, 0.31 - 0.1 * x) : c.setRGB(0.89 + 0.05 * (x - .5) * 2, 0.64 - 0.32 * (x - .5) * 2, 0.23 + 0.08 * (x - .5) * 2);
+}
+function updateLegend() {
+  const m = METRICS[S.metric];
+  $('#view-legend').innerHTML = `<span>${m.label}</span><span>${m.lo}${m.unit}</span><div class="bar"></div><span>${m.hi}${m.unit}</span>`;
+}
+
+// ------------------------------------------------------------------ telemetry
+function onTelemetry(t) {
+  S.tel = t; S.telById = {}; S.telByJoint = {};
+  for (const s of t.servos) { S.telById[s.id] = s; S.telByJoint[s.joint] = s; }
+  if (t.power?.ok) { S.powerHist.push(t.power.power_w); if (S.powerHist.length > 300) S.powerHist.shift(); }
+  if (S.gestureRobot && t.gesture) $('#g-progress div').style.width = (100 * t.gesture.t / t.gesture.duration) + '%';
+  if (S.popJoint) updatePopLive();
+}
+function robotQ() { const q = {}; for (const s of S.tel?.servos || []) if (s.ok) q[s.joint] = s.q; return q; }
+
+function buildTable() {
+  const tb = $('#servo-table tbody'); tb.innerHTML = '';
+  const cfg = S.robotCfg?.joints || S.model.joints.map(j => ({ name: j.name, id: '?' }));
+  for (const [limb, re] of LIMBS) {
+    tb.insertAdjacentHTML('beforeend', `<tr class="group-row"><td colspan="9">${limb}</td></tr>`);
+    for (const j of cfg.filter(j => re.test(j.name))) {
+      const tr = document.createElement('tr'); tr.dataset.joint = j.name;
+      tr.innerHTML = `<td>${j.id}</td><td>${short(j.name)}</td>` + '<td></td>'.repeat(7);
+      tr.onclick = () => openServo(j.name); tb.appendChild(tr);
+    }
+  }
+}
+function renderTelemetry() {
+  const t = S.tel;
+  const p = t?.power, i = t?.imu;
+  $('#p-v').textContent = p?.ok ? fmt(p.bus_v, 2) : '–'; $('#p-a').textContent = p?.ok ? fmt(p.current_a, 2) : '–';
+  $('#p-w').textContent = p?.ok ? fmt(p.power_w, 1) : '–'; $('#p-wh').textContent = p?.ok ? fmt(p.energy_wh, 3) : '–';
+  $('#i-r').textContent = i?.ok ? fmt(i.rpy_deg[0]) : '–'; $('#i-p').textContent = i?.ok ? fmt(i.rpy_deg[1]) : '–'; $('#i-y').textContent = i?.ok ? fmt(i.rpy_deg[2]) : '–';
+  $('#i-extra').textContent = i?.ok ? `gyro ${i.gyro.map(v => fmt(v, 2)).join(' ')} rad/s · |a| ${fmt(Math.hypot(...i.accel), 2)} m/s²` : (i?.error || 'no data');
+  drawSpark();
+  let n = 0, hot = 0;
+  for (const tr of $$('#servo-table tbody tr[data-joint]')) {
+    const s = S.telByJoint[tr.dataset.joint], c = tr.children;
+    tr.classList.toggle('sel', S.popJoint === tr.dataset.joint);
+    if (!s || !s.ok) { tr.classList.add('dead'); for (let k = 2; k < 9; k++) c[k].textContent = '–'; c[8].innerHTML = s ? '<span class="st-bad">no reply</span>' : '–'; continue; }
+    tr.classList.remove('dead'); n++;
+    c[2].textContent = fmt(deg(s.q)); c[3].textContent = s.torque ? fmt(deg(s.q_goal)) : 'free';
+    c[4].textContent = fmt(s.load, 0); c[5].textContent = fmt(s.current_ma, 0); c[6].textContent = fmt(s.voltage, 1);
+    c[7].textContent = s.temp; c[7].className = s.temp >= 60 ? 'hot' : s.temp >= 50 ? 'warm' : '';
+    if (s.temp >= 60) hot++;
+    c[8].innerHTML = s.status ? `<span class="st-bad" title="${statusText(s.status)}">${s.status}</span>` : '<span class="st-ok">ok</span>';
+  }
+  $('#servo-summary').textContent = t ? `${n}/18 replying${hot ? ` · ${hot} hot` : ''} · bus errors ${Object.values(t.bus_errors || {}).join('/')}` : 'no robot';
+}
+function statusText(st) { return Object.entries(S.statusBits).filter(([b]) => st & (1 << b)).map(([, n]) => n).join(', ') || 'ok'; }
+function drawSpark() {
+  const cv = $('#spark-power'), ctx = cv.getContext('2d');
+  const w = cv.width = cv.clientWidth * devicePixelRatio, h = cv.height = 46 * devicePixelRatio;
+  ctx.clearRect(0, 0, w, h);
+  const d = S.powerHist; if (d.length < 2) return;
+  const mx = Math.max(...d) * 1.15 || 1;
+  ctx.strokeStyle = '#4aa3ff'; ctx.lineWidth = 1.5 * devicePixelRatio; ctx.beginPath();
+  d.forEach((v, k) => { const x = k / 299 * w, y = h - v / mx * (h - 4) - 2; k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+  ctx.stroke();
+  ctx.fillStyle = '#6b7785'; ctx.font = `${10 * devicePixelRatio}px sans-serif`; ctx.fillText(`${fmt(mx, 0)} W`, 2, 11 * devicePixelRatio);
+}
+function renderLabels() {
+  const on = $('#opt-labels').checked, M = METRICS[S.metric];
+  for (const j of S.model.joints) {
+    const s = S.telByJoint[j.name], el = labels[j.name].element, mk = markers[j.name];
+    labels[j.name].visible = on;
+    el.classList.toggle('sel', S.popJoint === j.name || S.selected === j.name);
+    if (S.mode === 'pose') {
+      el.innerHTML = `${short(j.name)} <small>${fmt(deg(S.simQ[j.name] || 0))}°</small>`; el.className = el.className.replace(' dead', '');
+      el.style.borderLeftColor = S.selected === j.name ? '#4aa3ff' : '#6b7785'; mk.material.color.set(S.selected === j.name ? 0x4aa3ff : 0x8592a0);
+      continue;
+    }
+    if (!s || !s.ok) { el.classList.add('dead'); el.innerHTML = `${short(j.name)} <small>${s ? 'no reply' : 'offline'}</small>`; mk.material.color.set(0x555b63); continue; }
+    el.classList.remove('dead');
+    const col = heat((M.get(s) - M.lo) / (M.hi - M.lo));
+    el.style.borderLeftColor = '#' + col.getHexString(); mk.material.color.copy(col);
+    const mv = M.get(s), full = S.popJoint === j.name || hoverJoint === j.name || $('#opt-detail').checked;
+    el.title = `#${s.id} ${j.name}: ${fmt(deg(s.q))}°, ${s.temp}°C, load ${fmt(s.load, 0)}%, ${fmt(s.current_ma, 0)} mA, ${fmt(s.voltage, 1)} V`;
+    el.innerHTML = full ? `${short(j.name)} <small>#${s.id}</small> ${fmt(deg(s.q))}° <small>${s.temp}°C · ${fmt(s.load, 0)}% · ${fmt(s.current_ma, 0)}mA</small>`
+                        : `${short(j.name).replace(/^([LR]) (arm |)/, '$1 ')} ${fmt(deg(s.q), 0)}° <small>${fmt(mv, 0)}${M.unit}</small>`;
+  }
+}
+
+// ------------------------------------------------------------------ servo popup
+function cfgJoint(name) { return S.robotCfg?.joints.find(j => j.name === name); }
+function modelJoint(name) { return S.model.joints.find(j => j.name === name); }
+function openServo(name) {
+  S.popJoint = name;
+  const cj = cfgJoint(name), mj = modelJoint(name);
+  $('#servo-pop').classList.remove('hidden');
+  $('#sp-title').textContent = short(name);
+  $('#sp-sub').textContent = cj ? `servo #${cj.id} · bus ${cj.bus} · sign ${cj.sign > 0 ? '+' : '−'} · zero ${cj.zero_ticks}` : 'not connected';
+  const lo = cj ? cj.min_deg : deg(mj.range[0]), hi = cj ? cj.max_deg : deg(mj.range[1]);
+  Object.assign($('#sp-range'), { min: lo, max: hi });
+  const s = S.telByJoint[name];
+  const cur = s?.ok ? deg(s.torque ? s.q_goal : s.q) : 0;
+  $('#sp-range').value = cur; $('#sp-deg').value = cur.toFixed(1); $('#sp-ticks').value = s?.ticks ?? 2048;
+  $('#sp-regs').innerHTML = '<p class="hint">Press “Read all” to load the register table.</p>';
+  $('#sp-zero-res').textContent = '';
+  updatePopLive();
+}
+function updatePopLive() {
+  const s = S.telByJoint[S.popJoint];
+  const cells = s?.ok ? [['position', `${fmt(deg(s.q))}°`], ['raw ticks', s.ticks], ['goal', s.torque ? `${fmt(deg(s.q_goal))}°` : 'torque off'],
+    ['speed', `${fmt(deg(s.speed), 0)}°/s`], ['load', `${fmt(s.load, 0)}%`], ['current', `${fmt(s.current_ma, 0)} mA`],
+    ['voltage', `${fmt(s.voltage, 1)} V`], ['temp', `${s.temp} °C`]] : [['status', s ? 'no reply' : 'offline']];
+  $('#sp-live').innerHTML = cells.map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('') +
+    (s?.ok && s.status ? `<div style="grid-column: span 4;color:var(--bad)">error bits: ${statusText(s.status)}</div>` : '');
+}
+const popId = () => cfgJoint(S.popJoint)?.id;
+$('#sp-close').onclick = () => { $('#servo-pop').classList.add('hidden'); S.popJoint = null; };
+$$('.pop-tabs button').forEach(b => b.onclick = () => {
+  $$('.pop-tabs button').forEach(x => x.classList.toggle('active', x === b));
+  $$('.pop-body').forEach(x => x.classList.toggle('hidden', x.dataset.tab !== b.dataset.tab));
+});
+$('#sp-range').oninput = e => $('#sp-deg').value = (+e.target.value).toFixed(1);
+$('#sp-deg').oninput = e => $('#sp-range').value = e.target.value;
+$('#sp-go').onclick = () => call('set_position', { id: popId(), deg: +$('#sp-deg').value, speed: +$('#sp-speed').value, acc: +$('#sp-acc').value }, `→ ${$('#sp-deg').value}°`);
+$('#sp-go-ticks').onclick = () => call('set_position', { id: popId(), ticks: +$('#sp-ticks').value, speed: +$('#sp-speed').value, acc: +$('#sp-acc').value }, `→ ${$('#sp-ticks').value} ticks`);
+$('#sp-torque-on').onclick = () => call('torque', { ids: [popId()], on: true }, 'torque on');
+$('#sp-torque-off').onclick = () => call('torque', { ids: [popId()], on: false }, 'torque off');
+$('#sp-read-all').onclick = async () => {
+  const id = popId(), vals = await call('read_all_regs', { id });
+  const rows = Object.entries(S.registers).map(([a, r]) => {
+    const v = vals[a], w = r.access.includes('W');
+    return `<tr class="${r.area === 'EEPROM' ? 'eeprom' : ''}" data-addr="${a}"><td>${a}</td><td>${r.name}</td><td>${v}</td>
+      <td>${w ? `<input type="number" value="${v}">` : ''}</td><td>${w ? '<button class="small">Write</button>' : ''}</td><td class="desc" title="${r.desc}">${r.desc}</td></tr>`;
+  }).join('');
+  $('#sp-regs').innerHTML = `<table><thead><tr><th>addr</th><th>register</th><th>value</th><th>new</th><th></th><th>notes</th></tr></thead><tbody>${rows}</tbody></table>`;
+  $$('#sp-regs tr[data-addr]').forEach(tr => {
+    const inp = $('input', tr), btn = $('button', tr); if (!btn) return;
+    inp.oninput = () => tr.classList.toggle('changed', inp.value != tr.children[2].textContent);
+    btn.onclick = async () => {
+      const addr = +tr.dataset.addr, r = S.registers[addr], value = +inp.value;
+      if (r.area === 'EEPROM' && !confirm(`Write ${r.name} = ${value} to servo #${id} EEPROM?`)) return;
+      if ((addr === 5 || addr === 6) && !confirm(`Changing ${r.name} re-addresses servo #${id}. You will need to update robot_config.json. Continue?`)) return;
+      await call('write_reg', { id, addr, value }, `${r.name} ← ${value}`);
+      if (addr !== 5 && addr !== 6) { const rb = await call('read_reg', { id, addr }); tr.children[2].textContent = rb.value; tr.classList.remove('changed'); }
+    };
+  });
+};
+$('#sp-zero').onclick = async () => {
+  const method = $('input[name=zm]:checked').value, id = popId();
+  if (!confirm(`Mark the CURRENT position of ${short(S.popJoint)} (servo #${id}) as zero using ${method === 'servo' ? 'servo EEPROM calibration' : 'software zero'}?`)) return;
+  const r = await call('set_zero', { id, method }, 'zero set');
+  $('#sp-zero-res').textContent = `done: zero_ticks = ${r.zero_ticks}, present = ${r.present}`;
+  const cj = cfgJoint(S.popJoint); if (cj) cj.zero_ticks = r.zero_ticks;
+};
+// draggable popup
+{ const pop = $('#servo-pop'), head = $('.pop-head', pop); let d = null;
+  head.onpointerdown = e => { if (e.target.tagName === 'BUTTON') return; d = [e.clientX - pop.offsetLeft, e.clientY - pop.offsetTop]; head.setPointerCapture(e.pointerId); };
+  head.onpointermove = e => { if (d) { pop.style.left = (e.clientX - d[0]) + 'px'; pop.style.top = (e.clientY - d[1]) + 'px'; } };
+  head.onpointerup = () => d = null; }
+
+// ------------------------------------------------------------------ pose mode: sliders
+function buildSliders() {
+  const box = $('#sliders'); box.innerHTML = '';
+  for (const [limb, re] of LIMBS) {
+    const div = document.createElement('div'); div.className = 'limb'; div.innerHTML = `<h4>${limb}</h4>`;
+    for (const j of S.model.joints.filter(j => re.test(j.name))) {
+      const row = document.createElement('div'); row.className = 'sl'; row.dataset.joint = j.name;
+      row.innerHTML = `<label title="${j.name}${j.limited ? '' : ' (no limit in MJCF)'}">${short(j.name).replace(/^[LR] /, '')}</label>
+        <input type="range" min="${deg(j.range[0])}" max="${deg(j.range[1])}" step="0.5" value="0"><span class="v">0.0°</span>`;
+      const inp = $('input', row);
+      inp.oninput = () => { S.simQ[j.name] = rad(+inp.value); onSimChanged(); };
+      $('label', row).onclick = () => selectSlider(j.name);
+      row.ondblclick = () => { S.simQ[j.name] = 0; syncSliders(); onSimChanged(); };
+      div.appendChild(row);
+    }
+    box.appendChild(div);
+  }
+}
+function syncSliders() {
+  for (const row of $$('#sliders .sl')) {
+    const v = deg(S.simQ[row.dataset.joint] || 0);
+    $('input', row).value = v; $('.v', row).textContent = fmt(v) + '°';
+  }
+}
+function selectSlider(name) {
+  S.selected = S.selected === name ? null : name;
+  $$('#sliders .sl').forEach(r => r.classList.toggle('sel', r.dataset.joint === S.selected));
+}
+let mirrorT = 0, mirrorPending = false;
+function onSimChanged() {
+  syncSliders();
+  if (S.activeKf >= 0 && !S.simPlay) { S.gesture.keyframes[S.activeKf].q = { ...S.simQ }; }
+  if ($('#opt-mirror').checked && S.link === 'connected') {
+    const now = performance.now();
+    if (now - mirrorT > 50) { mirrorT = now; rpc('set_joints', { q: { ...S.simQ }, torque_on: true }).catch(e => toast(e.message, true)); }
+    else if (!mirrorPending) { mirrorPending = true; setTimeout(() => { mirrorPending = false; onSimChanged(); }, 60); }
+  }
+}
+$('#opt-mirror').onchange = e => {
+  if (e.target.checked && !confirm('Mirror to robot: the real robot will move to the slider pose now (torque on). Continue?')) e.target.checked = false;
+  else if (e.target.checked) onSimChanged();
+};
+$('#btn-pose-zero').onclick = () => { for (const j of S.model.joints) S.simQ[j.name] = 0; onSimChanged(); };
+$('#btn-pose-from-robot').onclick = () => {
+  const q = robotQ(); if (!Object.keys(q).length) return toast('no robot telemetry', true);
+  Object.assign(S.simQ, q); onSimChanged(); toast('pose copied from robot');
+};
+$('#btn-teach').onclick = async () => {
+  if (!confirm('Torque OFF on all servos so you can pose Johnny by hand. Support the robot first! Continue?')) return;
+  await call('torque', { ids: 'all', on: false }, 'torque off — pose by hand, then “From robot” + “+ Keyframe”');
+};
+
+// ------------------------------------------------------------------ gestures
+function kfTimes() { let t = 0; return S.gesture.keyframes.map(k => (t += k.dt)); }
+function renderTimeline() {
+  const tl = $('#g-timeline'); tl.innerHTML = '';
+  if (!S.gesture.keyframes.length) { tl.innerHTML = '<span class="kf-empty">No keyframes yet — pose the sliders and press “+ Keyframe”.</span>'; return; }
+  const ts = kfTimes();
+  S.gesture.keyframes.forEach((k, i) => {
+    const d = document.createElement('div'); d.className = 'kf' + (i === S.activeKf ? ' active' : '');
+    d.innerHTML = `<span class="x" title="delete">✕</span><b>#${i + 1}</b><span class="t">t = ${fmt(ts[i], 2)} s</span><br>
+      <label>+<input type="number" step="0.1" min="0.1" value="${k.dt}"> s</label>`;
+    d.onclick = e => {
+      if (e.target.tagName === 'INPUT') return;
+      if (e.target.classList.contains('x')) { S.gesture.keyframes.splice(i, 1); S.activeKf = -1; renderTimeline(); return; }
+      S.activeKf = S.activeKf === i ? -1 : i;
+      if (S.activeKf >= 0) { S.simQ = { ...S.simQ, ...k.q }; syncSliders(); onSimChanged(); }
+      renderTimeline();
+    };
+    $('input', d).onchange = e => { k.dt = Math.max(0.1, +e.target.value); renderTimeline(); };
+    tl.appendChild(d);
+  });
+}
+$('#g-add').onclick = () => {
+  const k = { dt: Math.max(0.1, +$('#g-dt').value || 1), q: { ...S.simQ } };
+  const at = S.activeKf >= 0 ? S.activeKf + 1 : S.gesture.keyframes.length;
+  S.gesture.keyframes.splice(at, 0, k); S.activeKf = -1; renderTimeline();
+};
+function gestureFile() {
+  const ts = kfTimes();
+  return { name: $('#g-name').value.trim() || 'gesture', lead_in: 1.0, loops: +$('#g-loops').value || 1, interp: 'min-jerk',
+           joints: S.model.joints.map(j => j.name), units: 'rad',
+           keyframes: S.gesture.keyframes.map((k, i) => ({ t: +ts[i].toFixed(3), q: Object.fromEntries(Object.entries(k.q).map(([n, v]) => [n, +v.toFixed(4)])) })) };
+}
+function loadGesture(g) {
+  let prev = 0;
+  S.gesture = { name: g.name, keyframes: g.keyframes.map(k => { const dt = +(k.t - prev).toFixed(3) || 0.1; prev = k.t; return { dt, q: { ...k.q } }; }) };
+  $('#g-name').value = g.name; $('#g-loops').value = g.loops || 1; S.activeKf = -1; renderTimeline();
+}
+const minJerk = u => { u = Math.max(0, Math.min(1, u)); return u * u * u * (10 - 15 * u + 6 * u * u); };
+$('#g-play-sim').onclick = () => {
+  const g = gestureFile(); if (!g.keyframes.length) return toast('add keyframes first', true);
+  // identical timeline to the Pi player: current pose at 0, keyframes shifted by lead_in, min-jerk between
+  const times = [0], poses = [{ ...S.simQ }]; let last = { ...S.simQ };
+  for (const k of g.keyframes) { last = { ...last, ...k.q }; times.push(g.lead_in + k.t); poses.push({ ...last }); }
+  S.activeKf = -1; renderTimeline();
+  S.simPlay = { t0: performance.now(), times, poses, loops: g.loops, loop: 0 };
+};
+function stepSimPlay() {
+  const p = S.simPlay; if (!p) return;
+  const t = (performance.now() - p.t0) / 1000, T = p.times.at(-1);
+  if (t > T) {
+    if (++p.loop < p.loops) { p.t0 = performance.now(); p.times[0] = 0; p.poses[0] = { ...p.poses.at(-1) }; }
+    else { S.simPlay = null; $('#g-progress div').style.width = '100%'; S.simQ = { ...p.poses.at(-1) }; onSimChanged(); return; }
+  }
+  let i = 0; while (i < p.times.length - 2 && t >= p.times[i + 1]) i++;
+  const u = minJerk((t - p.times[i]) / (p.times[i + 1] - p.times[i]));
+  for (const j of S.model.joints) { const a = p.poses[i][j.name] ?? 0, b = p.poses[i + 1][j.name] ?? a; S.simQ[j.name] = a + (b - a) * u; }
+  syncSliders(); $('#g-progress div').style.width = (100 * t / T) + '%';
+}
+$('#g-play-robot').onclick = async () => {
+  const g = gestureFile(); if (!g.keyframes.length) return toast('add keyframes first', true);
+  if (!confirm(`Play “${g.name}” (${fmt(g.lead_in + g.keyframes.at(-1).t, 1)} s) on the REAL robot?`)) return;
+  S.gestureRobot = true; await call('play_gesture', { gesture: g }, 'playing on robot');
+};
+$('#g-stop').onclick = () => { S.simPlay = null; if (S.link === 'connected') call('stop', {}, 'stopped'); };
+$('#g-save').onclick = async () => { const r = await call('studio.save_gesture', { gesture: gestureFile() }); toast(`saved gestures/${r.file}`); refreshGestureFiles(r.file); };
+$('#g-files').onchange = async e => { if (!e.target.value) return; loadGesture(await call('studio.load_gesture', { file: e.target.value })); };
+$('#g-delete').onclick = async () => { const f = $('#g-files').value; if (!f || !confirm(`Delete ${f}?`)) return; await call('studio.delete_gesture', { file: f }, 'deleted'); refreshGestureFiles(); };
+$('#g-new').onclick = () => { S.gesture = { name: 'gesture', keyframes: [] }; $('#g-name').value = 'gesture'; S.activeKf = -1; renderTimeline(); };
+async function refreshGestureFiles(sel) {
+  const fs = await rpc('studio.list_gestures').catch(() => []);
+  $('#g-files').innerHTML = '<option value="">— load gesture —</option>' + fs.map(f => `<option value="${f.file}">${f.name} · ${f.keyframes} kf · ${fmt(f.duration, 1)} s</option>`).join('');
+  if (sel) $('#g-files').value = sel;
+}
+function onEvent(m) {
+  if (m.event === 'gesture_started') toast(`robot: ${m.name} started (${fmt(m.duration, 1)} s)`);
+  if (m.event === 'gesture_done' || m.event === 'gesture_stopped') { S.gestureRobot = false; $('#g-progress div').style.width = m.event === 'gesture_done' ? '100%' : '0'; toast(`robot: ${m.name} ${m.event.split('_')[1]}`); }
+}
+
+// ------------------------------------------------------------------ top bar / modes
+$$('#tabs button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+function setMode(mode) {
+  S.mode = mode;
+  $$('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  $$('.mode-panel').forEach(p => p.classList.toggle('hidden', p.dataset.mode !== mode));
+  $('#view-legend').style.display = mode === 'telemetry' ? '' : 'none';
+}
+$('#btn-connect').onclick = () => S.link === 'disconnected' ? call('studio.connect', { target: $('#target').value.trim() }) : call('studio.disconnect');
+$('#btn-mock').onclick = () => call('studio.start_mock', {}, 'mock robot started');
+$('#btn-torque-on').onclick = () => call('torque', { ids: 'all', on: true }, 'torque on (all)');
+$('#btn-torque-off').onclick = () => confirm('Torque OFF on all servos — Johnny will go limp. Continue?') && call('torque', { ids: 'all', on: false }, 'torque off (all)');
+$('#btn-view-reset').onclick = resetView;
+$('#opt-metric').onchange = e => { S.metric = e.target.value; updateLegend(); };
+async function refreshPorts() {
+  const ports = await rpc('studio.ports').catch(() => []);
+  $('#targets').innerHTML = ['ws://johnny.local:8765', 'ws://127.0.0.1:8766', ...ports.map(p => `serial:${p.device}@921600`)].map(v => `<option value="${v}">`).join('');
+}
+
+// ------------------------------------------------------------------ boot
+let main, ghost;
+async function boot() {
+  const [model, blob] = await Promise.all([fetch('/model.json').then(r => r.json()), fetch('/meshes.bin').then(r => r.arrayBuffer())]);
+  S.model = model;
+  for (const j of model.joints) S.simQ[j.name] = 0;
+  main = new RobotView(model, blob); main.centre();
+  ghost = new RobotView(model, blob, { ghost: true }); ghost.root.position.copy(main.root.position); ghost.tilt.visible = false;
+  buildMarkers(main); buildTable(); buildSliders(); renderTimeline(); updateLegend(); setMode('telemetry');
+  $('#view-mode-badge').textContent = `${model.source.split('/').pop()} · ${model.joints.length} joints · ${model.geoms.length} meshes`;
+  connectUI(); resize(); loop();
+}
+let lastUi = 0;
+function loop() {
+  requestAnimationFrame(loop);
+  stepSimPlay();
+  const rq = robotQ(), haveRobot = Object.keys(rq).length > 0;
+  let A;
+  if (S.mode === 'telemetry') { A = main.setPose(haveRobot ? rq : S.simQ); ghost.tilt.visible = false; }
+  else { A = main.setPose(S.simQ); ghost.tilt.visible = haveRobot && $('#opt-ghost').checked; if (ghost.tilt.visible) ghost.setPose(rq); }
+  placeMarkers(A);
+  const imu = S.tel?.imu;
+  if ($('#opt-imu').checked && imu?.ok && S.mode === 'telemetry') { main.tilt.rotation.set(rad(imu.rpy_deg[1]), 0, -rad(imu.rpy_deg[0])); }
+  else main.tilt.rotation.set(0, 0, 0);
+  const now = performance.now();
+  if (now - lastUi > 100) { lastUi = now; renderTelemetry(); renderLabels(); }
+  controls.update(); renderer.render(scene, camera); labelR.render(scene, camera);
+}
+boot().catch(e => { console.error(e); toast('boot failed: ' + e.message, true); });

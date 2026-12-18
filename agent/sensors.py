@@ -1,4 +1,4 @@
-"""INA226 power monitor and BNO085 IMU drivers (+ mocks). Each returns a plain dict for telemetry."""
+"""INA226 power monitor and ICM-45686 IMU drivers (+ mocks). Each returns a plain dict for telemetry."""
 from __future__ import annotations
 
 import math
@@ -55,31 +55,93 @@ def quat_to_rpy(w, x, y, z):
     return roll, pitch, yaw
 
 
-class BNO085:
-    """Polls the Adafruit CircuitPython driver in a background thread (its reads block)."""
+class Mahony:
+    """6-axis Mahony filter (gyro + accel). Roll/pitch are drift-free; yaw drifts (no magnetometer)."""
 
-    def __init__(self, address=0x4A):
-        import board, busio
-        from adafruit_bno08x import BNO_REPORT_ACCELEROMETER, BNO_REPORT_GYROSCOPE, BNO_REPORT_ROTATION_VECTOR
-        from adafruit_bno08x.i2c import BNO08X_I2C
-        i2c = busio.I2C(board.SCL, board.SDA, frequency=400000)
-        self.dev = BNO08X_I2C(i2c, address=address)
-        for r in (BNO_REPORT_ROTATION_VECTOR, BNO_REPORT_GYROSCOPE, BNO_REPORT_ACCELEROMETER):
-            self.dev.enable_feature(r)
-        self.last = dict(ok=False)
+    def __init__(self, kp=1.0, ki=0.02):
+        self.q = [1.0, 0.0, 0.0, 0.0]; self.kp, self.ki = kp, ki; self.ei = [0.0, 0.0, 0.0]
+
+    def update(self, g, a, dt):
+        w, x, y, z = self.q
+        n = math.sqrt(sum(v * v for v in a))
+        gx, gy, gz = g
+        if n > 1e-6:
+            ax, ay, az = (v / n for v in a)
+            vx, vy, vz = 2 * (x * z - w * y), 2 * (w * x + y * z), w * w - x * x - y * y + z * z
+            ex, ey, ez = ay * vz - az * vy, az * vx - ax * vz, ax * vy - ay * vx
+            self.ei = [self.ei[0] + ex * dt, self.ei[1] + ey * dt, self.ei[2] + ez * dt]
+            gx += self.kp * ex + self.ki * self.ei[0]; gy += self.kp * ey + self.ki * self.ei[1]; gz += self.kp * ez + self.ki * self.ei[2]
+        h = 0.5 * dt
+        w, x, y, z = (w + (-x * gx - y * gy - z * gz) * h, x + (w * gx + y * gz - z * gy) * h,
+                      y + (w * gy - x * gz + z * gx) * h, z + (w * gz + x * gy - y * gx) * h)
+        n = math.sqrt(w * w + x * x + y * y + z * z)
+        self.q = [w / n, x / n, y / n, z / n]
+        return self.q
+
+
+class ICM45686:
+    """TDK ICM-45686 6-axis IMU over I2C (smbus2) + Mahony fusion in a background thread at ~200 Hz.
+
+    Register map (bank 0, per datasheet): ACCEL_DATA_X..Z 0x00-0x05, GYRO_DATA_X..Z 0x06-0x0B, TEMP 0x0C-0x0D,
+    PWR_MGMT0 0x10, ACCEL_CONFIG0 0x1B, GYRO_CONFIG0 0x1C, WHO_AM_I 0x72 (= 0xE9).
+    TODO(hardware): verify byte order - the driver auto-picks the order whose accel norm is ~1 g at rest.
+    """
+    ACC_FS = {0: 32, 1: 16, 2: 8, 3: 4, 4: 2}          # g
+    GYR_FS = {0: 4000, 1: 2000, 2: 1000, 3: 500, 4: 250}  # dps
+
+    def __init__(self, bus=1, address=0x68, acc_fs_sel=3, gyr_fs_sel=2, mount_rpy_deg=(0, 0, 0)):
+        from smbus2 import SMBus
+        self.bus, self.addr = SMBus(bus), address
+        who = self.bus.read_byte_data(address, 0x72)
+        self.who = who
+        self.bus.write_byte_data(address, 0x1B, (acc_fs_sel << 4) | 0x08)  # accel FS, ODR 400 Hz
+        self.bus.write_byte_data(address, 0x1C, (gyr_fs_sel << 4) | 0x08)  # gyro FS, ODR 400 Hz
+        self.bus.write_byte_data(address, 0x10, 0x0F)                       # accel + gyro low-noise mode
+        time.sleep(0.1)
+        self.acc_lsb = self.ACC_FS[acc_fs_sel] / 32768.0 * 9.80665
+        self.gyr_lsb = math.radians(self.GYR_FS[gyr_fs_sel] / 32768.0)
+        self.little = self._pick_endian()
+        self.mount = mount_rpy_deg
+        self.filt = Mahony()
+        self.last = dict(ok=False, error="starting")
         threading.Thread(target=self._loop, daemon=True).start()
 
+    def _raw(self):
+        b = self.bus.read_i2c_block_data(self.addr, 0x00, 14)
+        return b
+
+    @staticmethod
+    def _s16(lo, hi):
+        v = lo | (hi << 8)
+        return v - 65536 if v & 0x8000 else v
+
+    def _decode(self, b, little):
+        vals = [self._s16(b[i], b[i + 1]) if little else self._s16(b[i + 1], b[i]) for i in range(0, 14, 2)]
+        acc = [v * self.acc_lsb for v in vals[0:3]]
+        gyr = [v * self.gyr_lsb for v in vals[3:6]]
+        temp = vals[6] / 128.0 + 25.0
+        return acc, gyr, temp
+
+    def _pick_endian(self):
+        b = self._raw()
+        norms = {le: abs(math.sqrt(sum(v * v for v in self._decode(b, le)[0])) - 9.81) for le in (True, False)}
+        return min(norms, key=norms.get)
+
     def _loop(self):
+        t = time.monotonic()
         while True:
             try:
-                x, y, z, w = self.dev.quaternion  # Adafruit order: i, j, k, real
+                acc, gyr, temp = self._decode(self._raw(), self.little)
+                now = time.monotonic(); dt = min(0.05, now - t); t = now
+                w, x, y, z = self.filt.update(gyr, acc, dt)
                 r, p, yw = quat_to_rpy(w, x, y, z)
-                self.last = dict(ok=True, quat=[w, x, y, z], rpy_deg=[math.degrees(a) for a in (r, p, yw)],
-                                 gyro=list(self.dev.gyro), accel=list(self.dev.acceleration))
+                self.last = dict(ok=True, chip="ICM-45686", who_am_i=hex(self.who), quat=[w, x, y, z],
+                                 rpy_deg=[math.degrees(a) for a in (r, p, yw)], gyro=gyr, accel=acc, temp_c=round(temp, 1),
+                                 note="yaw drifts (6-axis, no magnetometer)")
             except Exception as e:  # keep the agent alive if the IMU glitches
                 self.last = dict(ok=False, error=str(e))
                 time.sleep(0.2)
-            time.sleep(0.01)
+            time.sleep(0.004)
 
     def read(self):
         return self.last

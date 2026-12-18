@@ -26,7 +26,7 @@ import time
 from pathlib import Path
 
 import sts
-from sensors import INA226, BNO085, MockINA226, MockIMU, Unavailable
+from sensors import INA226, ICM45686, MockINA226, MockIMU, Unavailable
 
 log = logging.getLogger("johnny")
 HERE = Path(__file__).resolve().parent
@@ -62,9 +62,10 @@ class Robot:
             except Exception as e:
                 self.ina = Unavailable(f"INA226: {e}")
             try:
-                self.imu = BNO085(self.cfg["imu"]["address"])
+                c = self.cfg["imu"]
+                self.imu = ICM45686(c["i2c_bus"], c["address"], mount_rpy_deg=c.get("mount_rpy_deg", (0, 0, 0)))
             except Exception as e:
-                self.imu = Unavailable(f"BNO085: {e}")
+                self.imu = Unavailable(f"ICM-45686: {e}")
         self.gesture_task: asyncio.Task | None = None
         self.gesture_state = None
 

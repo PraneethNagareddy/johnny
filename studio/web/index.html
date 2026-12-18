@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Johnny Studio</title>
+<link rel="stylesheet" href="/web/app.css">
+<script type="importmap">
+{ "imports": { "three": "/web/vendor/three.module.js", "three/addons/": "/web/vendor/addons/" } }
+</script>
+</head>
+<body>
+<header id="topbar">
+  <div class="brand">Johnny <span>Studio</span></div>
+  <nav id="tabs">
+    <button data-mode="telemetry" class="active">Telemetry</button>
+    <button data-mode="pose">Pose &amp; Gestures</button>
+  </nav>
+  <div id="link">
+    <span id="link-pill" class="pill off">offline</span>
+    <input id="target" list="targets" spellcheck="false" placeholder="ws://johnny.local:8765  or  serial:/dev/tty.usbserial-…@921600">
+    <datalist id="targets"></datalist>
+    <button id="btn-connect">Connect</button>
+    <button id="btn-mock" class="ghost" title="Start a simulated robot on this Mac">Mock robot</button>
+  </div>
+</header>
+
+<main>
+  <section id="viewport">
+    <div id="view-hud">
+      <label><input type="checkbox" id="opt-labels" checked> joint labels</label>
+      <label><input type="checkbox" id="opt-detail"> details</label>
+      <label><input type="checkbox" id="opt-imu"> tilt from IMU</label>
+      <select id="opt-metric" title="what the joint labels and colours show">
+        <option value="temp">colour: temperature</option>
+        <option value="load">colour: load</option>
+        <option value="current">colour: current</option>
+        <option value="error">colour: tracking error</option>
+      </select>
+      <button id="btn-view-reset" class="ghost small">reset view</button>
+    </div>
+    <div id="view-legend"></div>
+    <div id="view-mode-badge"></div>
+  </section>
+
+  <aside id="panel">
+    <!-- ===================== TELEMETRY ===================== -->
+    <div class="mode-panel" data-mode="telemetry">
+      <div class="cards">
+        <div class="card" id="card-power">
+          <h3>Power <small>INA226</small></h3>
+          <div class="kpis">
+            <div><b id="p-v">–</b><span>V</span></div>
+            <div><b id="p-a">–</b><span>A</span></div>
+            <div><b id="p-w">–</b><span>W</span></div>
+            <div><b id="p-wh">–</b><span>Wh</span></div>
+          </div>
+          <canvas id="spark-power" height="46"></canvas>
+        </div>
+        <div class="card" id="card-imu">
+          <h3>IMU <small>ICM-45686</small></h3>
+          <div class="kpis">
+            <div><b id="i-r">–</b><span>roll°</span></div>
+            <div><b id="i-p">–</b><span>pitch°</span></div>
+            <div><b id="i-y">–</b><span>yaw°</span></div>
+          </div>
+          <div class="sub" id="i-extra">gyro – · accel –</div>
+        </div>
+      </div>
+      <div class="table-head">
+        <h3>Servos <small id="servo-summary"></small></h3>
+        <div class="btns">
+          <button id="btn-torque-on" class="small">Torque on</button>
+          <button id="btn-torque-off" class="small warn">Torque off (all)</button>
+        </div>
+      </div>
+      <table id="servo-table">
+        <thead><tr><th>ID</th><th>Joint</th><th>Pos°</th><th>Goal°</th><th>Load%</th><th>mA</th><th>V</th><th>°C</th><th>St</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="hint">Click a joint in the 3D view or a row to open the servo menu.</p>
+    </div>
+
+    <!-- ===================== POSE & GESTURES ===================== -->
+    <div class="mode-panel hidden" data-mode="pose">
+      <div class="row-btns">
+        <label class="switch" title="Send every slider change to the real robot (torque on)">
+          <input type="checkbox" id="opt-mirror"><span>Mirror to robot</span></label>
+        <label class="switch" title="Show the real robot as a ghost next to the sim pose">
+          <input type="checkbox" id="opt-ghost" checked><span>Robot ghost</span></label>
+        <button id="btn-pose-zero" class="small ghost">All zero</button>
+        <button id="btn-pose-from-robot" class="small ghost" title="Copy the robot's measured joint angles into the sliders">From robot</button>
+        <button id="btn-teach" class="small ghost" title="Torque off so you can pose Johnny by hand, then 'From robot'">Teach (torque off)</button>
+      </div>
+      <div id="sliders"></div>
+
+      <div class="card" id="gesture-card">
+        <h3>Gesture <input id="g-name" value="wave" spellcheck="false"></h3>
+        <div class="row-btns">
+          <button id="g-add" class="small">+ Keyframe</button>
+          <label class="inline">hold <input id="g-dt" type="number" value="1.0" step="0.1" min="0.1"> s after previous</label>
+          <label class="inline">loops <input id="g-loops" type="number" value="1" min="1" max="20"></label>
+        </div>
+        <div id="g-timeline"></div>
+        <div class="row-btns">
+          <button id="g-play-sim">▶ Play in sim</button>
+          <button id="g-play-robot" class="accent">▶ Play on robot</button>
+          <button id="g-stop" class="warn">■ Stop</button>
+        </div>
+        <div class="row-btns">
+          <button id="g-save" class="small">Save</button>
+          <select id="g-files"><option value="">— load gesture —</option></select>
+          <button id="g-delete" class="small ghost">Delete</button>
+          <button id="g-new" class="small ghost">New</button>
+        </div>
+        <div id="g-progress"><div></div></div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<!-- servo popup -->
+<div id="servo-pop" class="hidden">
+  <div class="pop-head">
+    <div><b id="sp-title">servo</b> <small id="sp-sub"></small></div>
+    <button id="sp-close" class="ghost small">✕</button>
+  </div>
+  <div class="pop-live" id="sp-live"></div>
+  <div class="pop-tabs">
+    <button data-tab="pos" class="active">Set position</button>
+    <button data-tab="reg">Registers</button>
+    <button data-tab="zero">Mark zero</button>
+  </div>
+  <div class="pop-body" data-tab="pos">
+    <div class="pos-row">
+      <input type="range" id="sp-range" step="0.1">
+      <input type="number" id="sp-deg" step="0.5"> <span>°</span>
+    </div>
+    <div class="pos-row small">
+      <label>raw ticks <input type="number" id="sp-ticks" min="0" max="4095"></label>
+      <label>speed <input type="number" id="sp-speed" value="600" min="0" max="4000"> st/s</label>
+      <label>acc <input type="number" id="sp-acc" value="20" min="0" max="254"></label>
+    </div>
+    <div class="row-btns">
+      <button id="sp-go" class="accent">Go to °</button>
+      <button id="sp-go-ticks">Go to ticks</button>
+      <button id="sp-torque-on" class="small">Torque on</button>
+      <button id="sp-torque-off" class="small warn">Torque off</button>
+    </div>
+    <p class="hint">Joint limits from the MJCF are enforced. ° use the joint's sign/zero from robot_config.json.</p>
+  </div>
+  <div class="pop-body hidden" data-tab="reg">
+    <div class="row-btns">
+      <button id="sp-read-all" class="small">Read all</button>
+      <span class="hint">EEPROM writes unlock/lock automatically. ID / baud changes re-address the servo.</span>
+    </div>
+    <div id="sp-regs"></div>
+  </div>
+  <div class="pop-body hidden" data-tab="zero">
+    <p>Make the servo's <b>current position</b> the joint's zero (q = 0 in the model).</p>
+    <label class="radio"><input type="radio" name="zm" value="servo" checked>
+      <span><b>Servo calibration (recommended)</b> — writes 128 to the torque register: the STS3215 stores an offset in
+      its EEPROM so present position reads 2048. Survives power cycles and works with any controller.</span></label>
+    <label class="radio"><input type="radio" name="zm" value="software">
+      <span><b>Software only</b> — stores the current raw ticks as <code>zero_ticks</code> in the Pi's robot_config.json; the servo is untouched.</span></label>
+    <div class="row-btns"><button id="sp-zero" class="warn">Mark current position as zero</button></div>
+    <div id="sp-zero-res" class="hint"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script type="module" src="/web/main.js"></script>
+</body>
+</html>

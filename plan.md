@@ -1,7 +1,7 @@
 # Johnny Studio — plan
 
 Desktop app on the Mac Studio for live telemetry, per-servo control, and gesture authoring for Johnny
-(18× Feetech STS3215, INA226 power monitor, BNO085 IMU, Raspberry Pi 4B, two FE-URT-1 servo buses).
+(18× Feetech STS3215, INA226 power monitor, ICM-45686 6-axis IMU, Raspberry Pi 4B, two FE-URT-1 servo buses).
 Started 2026-12-19 03:00 IST. Separate project: nothing in `johnny-rl` is modified; the MJCF is read-only
 (`~/urdf/with-electronics/johnny_with_electronics/johnny_e1.xml`).
 
@@ -14,7 +14,7 @@ Started 2026-12-19 03:00 IST. Separate project: nothing in `johnny-rl` is modifi
 │  = pywebview WKWebView)      │  ws://johnny.local│  ├─ STS bus A  /dev/ttyUSB0 (left)  │
 │  three.js UI ◄─► studio      │◄─────────:8765───►│  ├─ STS bus B  /dev/ttyUSB1 (right) │
 │              server (aiohttp)│   JSON messages   │  ├─ INA226 (I2C 0x40)               │
-│   - serves UI, meshes, model │                   │  ├─ BNO085 (I2C 0x4A)               │
+│   - serves UI, meshes, model │                   │  ├─ ICM-45686 (I2C 0x68)               │
 │   - robot link: ws OR serial │  UART via dock    │  ├─ gesture player (runs ON the Pi) │
 │   - gesture files on disk    │◄─ USB-serial ────►│  └─ same protocol, newline JSON     │
 └──────────────────────────────┘  /dev/tty.usb*    └─────────────────────────────────────┘
@@ -29,7 +29,7 @@ Started 2026-12-19 03:00 IST. Separate project: nothing in `johnny-rl` is modifi
   The Mac uploads the gesture file; the Pi interpolates (min-jerk) at 50 Hz and sync-writes both buses.
 
 ## Language / stack
-* **Pi agent:** Python 3 (asyncio + `websockets` + `pyserial` + `smbus2`, optional `adafruit-circuitpython-bno08x`).
+* **Pi agent:** Python 3 (asyncio + `websockets` + `pyserial` + `smbus2`; IMU fusion (Mahony) done in the agent).
   Own Feetech STS protocol implementation (ping/read/write/sync-read/sync-write) — no vendor SDK needed.
   `--mock` mode simulates 18 servos + INA226 + IMU so everything is testable on the Mac without the robot.
 * **Studio:** Python `aiohttp` server + `mujoco` (reads the MJCF once: kinematic tree + compiled meshes → JSON/binary)

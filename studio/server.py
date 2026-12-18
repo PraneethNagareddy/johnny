@@ -1,0 +1,292 @@
+"""Johnny Studio backend (runs on the Mac).
+
+* serves the three.js UI (studio/web) and the exported model (cache/model.json + cache/meshes.bin)
+* keeps ONE link to the robot agent — WebSocket (WiFi) or serial (dock) — and relays messages to/from the UI
+* stores gesture files in johnny-studio/gestures/*.gesture.json
+* can start a local mock robot (agent --mock) for testing without hardware
+
+UI <-> server WebSocket /ws:
+  UI sends robot commands unchanged ({"cmd": "set_position", ...}) -> forwarded to the robot
+  UI sends studio commands {"cmd": "studio.*", "rid": n}     -> answered here
+  server pushes robot messages unchanged + {"type": "link", "state": "...", "target": "..."}
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+import re
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+
+from aiohttp import web, WSMsgType
+
+import model_export
+
+log = logging.getLogger("studio")
+ROOT = Path(__file__).resolve().parent.parent
+WEB = ROOT / "studio" / "web"
+GESTURES = ROOT / "gestures"
+SETTINGS = ROOT / "studio" / "cache" / "settings.json"
+MOCK_PORT = 8766
+
+
+class RobotLink:
+    def __init__(self, broadcast):
+        self.broadcast = broadcast
+        self.target: str | None = None
+        self.state = "disconnected"
+        self.task: asyncio.Task | None = None
+        self._send = None
+        self.hello = None
+        self.last_rx = 0.0
+
+    async def set_state(self, state, detail=""):
+        self.state = state
+        await self.broadcast(dict(type="link", state=state, target=self.target, detail=detail))
+
+    async def connect(self, target: str):
+        await self.disconnect()
+        self.target = target
+        self.task = asyncio.create_task(self._run(target))
+
+    async def disconnect(self):
+        if self.task:
+            self.task.cancel()
+            try:
+                await self.task
+            except (asyncio.CancelledError, Exception):
+                pass
+        self.task, self._send, self.hello = None, None, None
+        if self.state != "disconnected":
+            await self.set_state("disconnected")
+
+    async def send(self, text: str):
+        if not self._send:
+            raise ConnectionError("robot not connected")
+        await self._send(text)
+
+    async def _on_rx(self, text: str):
+        self.last_rx = time.time()
+        if '"type": "hello"' in text[:40] or '"type":"hello"' in text[:40]:
+            self.hello = json.loads(text)
+        await self.broadcast(text)
+
+    async def _run(self, target):
+        import aiohttp
+        while True:
+            try:
+                await self.set_state("connecting")
+                if target.startswith("serial:"):
+                    await self._run_serial(target[7:])
+                else:
+                    async with aiohttp.ClientSession() as s:
+                        async with s.ws_connect(target, heartbeat=5, max_msg_size=16 * 2**20, timeout=4) as ws:
+                            self._send = ws.send_str
+                            await self.set_state("connected")
+                            async for msg in ws:
+                                if msg.type == WSMsgType.TEXT:
+                                    await self._on_rx(msg.data)
+                                elif msg.type in (WSMsgType.CLOSED, WSMsgType.ERROR):
+                                    break
+                await self.set_state("retrying", "link closed")
+            except asyncio.CancelledError:
+                raise
+            except Exception as e:
+                await self.set_state("retrying", f"{type(e).__name__}: {e}")
+            self._send = None
+            await asyncio.sleep(2)
+
+    async def _run_serial(self, spec):
+        import serial
+        port, _, baud = spec.partition("@")
+        ser = serial.Serial(port, int(baud or 921600), timeout=0.2)
+        loop = asyncio.get_running_loop()
+        q: asyncio.Queue = asyncio.Queue()
+        stop = threading.Event()
+
+        def reader():
+            buf = b""
+            while not stop.is_set():
+                try:
+                    buf += ser.read(ser.in_waiting or 1)
+                except Exception as e:
+                    loop.call_soon_threadsafe(q.put_nowait, e); return
+                while b"\n" in buf:
+                    line, buf = buf.split(b"\n", 1)
+                    if line.strip():
+                        loop.call_soon_threadsafe(q.put_nowait, line.decode(errors="replace"))
+
+        threading.Thread(target=reader, daemon=True).start()
+        wlock = asyncio.Lock()
+
+        async def send(text):
+            async with wlock:
+                await asyncio.to_thread(ser.write, text.encode() + b"\n")
+
+        self._send = send
+        try:
+            await send('{"cmd":"hello"}')
+            await self.set_state("connected")
+            while True:
+                item = await q.get()
+                if isinstance(item, Exception):
+                    raise item
+                if item.startswith("{"):
+                    await self._on_rx(item)
+        finally:
+            stop.set(); ser.close()
+
+
+class Studio:
+    def __init__(self):
+        self.uis: set[web.WebSocketResponse] = set()
+        self.link = RobotLink(self.broadcast)
+        self.mock_proc: subprocess.Popen | None = None
+        GESTURES.mkdir(exist_ok=True)
+
+    async def broadcast(self, msg):
+        text = msg if isinstance(msg, str) else json.dumps(msg)
+        for ws in list(self.uis):
+            try:
+                await ws.send_str(text)
+            except Exception:
+                self.uis.discard(ws)
+
+    # ------------------------------------------------------------- studio commands
+    def settings(self):
+        try:
+            return json.loads(SETTINGS.read_text())
+        except Exception:
+            return {"target": "ws://johnny.local:8765"}
+
+    def save_settings(self, **kw):
+        s = {**self.settings(), **kw}
+        SETTINGS.parent.mkdir(exist_ok=True); SETTINGS.write_text(json.dumps(s))
+
+    @staticmethod
+    def _gesture_path(name: str) -> Path:
+        safe = re.sub(r"[^A-Za-z0-9_\- ]", "_", name).strip() or "gesture"
+        return GESTURES / f"{safe}.gesture.json"
+
+    async def studio_cmd(self, msg):
+        c = msg["cmd"][7:]
+        if c == "status":
+            return dict(link=self.link.state, target=self.link.target, hello=self.link.hello,
+                        settings=self.settings(), mock_running=bool(self.mock_proc and self.mock_proc.poll() is None))
+        if c == "connect":
+            self.save_settings(target=msg["target"])
+            await self.link.connect(msg["target"]); return {"target": msg["target"]}
+        if c == "disconnect":
+            await self.link.disconnect(); return {}
+        if c == "start_mock":
+            if not (self.mock_proc and self.mock_proc.poll() is None):
+                self.mock_proc = subprocess.Popen([sys.executable, str(ROOT / "agent" / "johnny_agent.py"), "--mock",
+                                                   "--port", str(MOCK_PORT), "--host", "127.0.0.1",
+                                                   "--config", str(self._mock_cfg())],
+                                                  cwd=str(ROOT / "agent"), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                await asyncio.sleep(1.0)
+            target = f"ws://127.0.0.1:{MOCK_PORT}"
+            await self.link.connect(target); return {"target": target}
+        if c == "ports":
+            from serial.tools import list_ports
+            return [dict(device=p.device, desc=p.description) for p in list_ports.comports()
+                    if "Bluetooth" not in p.device]
+        if c == "list_gestures":
+            out = []
+            for p in sorted(GESTURES.glob("*.gesture.json")):
+                try:
+                    g = json.loads(p.read_text())
+                    out.append(dict(file=p.name, name=g.get("name", p.stem), keyframes=len(g.get("keyframes", [])),
+                                    duration=max([k["t"] for k in g.get("keyframes", [])] or [0]), mtime=p.stat().st_mtime))
+                except Exception as e:
+                    out.append(dict(file=p.name, error=str(e)))
+            return out
+        if c == "save_gesture":
+            g = msg["gesture"]
+            p = self._gesture_path(g.get("name", "gesture"))
+            g = {**g, "format": "johnny-gesture", "version": 1, "saved": time.strftime("%Y-%m-%dT%H:%M:%S")}
+            p.write_text(json.dumps(g, indent=1)); return {"file": p.name, "path": str(p)}
+        if c == "load_gesture":
+            return json.loads((GESTURES / Path(msg["file"]).name).read_text())
+        if c == "delete_gesture":
+            (GESTURES / Path(msg["file"]).name).unlink(); return {}
+        raise ValueError(f"unknown studio cmd {c}")
+
+    def _mock_cfg(self) -> Path:
+        """The mock robot uses its own copy of the config so 'set zero' tests never touch agent/robot_config.json."""
+        p = ROOT / "studio" / "cache" / "mock_robot_config.json"
+        if not p.exists():
+            p.write_text((ROOT / "agent" / "robot_config.json").read_text())
+        return p
+
+    # ------------------------------------------------------------- http
+    async def ws_handler(self, request):
+        ws = web.WebSocketResponse(heartbeat=10, max_msg_size=16 * 2**20)
+        await ws.prepare(request)
+        self.uis.add(ws)
+        await ws.send_json(dict(type="link", state=self.link.state, target=self.link.target))
+        if self.link.hello:
+            await ws.send_json(self.link.hello)
+        try:
+            async for m in ws:
+                if m.type != WSMsgType.TEXT:
+                    continue
+                msg = json.loads(m.data)
+                if str(msg.get("cmd", "")).startswith("studio."):
+                    try:
+                        res = dict(type="reply", rid=msg.get("rid"), ok=True, result=await self.studio_cmd(msg))
+                    except Exception as e:
+                        res = dict(type="reply", rid=msg.get("rid"), ok=False, error=f"{type(e).__name__}: {e}")
+                    await ws.send_json(res)
+                else:
+                    try:
+                        await self.link.send(m.data)
+                    except Exception as e:
+                        await ws.send_json(dict(type="reply", rid=msg.get("rid"), ok=False, error=str(e)))
+        finally:
+            self.uis.discard(ws)
+        return ws
+
+    def app(self):
+        cache = model_export.CACHE
+        mj = cache / "model.json"
+        if not mj.exists() or not (cache / "meshes.bin").exists():
+            log.info("exporting model from %s", model_export.DEFAULT_XML)
+            model_export.export()
+
+        async def index(_):
+            return web.FileResponse(WEB / "index.html", headers={"Cache-Control": "no-store"})
+
+        async def on_shutdown(_):
+            await self.link.disconnect()
+            if self.mock_proc:
+                self.mock_proc.terminate()
+
+        app = web.Application()
+        app.router.add_get("/", index)
+        app.router.add_get("/ws", self.ws_handler)
+        app.router.add_get("/model.json", lambda r: web.FileResponse(mj))
+        app.router.add_get("/meshes.bin", lambda r: web.FileResponse(cache / "meshes.bin"))
+        app.router.add_static("/web/", WEB)
+        app.on_shutdown.append(on_shutdown)
+        return app
+
+
+def run(port=8710, autoconnect=True):
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    studio = Studio()
+    app = studio.app()
+
+    async def startup(_):
+        if autoconnect and studio.settings().get("autoconnect"):
+            await studio.link.connect(studio.settings()["target"])
+    app.on_startup.append(startup)
+    web.run_app(app, host="127.0.0.1", port=port, print=lambda *a: log.info("Johnny Studio on http://127.0.0.1:%d", port))
+
+
+if __name__ == "__main__":
+    run()

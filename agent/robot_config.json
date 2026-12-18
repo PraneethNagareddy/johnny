@@ -23,15 +23,15 @@
   "_note": "TODO confirm shunt resistor value"
  },
  "imu": {
-  "type": "bno085",
+  "type": "icm45686",
   "i2c_bus": 1,
-  "address": 74,
+  "address": 104,
   "mount_rpy_deg": [
    0,
    0,
    0
   ],
-  "_note": "TODO mounting rotation into base_link frame"
+  "_note": "ICM-45686 at 0x68 (0x69 if AD0 high). TODO: confirm address + mounting rotation into base_link"
  },
  "server": {
   "ws_port": 8765,
