@@ -16,7 +16,7 @@ const S = {
   mode: 'telemetry', model: null, robotCfg: null, registers: null, statusBits: {},
   tel: null, telById: {}, telByJoint: {}, link: 'disconnected', target: '', mock: false,
   simQ: {}, selected: null, gesture: { name: 'wave', keyframes: [] }, activeKf: -1,
-  powerHist: [], hist: {}, simPlay: null, metric: 'temp',
+  powerHist: [], hist: {}, mirrorSent: {}, simPlay: null, metric: 'temp',
 };
 window.S = S; // handy in devtools
 
@@ -469,13 +469,22 @@ function onSimChanged() {
   if (S.activeKf >= 0 && !S.simPlay) { S.gesture.keyframes[S.activeKf].q = { ...S.simQ }; }
   if ($('#opt-mirror').checked && S.link === 'connected') {
     const now = performance.now();
-    if (now - mirrorT > 50) { mirrorT = now; rpc('set_joints', { q: { ...S.simQ }, torque_on: true }).catch(e => toast(e.message, true)); }
+    if (now - mirrorT > 50) {
+      mirrorT = now;
+      // only joints that changed since the last send (never re-command joints the user didn't touch)
+      const q = {}; for (const [n, v] of Object.entries(S.simQ)) if (Math.abs(v - (S.mirrorSent[n] ?? NaN)) > 1e-4 || !(n in S.mirrorSent)) q[n] = v;
+      if (Object.keys(q).length) { Object.assign(S.mirrorSent, q); rpc('set_joints', { q, torque_on: true }).catch(e => toast(e.message, true)); }
+    }
     else if (!mirrorPending) { mirrorPending = true; setTimeout(() => { mirrorPending = false; onSimChanged(); }, 60); }
   }
 }
 $('#opt-mirror').onchange = e => {
-  if (e.target.checked && !confirm('Mirror to robot: the real robot will move to the slider pose now (torque on). Continue?')) e.target.checked = false;
-  else if (e.target.checked) onSimChanged();
+  if (!e.target.checked) return;
+  const rq = robotQ();
+  if (!Object.keys(rq).length) { e.target.checked = false; return toast('no robot telemetry yet', true); }
+  if (!confirm('Mirror to robot: the sliders first jump to the robot\'s current pose (nothing moves). From then on every joint you move is sent to the robot (torque on for that joint). Continue?')) { e.target.checked = false; return; }
+  // start from the robot's pose so enabling mirror never moves anything; only touched joints are streamed
+  Object.assign(S.simQ, rq); S.mirrorSent = { ...S.simQ }; S.activeKf = -1; renderTimeline(); syncSliders();
 };
 $('#btn-pose-zero').onclick = () => { for (const j of S.model.joints) S.simQ[j.name] = 0; onSimChanged(); };
 $('#btn-pose-from-robot').onclick = () => {
