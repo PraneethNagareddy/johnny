@@ -260,6 +260,9 @@ function renderTelemetry() {
   $('#p-batt').textContent = p?.ok ? `battery ~${fmt(batteryPct(p.bus_v), 0)}% (3S, ${fmt(p.bus_v / 3, 2)} V/cell, under load)` : ''; $('#p-wh').textContent = p?.ok ? fmt(p.energy_wh, 3) : '–';
   $('#i-r').textContent = i?.ok ? fmt(i.rpy_deg[0]) : '–'; $('#i-p').textContent = i?.ok ? fmt(i.rpy_deg[1]) : '–'; $('#i-y').textContent = i?.ok ? fmt(i.rpy_deg[2]) : '–';
   $('#i-extra').textContent = i?.ok ? `gyro ${i.gyro.map(v => fmt(v, 2)).join(' ')} rad/s · |a| ${fmt(Math.hypot(...i.accel), 2)} m/s²` : (i?.error || 'no data');
+  const sy = t?.system;
+  $('#sys-line').textContent = sy ? ['Pi', sy.cpu_temp_c != null && `${sy.cpu_temp_c} °C`, sy.wifi_dbm != null && `WiFi ${sy.wifi_dbm} dBm`,
+    sy.load1 != null && `load ${sy.load1}`, `up ${Math.floor(sy.uptime_s / 60)} min`].filter(Boolean).join(' · ') : '';
   drawSpark();
   let n = 0, hot = 0;
   for (const tr of $$('#servo-table tbody tr[data-joint]')) {

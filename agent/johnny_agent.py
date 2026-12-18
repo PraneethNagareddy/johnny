@@ -46,6 +46,30 @@ def lead_in_time(g: dict, start_q: dict, speed: float = 1.0) -> float:
     return max(float(g.get("lead_in", 1.0)), 1.875 * delta / max(0.1, speed) - float(kfs[0]["t"] if kfs else 0))
 
 
+_T0 = time.monotonic()
+
+
+def system_stats() -> dict:
+    """Pi health for wireless debugging: CPU temperature, WiFi link (from /proc/net/wireless), load, uptime."""
+    out = dict(uptime_s=round(time.monotonic() - _T0))
+    try:
+        out["cpu_temp_c"] = round(int(Path("/sys/class/thermal/thermal_zone0/temp").read_text()) / 1000, 1)
+    except Exception:
+        pass
+    try:
+        for line in Path("/proc/net/wireless").read_text().splitlines()[2:]:
+            f = line.split()
+            out.update(wifi_iface=f[0].rstrip(":"), wifi_dbm=float(f[3].rstrip(".")))
+            break
+    except Exception:
+        pass
+    try:
+        out["load1"] = round(os.getloadavg()[0], 2)
+    except Exception:
+        pass
+    return out
+
+
 class Robot:
     def __init__(self, cfg_path: Path, mock: bool):
         self.cfg_path = cfg_path
@@ -127,7 +151,14 @@ class Robot:
                 servos.append(dict(id=j["id"], joint=j["name"], ok=False, error=f"bus {j['bus']} missing"))
         self._check_temps(servos)
         return dict(type="telemetry", t=time.time(), servos=servos, power=self.ina.read(), imu=self.imu.read(),
-                    gesture=self.gesture_state, bus_errors={k: b.errors for k, b in self.buses.items()})
+                    gesture=self.gesture_state, bus_errors={k: b.errors for k, b in self.buses.items()},
+                    system=self._system())
+
+    def _system(self):
+        now = time.monotonic()  # refreshed once a second, it reads a few /proc files
+        if now - getattr(self, "_sys_t", 0) > 1.0:
+            self._sys_t, self._sys = now, system_stats()
+        return self._sys
 
     def _check_temps(self, servos):
         """Warn once per crossing when a servo passes safety.warn_temp_c (default 60 C). The STS3215 itself

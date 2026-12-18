@@ -181,9 +181,10 @@ class Studio:
             return dict(link=self.link.state, target=self.link.target, hello=self.link.hello,
                         settings=self.settings(), mock_running=bool(self.mock_proc and self.mock_proc.poll() is None))
         if c == "connect":
-            self.save_settings(target=msg["target"])
+            self.save_settings(target=msg["target"], autoconnect=True)
             await self.link.connect(msg["target"]); return {"target": msg["target"]}
         if c == "disconnect":
+            self.save_settings(autoconnect=False)
             await self.link.disconnect(); return {}
         if c == "start_mock":
             if not (self.mock_proc and self.mock_proc.poll() is None):
@@ -193,6 +194,7 @@ class Studio:
                                                   cwd=str(ROOT / "agent"), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 await asyncio.sleep(1.0)
             target = f"ws://127.0.0.1:{MOCK_PORT}"
+            self.save_settings(autoconnect=False)
             await self.link.connect(target); return {"target": target}
         if c == "ports":
             from serial.tools import list_ports
