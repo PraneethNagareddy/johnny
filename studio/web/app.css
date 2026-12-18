@@ -147,3 +147,7 @@ code { background: var(--bg); padding: 0 4px; border-radius: 3px; font-size: 11p
 .cfg-grid input, .cfg-grid select { width: 100%; }
 
 button.rec { border-color: var(--bad); color: #ff8b88; }
+
+#btn-estop { background: #5a1513; border-color: #a3302c; color: #ffd0ce; font-weight: 700; letter-spacing: .5px; }
+#btn-estop:hover { background: #7a1c19; }
+#latency { color: var(--fg3); font-size: 11px; min-width: 36px; font-variant-numeric: tabular-nums; }

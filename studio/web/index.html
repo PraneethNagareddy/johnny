@@ -17,7 +17,8 @@
     <button data-mode="pose">Pose &amp; Gestures</button>
   </nav>
   <div id="link">
-    <span id="link-pill" class="pill off">offline</span>
+    <button id="btn-estop" title="Stop motion and hold (Esc). Shift-click / Shift+Esc: torque off">■ STOP</button>
+    <span id="link-pill" class="pill off">offline</span><span id="latency"></span>
     <input id="target" list="targets" spellcheck="false" placeholder="ws://johnny.local:8765  or  serial:/dev/tty.usbserial-…@921600">
     <datalist id="targets"></datalist>
     <button id="btn-connect">Connect</button>
@@ -56,6 +57,7 @@
             <div><b id="p-wh">–</b><span>Wh</span></div>
           </div>
           <canvas id="spark-power" height="46"></canvas>
+          <div class="sub" id="p-batt"></div>
         </div>
         <div class="card" id="card-imu">
           <h3>IMU <small>ICM-45686</small></h3>

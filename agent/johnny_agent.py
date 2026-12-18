@@ -37,6 +37,15 @@ def min_jerk(u: float) -> float:
     return u * u * u * (10 - 15 * u + 6 * u * u)
 
 
+def lead_in_time(g: dict, start_q: dict, speed: float = 1.0) -> float:
+    """Time to move from the current pose to the first keyframe: at least g['lead_in'], and slow enough that the
+    min-jerk peak speed (1.875 * delta / T) stays under `speed` rad/s. Same rule in studio/physics.py and main.js."""
+    kfs = sorted(g["keyframes"], key=lambda k: k["t"])
+    first = kfs[0]["q"] if kfs else {}
+    delta = max([abs(v - start_q.get(n, 0.0)) for n, v in first.items()] or [0.0])
+    return max(float(g.get("lead_in", 1.0)), 1.875 * delta / max(0.1, speed) - float(kfs[0]["t"] if kfs else 0))
+
+
 class Robot:
     def __init__(self, cfg_path: Path, mock: bool):
         self.cfg_path = cfg_path
@@ -203,8 +212,8 @@ class Robot:
     async def _play(self, g, emit):
         hz = 50
         kfs = sorted(g["keyframes"], key=lambda k: k["t"])
-        lead = float(g.get("lead_in", 1.0))
         start_q = self.current_q()
+        lead = lead_in_time(g, start_q, self.cfg.get("safety", {}).get("lead_in_speed", 1.0))
         names = [n for n in self.joints if any(n in k["q"] for k in kfs)]
         # timeline: current pose at 0, then keyframes shifted by the lead-in; missing joints hold their last value
         times, poses, last = [0.0], [dict(start_q)], dict(start_q)

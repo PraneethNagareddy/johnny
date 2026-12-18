@@ -207,6 +207,8 @@
   }
  ],
  "safety": {
-  "warn_temp_c": 60
+  "warn_temp_c": 60,
+  "lead_in_speed": 1.0,
+  "_note": "lead_in_speed: max rad/s for the move from the current pose to a gesture's first keyframe"
  }
 }

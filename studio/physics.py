@@ -52,7 +52,9 @@ def simulate(gesture: dict, start_q: dict, xml: str = model_export.DEFAULT_XML, 
 
     # timeline identical to the Pi player
     kfs = sorted(gesture["keyframes"], key=lambda k: k["t"])
-    lead = float(gesture.get("lead_in", 1.0))
+    kf0 = kfs[0] if kfs else {"t": 0, "q": {}}
+    delta = max([abs(v - start_q.get(n, 0.0)) for n, v in kf0["q"].items()] or [0.0])
+    lead = max(float(gesture.get("lead_in", 1.0)), 1.875 * delta / 1.0 - float(kf0["t"]))  # = agent lead_in_time
     times, poses, last = [0.0], [dict(start_q)], dict(start_q)
     for k in kfs:
         last = {**last, **k["q"]}

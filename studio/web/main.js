@@ -250,7 +250,8 @@ function renderTelemetry() {
   const t = S.tel;
   const p = t?.power, i = t?.imu;
   $('#p-v').textContent = p?.ok ? fmt(p.bus_v, 2) : '–'; $('#p-a').textContent = p?.ok ? fmt(p.current_a, 2) : '–';
-  $('#p-w').textContent = p?.ok ? fmt(p.power_w, 1) : '–'; $('#p-wh').textContent = p?.ok ? fmt(p.energy_wh, 3) : '–';
+  $('#p-w').textContent = p?.ok ? fmt(p.power_w, 1) : '–';
+  $('#p-batt').textContent = p?.ok ? `battery ~${fmt(batteryPct(p.bus_v), 0)}% (3S, ${fmt(p.bus_v / 3, 2)} V/cell, under load)` : ''; $('#p-wh').textContent = p?.ok ? fmt(p.energy_wh, 3) : '–';
   $('#i-r').textContent = i?.ok ? fmt(i.rpy_deg[0]) : '–'; $('#i-p').textContent = i?.ok ? fmt(i.rpy_deg[1]) : '–'; $('#i-y').textContent = i?.ok ? fmt(i.rpy_deg[2]) : '–';
   $('#i-extra').textContent = i?.ok ? `gyro ${i.gyro.map(v => fmt(v, 2)).join(' ')} rad/s · |a| ${fmt(Math.hypot(...i.accel), 2)} m/s²` : (i?.error || 'no data');
   drawSpark();
@@ -526,12 +527,16 @@ function loadGesture(g) {
   S.gesture = { name: g.name, keyframes: g.keyframes.map(k => { const dt = +(k.t - prev).toFixed(3) || 0.1; prev = k.t; return { dt, q: { ...k.q } }; }) };
   $('#g-name').value = g.name; $('#g-loops').value = g.loops || 1; S.activeKf = -1; renderTimeline();
 }
+// same rule as the Pi player: first move is never faster than 1 rad/s peak (min-jerk), and at least lead_in
+const leadIn = (g, q0) => { const k = g.keyframes[0]; const d = Math.max(0, ...Object.entries(k.q).map(([n, v]) => Math.abs(v - (q0[n] || 0))));
+  return Math.max(g.lead_in, 1.875 * d / 1.0 - k.t); };
 const minJerk = u => { u = Math.max(0, Math.min(1, u)); return u * u * u * (10 - 15 * u + 6 * u * u); };
 $('#g-play-sim').onclick = () => {
   const g = gestureFile(); if (!g.keyframes.length) return toast('add keyframes first', true);
   // identical timeline to the Pi player: current pose at 0, keyframes shifted by lead_in, min-jerk between
   const times = [0], poses = [{ ...S.simQ }]; let last = { ...S.simQ };
-  for (const k of g.keyframes) { last = { ...last, ...k.q }; times.push(g.lead_in + k.t); poses.push({ ...last }); }
+  const lead = leadIn(g, S.simQ);
+  for (const k of g.keyframes) { last = { ...last, ...k.q }; times.push(lead + k.t); poses.push({ ...last }); }
   S.activeKf = -1; renderTimeline();
   S.simPlay = { t0: performance.now(), times, poses, loops: g.loops, loop: 0 };
 };
@@ -576,7 +581,7 @@ function stepPhysPlay() {
 }
 $('#g-play-robot').onclick = async () => {
   const g = gestureFile(); if (!g.keyframes.length) return toast('add keyframes first', true);
-  if (!confirm(`Play “${g.name}” (${fmt(g.lead_in + g.keyframes.at(-1).t, 1)} s) on the REAL robot?`)) return;
+  if (!confirm(`Play “${g.name}” (${fmt(leadIn(g, robotQ()) + g.keyframes.at(-1).t, 1)} s incl. lead-in) on the REAL robot?`)) return;
   S.gestureRobot = true; await call('play_gesture', { gesture: g }, 'playing on robot');
 };
 $('#g-stop').onclick = () => { S.simPlay = null; S.physPlay = null; if (S.link === 'connected') call('stop', {}, 'stopped'); };
@@ -612,6 +617,28 @@ $('#opt-metric').onchange = e => { S.metric = e.target.value; updateLegend(); };
 async function refreshPorts() {
   const ports = await rpc('studio.ports').catch(() => []);
   $('#targets').innerHTML = ['ws://johnny.local:8765', 'ws://127.0.0.1:8766', ...ports.map(p => `serial:${p.device}@921600`)].map(v => `<option value="${v}">`).join('');
+}
+
+// ------------------------------------------------------------------ safety: E-STOP / keys / latency
+async function estop(limp = false) {
+  S.simPlay = null; S.physPlay = null; $('#opt-mirror').checked = false;
+  if (S.link !== 'connected') return toast('not connected', true);
+  await rpc('stop').catch(() => {});
+  if (limp) await rpc('torque', { ids: 'all', on: false }).catch(() => {});
+  toast(limp ? 'E-STOP: stopped + torque OFF' : 'STOP: holding position (Shift+Esc = torque off)', true);
+}
+$('#btn-estop').onclick = e => estop(e.shiftKey);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); estop(e.shiftKey); } });
+setInterval(async () => {
+  if (S.link !== 'connected') { $('#latency').textContent = ''; return; }
+  const t0 = performance.now();
+  try { await rpc('ping'); $('#latency').textContent = `${Math.round(performance.now() - t0)} ms`; } catch { $('#latency').textContent = '—'; }
+}, 2000);
+// 3S Li-ion (21700) open-circuit-ish: 3.0 V/cell empty .. 4.2 V/cell full, piecewise-linear on a typical curve
+function batteryPct(v) {
+  const c = v / 3, pts = [[3.0, 0], [3.3, 5], [3.5, 15], [3.6, 30], [3.7, 50], [3.8, 65], [3.9, 78], [4.0, 88], [4.1, 95], [4.2, 100]];
+  if (c <= pts[0][0]) return 0; if (c >= 4.2) return 100;
+  for (let i = 1; i < pts.length; i++) if (c <= pts[i][0]) { const [a, pa] = pts[i - 1], [b, pb] = pts[i]; return pa + (pb - pa) * (c - a) / (b - a); }
 }
 
 // ------------------------------------------------------------------ boot
