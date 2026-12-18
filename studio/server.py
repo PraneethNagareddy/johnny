@@ -43,6 +43,7 @@ class RobotLink:
         self._send = None
         self.hello = None
         self.last_rx = 0.0
+        self.recorder = None  # set by Studio: callable(dict) for telemetry rows
 
     async def set_state(self, state, detail=""):
         self.state = state
@@ -73,6 +74,8 @@ class RobotLink:
         self.last_rx = time.time()
         if '"type": "hello"' in text[:40] or '"type":"hello"' in text[:40]:
             self.hello = json.loads(text)
+        elif self.recorder and text.startswith('{"type": "telemetry"'):
+            self.recorder(json.loads(text))
         await self.broadcast(text)
 
     async def _run(self, target):
@@ -212,12 +215,49 @@ class Studio:
             p.write_text(json.dumps(g, indent=1)); return {"file": p.name, "path": str(p)}
         if c == "load_gesture":
             return json.loads((GESTURES / Path(msg["file"]).name).read_text())
+        if c == "record_start":
+            return self.record_start()
+        if c == "record_stop":
+            return self.record_stop()
         if c == "simulate":
             import physics
             return await asyncio.to_thread(physics.simulate, msg["gesture"], msg.get("start_q", {}))
         if c == "delete_gesture":
             (GESTURES / Path(msg["file"]).name).unlink(); return {}
         raise ValueError(f"unknown studio cmd {c}")
+
+    def record_start(self):
+        """Telemetry -> recordings/<time>.csv: one row per frame, power + IMU + per-servo q/goal/load/current/temp."""
+        import csv
+        self.record_stop()
+        d = ROOT / "recordings"; d.mkdir(exist_ok=True)
+        path = d / time.strftime("telemetry_%Y%m%d_%H%M%S.csv")
+        f = open(path, "w", newline=""); w = csv.writer(f)
+        state = dict(path=path, f=f, w=w, rows=0, header=None)
+
+        def rec(t):
+            per = sorted(t["servos"], key=lambda s: s["id"])
+            if state["header"] is None:
+                state["header"] = ["t", "bus_v", "current_a", "power_w", "roll", "pitch", "yaw"] + [
+                    f"{s['joint']}.{k}" for s in per for k in ("q", "q_goal", "load", "current_ma", "temp", "status")]
+                w.writerow(state["header"])
+            p, i = t.get("power", {}), t.get("imu", {})
+            rpy = i.get("rpy_deg") or [None] * 3
+            w.writerow([round(t["t"], 3), p.get("bus_v"), p.get("current_a"), p.get("power_w"), *rpy] +
+                       [s.get(k) for s in per for k in ("q", "q_goal", "load", "current_ma", "temp", "status")])
+            state["rows"] += 1
+
+        self.rec_state = state
+        self.link.recorder = rec
+        return {"file": f"recordings/{path.name}"}
+
+    def record_stop(self):
+        st = getattr(self, "rec_state", None)
+        self.link.recorder = None
+        if not st:
+            return {"file": None, "rows": 0}
+        st["f"].close(); self.rec_state = None
+        return {"file": f"recordings/{st['path'].name}", "rows": st["rows"]}
 
     def _mock_cfg(self) -> Path:
         """The mock robot uses its own copy of the config so 'set zero' tests never touch agent/robot_config.json."""

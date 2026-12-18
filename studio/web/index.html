@@ -70,6 +70,7 @@
       <div class="table-head">
         <h3>Servos <small id="servo-summary"></small></h3>
         <div class="btns">
+          <button id="btn-rec" class="small ghost" title="record telemetry to recordings/*.csv">● Rec</button>
           <button id="btn-scan" class="small ghost" title="ping IDs 0-253 on every bus">Scan buses</button>
           <button id="btn-torque-on" class="small">Torque on</button>
           <button id="btn-torque-off" class="small warn">Torque off (all)</button>
@@ -92,6 +93,8 @@
         <button id="btn-pose-zero" class="small ghost">All zero</button>
         <button id="btn-pose-from-robot" class="small ghost" title="Copy the robot's measured joint angles into the sliders">From robot</button>
         <button id="btn-teach" class="small ghost" title="Torque off so you can pose Johnny by hand, then 'From robot'">Teach (torque off)</button>
+        <button id="btn-mirror-lr" class="small ghost" title="copy the left side onto the right, mirrored">Mirror L→R</button>
+        <button id="btn-mirror-rl" class="small ghost" title="copy the right side onto the left, mirrored">Mirror R→L</button>
       </div>
       <div id="sliders"></div>
 
@@ -101,6 +104,8 @@
           <button id="g-add" class="small">+ Keyframe</button>
           <label class="inline">hold <input id="g-dt" type="number" value="1.0" step="0.1" min="0.1"> s after previous</label>
           <label class="inline">loops <input id="g-loops" type="number" value="1" min="1" max="20"></label>
+          <label class="inline" title="playback speed (1 = as authored, 0.5 = half speed)">speed × <input id="g-speed" type="number" value="1" min="0.1" max="3" step="0.1"></label>
+          <button id="g-dup" class="small ghost" title="duplicate the selected keyframe">Duplicate</button>
         </div>
         <div id="g-timeline"></div>
         <div class="row-btns">

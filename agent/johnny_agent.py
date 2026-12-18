@@ -66,6 +66,7 @@ class Robot:
                 self.imu = ICM45686(c["i2c_bus"], c["address"], mount_rpy_deg=c.get("mount_rpy_deg", (0, 0, 0)))
             except Exception as e:
                 self.imu = Unavailable(f"ICM-45686: {e}")
+        self.pending_events: list[dict] = []
         self.gesture_task: asyncio.Task | None = None
         self.gesture_state = None
 
@@ -112,8 +113,22 @@ class Robot:
                     s.update(torque=c[0], goal_ticks=goal, q_goal=round(sts.ticks_to_rad(goal, j["zero_ticks"], j["sign"]), 4))
                 self.last_servo[sid] = s
                 servos.append(s)
+        for j in self.cfg["joints"]:
+            if j["bus"] not in self.buses:
+                servos.append(dict(id=j["id"], joint=j["name"], ok=False, error=f"bus {j['bus']} missing"))
+        self._check_temps(servos)
         return dict(type="telemetry", t=time.time(), servos=servos, power=self.ina.read(), imu=self.imu.read(),
                     gesture=self.gesture_state, bus_errors={k: b.errors for k, b in self.buses.items()})
+
+    def _check_temps(self, servos):
+        """Warn once per crossing when a servo passes safety.warn_temp_c (default 60 C). The STS3215 itself
+        cuts torque at its max_temperature register (70 C default)."""
+        lim = self.cfg.get("safety", {}).get("warn_temp_c", 60)
+        hot = {s["id"] for s in servos if s.get("ok") and s["temp"] >= lim}
+        for sid in hot - getattr(self, "_hot", set()):
+            self.pending_events.append(dict(type="event", event="overtemp", id=sid, joint=self.by_id[sid]["name"],
+                                            temp=self.last_servo[sid]["temp"], limit=lim))
+        self._hot = hot
 
     # ------------------------------------------------------------------ commands (blocking parts in threads)
     def torque(self, ids, on: bool):
@@ -148,7 +163,7 @@ class Robot:
 
     def read_all_regs(self, sid):
         bus = self.bus_of(sid)
-        raw = bus.read(sid, 0, 71)
+        raw = bus.read(sid, 0, 40) + bus.read(sid, 40, 31)  # EEPROM block, then SRAM block
         out = {}
         for a, (name, size, acc, area, sb, desc) in sts.REGISTERS.items():
             out[a] = sts.decode(int.from_bytes(raw[a:a + size], "little"), size, sb)
@@ -316,6 +331,8 @@ class Agent:
             t0 = time.monotonic()
             try:
                 tel = await asyncio.to_thread(self.robot.read_telemetry)
+                while self.robot.pending_events:
+                    await self.emit(self.robot.pending_events.pop(0))
                 data = json.dumps(tel)
                 for c in list(self.clients):
                     if n % max(1, round(hz / c.hz)) == 0:

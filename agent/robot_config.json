@@ -205,5 +205,8 @@
    "min_deg": -120.0,
    "max_deg": 120.0
   }
- ]
+ ],
+ "safety": {
+  "warn_temp_c": 60
+ }
 }

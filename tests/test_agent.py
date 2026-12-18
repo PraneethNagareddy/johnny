@@ -1,0 +1,28 @@
+"""Protocol + agent tests without hardware:  .venv/bin/python tests/test_agent.py"""
+import math, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "agent"))
+import sts
+
+# packet bytes checked against the Feetech manual examples
+assert sts.packet(1, sts.PING) == bytes.fromhex("ffff010201fb"), sts.packet(1, sts.PING).hex()
+# read present position (addr 56, 2 bytes) from id 1:  FF FF 01 04 02 38 02 BE
+assert sts.packet(1, sts.READ, bytes([56, 2])) == bytes.fromhex("ffff0104023802be")
+# sign-magnitude
+assert sts.decode(0x8005, 2, 15) == -5 and sts.encode(-5, 2, 15) == bytes([5, 0x80])
+assert sts.decode(0x0805, 2, 11) == -5 and sts.encode(-5, 2, 11) == bytes([5, 0x08])
+assert sts.rad_to_ticks(math.pi / 2, 2048, 1) == 3072 and sts.rad_to_ticks(math.pi / 2, 2048, -1) == 1024
+assert abs(sts.ticks_to_rad(3072, 2048, 1) - math.pi / 2) < 1e-9
+
+# mock bus end to end through the real protocol code
+bus = sts.StsBus(sts.MockSerial([1, 2, 3]))
+assert bus.ping(2) and not bus.ping(9)
+bus.write_reg(1, 42, 3000); bus.write(1, 40, b"\x01")
+assert bus.read_reg(1, 42) == 3000
+r = bus.sync_read([1, 2, 7, 3], 56, 15)          # 7 is missing: 1, 2 and 3 must still come back
+assert r[1] and r[2] and r[3] and r[7] is None, r
+bus.write_reg(2, 31, -12); assert bus.read_reg(2, 31) == -12      # EEPROM unlock/lock path
+bus.sync_write(42, {1: sts.encode(1000, 2, 15), 2: sts.encode(1100, 2, 15)})
+assert bus.read_reg(2, 42) == 1100
+bus.write(3, 40, bytes([128])); assert bus.read_reg(3, 56) == 2048  # calibration
+print("all agent tests passed")

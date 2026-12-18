@@ -192,13 +192,18 @@ class StsBus:
         with self.lock:
             self.ser.reset_input_buffer()
             self.ser.write(packet(BROADCAST, SYNC_READ, bytes([addr, n]) + bytes(ids)))
+            misses = 0
             for _ in ids:
                 try:
                     sid, err, data = self._read_status()
                     out[sid] = data
+                    misses = 0
                 except StsError:
+                    # a missing servo just costs one timeout; later servos' replies are still read
                     self.errors += 1
-                    break
+                    misses += 1
+                    if misses >= 2:
+                        break
         return {i: out.get(i) for i in ids}
 
     def sync_write(self, addr: int, per_id: dict[int, bytes]) -> None:

@@ -344,6 +344,12 @@ const nudge = async d => {
 };
 $('#sp-nudge-p').onclick = () => nudge(5);
 $('#sp-nudge-m').onclick = () => nudge(-5);
+$('#btn-rec').onclick = async () => {
+  const on = $('#btn-rec').classList.toggle('rec');
+  const r = await call(on ? 'studio.record_start' : 'studio.record_stop', {});
+  $('#btn-rec').textContent = on ? '■ Stop rec' : '● Rec';
+  toast(on ? `recording → ${r.file}` : `saved ${r.file} (${r.rows} rows)`, false, 5000);
+};
 $('#btn-scan').onclick = async () => {
   toast('scanning IDs 0–253 on every bus…');
   const r = await call('scan', {});
@@ -455,6 +461,28 @@ $('#btn-teach').onclick = async () => {
   await call('torque', { ids: 'all', on: false }, 'torque off — pose by hand, then “From robot” + “+ Keyframe”');
 };
 
+// mirror: the mirrored joint angle sign comes from the MJCF axes. Johnny's CAD frame has x = left/right, so the
+// sagittal mirror is R = diag(-1,1,1); a rotation axis is a pseudo-vector, so it maps to -R·a. sign = dot(a_R, -R·a_L).
+let mirrorSign = null;
+function computeMirror() {
+  const { Q } = fk(S.model, {}); mirrorSign = {};
+  const ax = j => qrot(Q[j.body], j.axis);
+  for (const j of S.model.joints) {
+    if (!j.name.startsWith('left-')) continue;
+    const r = S.model.joints.find(k => k.name === 'right-' + j.name.slice(5)); if (!r) continue;
+    const a = ax(j), b = ax(r), m = [a[0], -a[1], -a[2]];
+    mirrorSign[j.name.slice(5)] = Math.sign(b[0] * m[0] + b[1] * m[1] + b[2] * m[2]) || 1;
+  }
+}
+function mirrorPose(from) {
+  if (!mirrorSign) computeMirror();
+  const to = from === 'left' ? 'right' : 'left';
+  for (const [part, sg] of Object.entries(mirrorSign)) S.simQ[`${to}-${part}`] = sg * (S.simQ[`${from}-${part}`] || 0);
+  onSimChanged();
+}
+$('#btn-mirror-lr').onclick = () => mirrorPose('left');
+$('#btn-mirror-rl').onclick = () => mirrorPose('right');
+
 // ------------------------------------------------------------------ gestures
 function kfTimes() { let t = 0; return S.gesture.keyframes.map(k => (t += k.dt)); }
 function renderTimeline() {
@@ -481,8 +509,14 @@ $('#g-add').onclick = () => {
   const at = S.activeKf >= 0 ? S.activeKf + 1 : S.gesture.keyframes.length;
   S.gesture.keyframes.splice(at, 0, k); S.activeKf = -1; renderTimeline();
 };
+$('#g-dup').onclick = () => {
+  if (S.activeKf < 0) return toast('select a keyframe first', true);
+  const k = S.gesture.keyframes[S.activeKf];
+  S.gesture.keyframes.splice(S.activeKf + 1, 0, { dt: k.dt, q: { ...k.q } }); S.activeKf++; renderTimeline();
+};
 function gestureFile() {
-  const ts = kfTimes();
+  const sp = Math.max(0.1, +$('#g-speed').value || 1);
+  const ts = kfTimes().map(t => t / sp);
   return { name: $('#g-name').value.trim() || 'gesture', lead_in: 1.0, loops: +$('#g-loops').value || 1, interp: 'min-jerk',
            joints: S.model.joints.map(j => j.name), units: 'rad',
            keyframes: S.gesture.keyframes.map((k, i) => ({ t: +ts[i].toFixed(3), q: Object.fromEntries(Object.entries(k.q).map(([n, v]) => [n, +v.toFixed(4)])) })) };
@@ -556,6 +590,7 @@ async function refreshGestureFiles(sel) {
   if (sel) $('#g-files').value = sel;
 }
 function onEvent(m) {
+  if (m.event === 'overtemp') toast(`⚠ ${short(m.joint)} (servo #${m.id}) is at ${m.temp} °C (warn ≥ ${m.limit} °C)`, true, 8000);
   if (m.event === 'gesture_started') toast(`robot: ${m.name} started (${fmt(m.duration, 1)} s)`);
   if (m.event === 'gesture_done' || m.event === 'gesture_stopped') { S.gestureRobot = false; $('#g-progress div').style.width = m.event === 'gesture_done' ? '100%' : '0'; toast(`robot: ${m.name} ${m.event.split('_')[1]}`); }
 }
@@ -609,4 +644,4 @@ function loop() {
   controls.update(); renderer.render(scene, camera); labelR.render(scene, camera);
 }
 boot().catch(e => { console.error(e); toast('boot failed: ' + e.message, true); });
-window.studio = { openServo, setMode, selectSlider, loadGesture, gestureFile, call };
+window.studio = { mirrorPose, computeMirror, get mirrorSign() { return mirrorSign; }, openServo, setMode, selectSlider, loadGesture, gestureFile, call };
