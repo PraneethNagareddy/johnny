@@ -55,6 +55,25 @@ def quat_to_rpy(w, x, y, z):
     return roll, pitch, yaw
 
 
+def rpy_to_quat(r, p, y):
+    cr, sr, cp, sp, cy, sy = math.cos(r/2), math.sin(r/2), math.cos(p/2), math.sin(p/2), math.cos(y/2), math.sin(y/2)
+    return [cr*cp*cy + sr*sp*sy, sr*cp*cy - cr*sp*sy, cr*sp*cy + sr*cp*sy, cr*cp*sy - sr*sp*cy]
+
+
+def qmul(a, b):
+    w1, x1, y1, z1 = a; w2, x2, y2, z2 = b
+    return [w1*w2 - x1*x2 - y1*y2 - z1*z2, w1*x2 + x1*w2 + y1*z2 - z1*y2,
+            w1*y2 - x1*z2 + y1*w2 + z1*x2, w1*z2 + x1*y2 - y1*x2 + z1*w2]
+
+
+def qconj(q):
+    return [q[0], -q[1], -q[2], -q[3]]
+
+
+def qrotate(q, v):
+    return qmul(qmul(q, [0.0, *v]), qconj(q))[1:]
+
+
 class Mahony:
     """6-axis Mahony filter (gyro + accel). Roll/pitch are drift-free; yaw drifts (no magnetometer)."""
 
@@ -101,7 +120,10 @@ class ICM45686:
         self.acc_lsb = self.ACC_FS[acc_fs_sel] / 32768.0 * 9.80665
         self.gyr_lsb = math.radians(self.GYR_FS[gyr_fs_sel] / 32768.0)
         self.little = self._pick_endian()
-        self.mount = mount_rpy_deg
+        # mounting: mount_rpy_deg = rotation of the sensor frame relative to base_link (R_BS).
+        # body orientation q_WB = q_WS * conj(q_BS); body-frame vectors v_B = R_BS v_S
+        r, p, y = (math.radians(a) for a in mount_rpy_deg)
+        self.q_bs = rpy_to_quat(r, p, y)
         self.filt = Mahony()
         self.last = dict(ok=False, error="starting")
         threading.Thread(target=self._loop, daemon=True).start()
@@ -133,7 +155,9 @@ class ICM45686:
             try:
                 acc, gyr, temp = self._decode(self._raw(), self.little)
                 now = time.monotonic(); dt = min(0.05, now - t); t = now
-                w, x, y, z = self.filt.update(gyr, acc, dt)
+                qs = self.filt.update(gyr, acc, dt)
+                w, x, y, z = qmul(qs, qconj(self.q_bs))
+                gyr, acc = qrotate(self.q_bs, gyr), qrotate(self.q_bs, acc)
                 r, p, yw = quat_to_rpy(w, x, y, z)
                 self.last = dict(ok=True, chip="ICM-45686", who_am_i=hex(self.who), quat=[w, x, y, z],
                                  rpy_deg=[math.degrees(a) for a in (r, p, yw)], gyro=gyr, accel=acc, temp_c=round(temp, 1),

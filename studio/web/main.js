@@ -629,6 +629,7 @@ $('#g-physics').onclick = async () => {
   try {
     const r = await call('studio.simulate', { gesture: g, start_q: { ...S.simQ } });
     S.physPlay = { t0: performance.now(), r, startQ: { ...S.simQ } }; S.simPlay = null; renderPhysics(r);
+    S.physOk = { sig: JSON.stringify([g.keyframes, g.loops]), ok: !r.fell && !r.too_fast.length };
   } finally { $('#g-physics').disabled = false; $('#g-physics').textContent = '⚖ Physics check'; }
 };
 function renderPhysics(r) {
@@ -652,7 +653,9 @@ function stepPhysPlay() {
 }
 $('#g-play-robot').onclick = async () => {
   const g = gestureFile(); if (!g.keyframes.length) return toast('add keyframes first', true);
-  if (!confirm(`Play “${g.name}” (${fmt(leadIn(g, robotQ()) + g.keyframes.at(-1).t, 1)} s incl. lead-in) on the REAL robot?`)) return;
+  const sig = JSON.stringify([g.keyframes, g.loops]);
+  const pc = S.physOk?.sig === sig ? (S.physOk.ok ? '✓ passed the physics check' : '⚠ FAILED the physics check') : '⚠ not physics-checked yet (⚖)';
+  if (!confirm(`Play “${g.name}” (${fmt(leadIn(g, robotQ()) + g.keyframes.at(-1).t, 1)} s incl. lead-in) on the REAL robot?\n\n${pc}`)) return;
   S.gestureRobot = true; await call('play_gesture', { gesture: g }, 'playing on robot');
 };
 $('#g-stop').onclick = () => { S.simPlay = null; S.physPlay = null; if (S.link === 'connected') call('stop', {}, 'stopped'); };

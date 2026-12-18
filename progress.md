@@ -29,7 +29,15 @@ cd ~/PycharmProjects/johnny-studio
       duplicate keyframe, speed ×, **● Rec** telemetry CSV (screen 07)
 - [x] 03:22 **■ STOP** button + Esc (hold) / Shift+Esc (torque off), link latency, battery % (3S),
       adaptive lead-in (first move ≤ 1 rad/s peak; same rule in agent, physics and sim preview)
-- [x] 03:24 README.md, requirements.txt
+- [x] 03:22 README.md, requirements.txt
+- [x] 03:23 Servo popup: 20 s history chart (position, goal, current). **● Record demo**: torque off, move Johnny by
+      hand, then Ramer-Douglas-Peucker (3° tolerance) turns the motion into keyframes (110 samples → 13 kf) (screen 09)
+- [x] 03:23 Gesture library `scripts/make_gestures.py`: arms_down, wave, wave_both, cheer, nod_bow, squat, all
+      passing the physics check. wave/cheer first failed the 4.7 rad/s check, so the arm raises were slowed to 1.4 s.
+- [x] 03:24 WebKit (Safari engine = the desktop window) tested with Playwright: no console errors; layout fixes
+- [x] 03:25 **Safety**: "Mirror to robot" now starts from the robot's current pose and streams only touched joints
+      (before, it would snap every joint to the sliders at full speed). "Play on robot" confirmation shows the
+      physics-check status. ICM-45686 mount rotation (`mount_rpy_deg`) is now applied to orientation, gyro and accel.
 
 ## Not verified (needs the real robot)
 - Real STS3215 timing: sync-read at 1 Mbaud through the FE-URT-1, 20 Hz telemetry + 50 Hz gesture writes sharing a bus
