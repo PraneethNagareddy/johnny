@@ -64,9 +64,9 @@ function setLink(state, detail = '', target) {
   $('#btn-connect').textContent = state === 'disconnected' ? 'Connect' : 'Disconnect';
 }
 let toastT;
-function toast(msg, err = false) {
+function toast(msg, err = false, ms) {
   const t = $('#toast'); t.textContent = msg; t.className = 'show' + (err ? ' err' : '');
-  clearTimeout(toastT); toastT = setTimeout(() => t.className = '', err ? 4500 : 2200);
+  clearTimeout(toastT); toastT = setTimeout(() => t.className = '', ms || (err ? 4500 : 2200));
 }
 
 // ------------------------------------------------------------------ 3D scene
@@ -318,8 +318,38 @@ function openServo(name) {
   $('#sp-range').value = cur; $('#sp-deg').value = cur.toFixed(1); $('#sp-ticks').value = s?.ticks ?? 2048;
   $('#sp-regs').innerHTML = '<p class="hint">Press “Read all” to load the register table.</p>';
   $('#sp-zero-res').textContent = '';
+  fillCfgTab();
   updatePopLive();
 }
+function fillCfgTab() {
+  const cj = cfgJoint(S.popJoint);
+  $('#cf-bus').innerHTML = Object.keys(S.robotCfg?.buses || {}).map(b => `<option>${b}</option>`).join('');
+  if (!cj) return;
+  $('#cf-id').value = cj.id; $('#cf-bus').value = cj.bus; $('#cf-sign').value = cj.sign; $('#cf-zero').value = cj.zero_ticks;
+  $('#cf-min').value = cj.min_deg; $('#cf-max').value = cj.max_deg;
+}
+$('#cf-mjcf').onclick = () => { const mj = modelJoint(S.popJoint); $('#cf-min').value = deg(mj.range[0]).toFixed(1); $('#cf-max').value = deg(mj.range[1]).toFixed(1); };
+$('#cf-save').onclick = async () => {
+  const fields = { id: +$('#cf-id').value, bus: $('#cf-bus').value, sign: +$('#cf-sign').value, zero_ticks: +$('#cf-zero').value,
+                   min_deg: +$('#cf-min').value, max_deg: +$('#cf-max').value };
+  const clash = S.robotCfg.joints.find(j => j.id === fields.id && j.name !== S.popJoint);
+  if (clash && !confirm(`ID ${fields.id} is already mapped to ${clash.name}. Save anyway?`)) return;
+  const j = await call('update_joint', { name: S.popJoint, fields }, 'saved to robot_config.json');
+  Object.assign(cfgJoint(S.popJoint), j); buildTable(); openServo(S.popJoint);
+};
+const nudge = async d => {
+  const s = S.telByJoint[S.popJoint]; if (!s?.ok) return toast('no telemetry for this servo', true);
+  const target = deg(s.torque ? s.q_goal : s.q) + d;
+  await call('set_position', { id: popId(), deg: target, speed: 300, acc: 20 }, `→ ${fmt(target)}° — does the 3D joint turn the same way?`);
+};
+$('#sp-nudge-p').onclick = () => nudge(5);
+$('#sp-nudge-m').onclick = () => nudge(-5);
+$('#btn-scan').onclick = async () => {
+  toast('scanning IDs 0–253 on every bus…');
+  const r = await call('scan', {});
+  const mapped = new Set((S.robotCfg?.joints || []).map(j => j.id));
+  toast(Object.entries(r).map(([b, ids]) => `${b}: ${ids.join(', ') || 'none'}${ids.some(i => !mapped.has(i)) ? ' (unmapped: ' + ids.filter(i => !mapped.has(i)).join(',') + ')' : ''}`).join(' · '));
+};
 function updatePopLive() {
   const s = S.telByJoint[S.popJoint];
   const cells = s?.ok ? [['position', `${fmt(deg(s.q))}°`], ['raw ticks', s.ticks], ['goal', s.torque ? `${fmt(deg(s.q_goal))}°` : 'torque off'],

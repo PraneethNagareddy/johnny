@@ -70,6 +70,7 @@
       <div class="table-head">
         <h3>Servos <small id="servo-summary"></small></h3>
         <div class="btns">
+          <button id="btn-scan" class="small ghost" title="ping IDs 0-253 on every bus">Scan buses</button>
           <button id="btn-torque-on" class="small">Torque on</button>
           <button id="btn-torque-off" class="small warn">Torque off (all)</button>
         </div>
@@ -132,6 +133,7 @@
     <button data-tab="pos" class="active">Set position</button>
     <button data-tab="reg">Registers</button>
     <button data-tab="zero">Mark zero</button>
+    <button data-tab="cfg">Config</button>
   </div>
   <div class="pop-body" data-tab="pos">
     <div class="pos-row">
@@ -146,6 +148,8 @@
     <div class="row-btns">
       <button id="sp-go" class="accent">Go to °</button>
       <button id="sp-go-ticks">Go to ticks</button>
+      <button id="sp-nudge-m" class="small" title="move 5° in the negative direction from the current position">−5°</button>
+      <button id="sp-nudge-p" class="small" title="move 5° in the positive direction — the 3D joint should turn the same way as the real one">+5°</button>
       <button id="sp-torque-on" class="small">Torque on</button>
       <button id="sp-torque-off" class="small warn">Torque off</button>
     </div>
@@ -167,6 +171,20 @@
       <span><b>Software only</b> — stores the current raw ticks as <code>zero_ticks</code> in the Pi's robot_config.json; the servo is untouched.</span></label>
     <div class="row-btns"><button id="sp-zero" class="warn">Mark current position as zero</button></div>
     <div id="sp-zero-res" class="hint"></div>
+  </div>
+  <div class="pop-body hidden" data-tab="cfg">
+    <p class="hint">Joint ↔ servo mapping, stored in robot_config.json on the Pi. <b>Sign check:</b> press +5° on the
+      Set position tab; if the real joint turns the opposite way to the 3D model, flip the sign.</p>
+    <div class="cfg-grid">
+      <label>servo ID <input id="cf-id" type="number" min="0" max="253"></label>
+      <label>bus <select id="cf-bus"></select></label>
+      <label>sign <select id="cf-sign"><option value="1">+1</option><option value="-1">−1</option></select></label>
+      <label>zero ticks <input id="cf-zero" type="number" min="0" max="4095"></label>
+      <label>min ° <input id="cf-min" type="number" step="1"></label>
+      <label>max ° <input id="cf-max" type="number" step="1"></label>
+    </div>
+    <div class="row-btns"><button id="cf-save" class="accent">Save to robot</button>
+      <button id="cf-mjcf" class="small ghost" title="reset min/max to the MJCF joint range">limits from MJCF</button></div>
   </div>
 </div>
 

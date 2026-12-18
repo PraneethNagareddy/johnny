@@ -169,7 +169,11 @@ class Robot:
 
     def scan(self, bus_name):
         bus = self.buses[bus_name]
-        return [i for i in range(0, 254) if bus.ping(i)]
+        before = bus.errors
+        try:
+            return [i for i in range(0, 254) if bus.ping(i)]
+        finally:
+            bus.errors = before  # missing IDs time out by design; don't count them as bus errors
 
     def current_q(self):
         return {s["joint"]: s["q"] for s in self.last_servo.values() if s.get("ok")}
@@ -341,9 +345,17 @@ class UartClient:
         self.ser = serial.Serial(port, baud, timeout=0.5)
         self.hz, self.agent, self.loop = hz, agent, loop
         self.wlock = threading.Lock()
+        self.busy_until = 0.0
         threading.Thread(target=self._reader, daemon=True).start()
 
     async def send(self, s):
+        # Telemetry adapts to the line rate (a 4.7 KB frame needs ~50 ms at 921600 baud, ~0.4 s at 115200):
+        # a frame is dropped if the previous one can't have left the wire yet (x1.3 margin). Replies/events always go.
+        if s.startswith('{"type": "telemetry"'):
+            now = time.monotonic()
+            if now < self.busy_until:
+                return
+            self.busy_until = now + len(s) * 10 / self.ser.baudrate * 1.3
         await asyncio.to_thread(self._write, s)
 
     def _write(self, s):
