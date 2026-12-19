@@ -64,3 +64,12 @@ cd ~/PycharmProjects/johnny-studio
 ## Ideas next
 - per-servo history plots in the popup; mDNS auto-discovery; gesture library (bow, nod, wave-both, look-around)
 - per-keyframe easing / joint masks; record a gesture by demonstration (teach mode at 10 Hz → keyframes)
+
+## 2026-12-20: first deploy to the real Pi
+- Pi `praneethpi4` (192.168.68.66, user `pi-admin`, Debian 13, Python 3.13). SSH key from the Mac installed.
+  Installed with `KEEP_HOSTNAME=1` (Pi has other projects), so use `ws://192.168.68.66:8765` or `ws://praneethpi4.local:8765`.
+- Service `johnny-agent@pi-admin` runs and starts on boot. INA226 at 0x40 reads 10.69 V, but **current is negative**:
+  the shunt is wired reversed (or flip the sign in the agent). ICM-45686 at 0x68, WHO_AM_I 0xE9, roll/pitch sane.
+- Only one USB serial adapter present (`/dev/serial/by-id/usb-1a86_USB_Single_Serial_5D16034637-if00` = ttyACM0),
+  set as bus `left` on the Pi (original config saved as robot_config.json.orig). `right` is still the placeholder.
+- **No servo replies** on that adapter: IDs 0-253 at 1M/500k/250k/115200 baud. Check servo power and wiring to the adapter.
