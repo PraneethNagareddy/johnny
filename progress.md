@@ -95,3 +95,5 @@ cd ~/PycharmProjects/johnny-studio
      command / telemetry (IndexError in the log). Fixed: replies matched to the asked ID, strays ignored, line drained
      after a timeout, EEPROM writes wait 150 ms. Regression test added. On the robot: 200 reads during telemetry,
      0 failed, 0 wrong servo.
+- Battery: **3 cells, 3S1P, 21700 Li-ion** (owner correction; johnny-rl electronics.json "3S2P, 6 cells" is outdated).
+  The battery % already assumed 3S, no logic change. At ~0.7 A idle, one 21700 string (~4-5 Ah) = roughly 5-7 h idle.

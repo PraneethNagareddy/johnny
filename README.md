@@ -67,7 +67,7 @@ IDs, ICM-45686 WHO_AM_I and |accel| ≈ 1 g. (`--mock` shows the format on any m
 
 ## Features
 **Telemetry** — per servo: position, goal, speed, load %, current, voltage, temperature, error bits; INA226 V/A/W/Wh
-+ battery estimate (3S); ICM-45686 roll/pitch/yaw (Mahony fusion on the Pi — yaw drifts, no magnetometer), gyro, accel.
++ battery estimate (3S1P: 3× 21700 Li-ion in series); ICM-45686 roll/pitch/yaw (Mahony fusion on the Pi — yaw drifts, no magnetometer), gyro, accel.
 Labels and markers on every joint of the 3D model, coloured by temperature / load / current / tracking error.
 **● Rec** saves telemetry to `recordings/*.csv`. Overtemp events pop up.
 

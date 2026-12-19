@@ -743,7 +743,7 @@ setInterval(async () => {
   const t0 = performance.now();
   try { await rpc('ping'); $('#latency').textContent = `${Math.round(performance.now() - t0)} ms`; } catch { $('#latency').textContent = '—'; }
 }, 2000);
-// 3S Li-ion (21700) open-circuit-ish: 3.0 V/cell empty .. 4.2 V/cell full, piecewise-linear on a typical curve
+// battery: 3 cells, 3S1P, 21700 Li-ion (owner 2026-12-20). Open-circuit-ish: 3.0 V/cell empty .. 4.2 V/cell full, piecewise-linear on a typical curve
 function batteryPct(v) {
   const c = v / 3, pts = [[3.0, 0], [3.3, 5], [3.5, 15], [3.6, 30], [3.7, 50], [3.8, 65], [3.9, 78], [4.0, 88], [4.1, 95], [4.2, 100]];
   if (c <= pts[0][0]) return 0; if (c >= 4.2) return 100;
