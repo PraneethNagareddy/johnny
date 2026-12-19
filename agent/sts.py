@@ -112,20 +112,24 @@ class StsBus:
         self.errors = 0
 
     # -- low level
-    def _read_status(self) -> tuple[int, int, bytes]:
+    def _read_status(self, deadline: float) -> tuple[int, int, bytes]:
+        """Read one status packet (FF FF ID LEN ERR PARAMS CHK), or raise StsError at the deadline."""
         hdr = b""
-        t0 = time.monotonic()
         while hdr[-2:] != b"\xff\xff":
+            if time.monotonic() > deadline:
+                raise StsError("timeout waiting for header")
             c = self.ser.read(1)
             if not c:
-                raise StsError("timeout waiting for header")
-            hdr += c
-            if time.monotonic() - t0 > 0.1:
-                raise StsError("no header")
+                if time.monotonic() > deadline:
+                    raise StsError("timeout waiting for header")
+                continue
+            hdr = hdr[-1:] + c
         head = self.ser.read(3)
         if len(head) < 3:
             raise StsError("short header")
         sid, ln, err = head
+        if ln < 2:
+            raise StsError("bad length")
         rest = self.ser.read(ln - 1)
         if len(rest) < ln - 1:
             raise StsError("short packet")
@@ -134,20 +138,29 @@ class StsBus:
             raise StsError("bad checksum")
         return sid, err, params
 
-    def _txrx(self, sid, instr, params=b"", expect=True):
+    def _drain(self):
+        """After a timeout the late reply may still be on its way: let it arrive and throw it away, so it is never
+        read as the answer to the next command (seen on the real robot: set_zero replies after > 20 ms)."""
+        time.sleep(0.004)
+        self.ser.reset_input_buffer()
+
+    def _txrx(self, sid, instr, params=b"", expect=True, timeout: float = 0.03):
         with self.lock:
             self.ser.reset_input_buffer()
             self.ser.write(packet(sid, instr, params))
             if not expect or sid == BROADCAST:
                 return None
-            try:
-                rsid, err, data = self._read_status()
-            except StsError:
-                self.errors += 1
-                raise
-            if rsid != sid:
-                raise StsError(f"reply from id {rsid}, expected {sid}")
-            return err, data
+            deadline = time.monotonic() + timeout
+            while True:
+                try:
+                    rsid, err, data = self._read_status(deadline)
+                except StsError:
+                    self.errors += 1
+                    self._drain()
+                    raise
+                if rsid == sid:
+                    return err, data
+                # a stray late reply from another servo: skip it and keep waiting for ours
 
     # -- API
     def ping(self, sid: int) -> bool:
@@ -161,8 +174,8 @@ class StsBus:
         err, data = self._txrx(sid, READ, bytes([addr, n]))
         return data
 
-    def write(self, sid: int, addr: int, data: bytes) -> None:
-        self._txrx(sid, WRITE, bytes([addr]) + data)
+    def write(self, sid: int, addr: int, data: bytes, timeout: float = 0.03) -> None:
+        self._txrx(sid, WRITE, bytes([addr]) + data, timeout=timeout)
 
     def read_reg(self, sid: int, addr: int) -> int:
         name, size, _, _, sb, _ = REGISTERS[addr]
@@ -181,7 +194,7 @@ class StsBus:
                 self.write(value, 55, b"\x01")  # re-lock at the new ID
                 return
             try:
-                self.write(sid, addr, data)
+                self.write(sid, addr, data, timeout=0.15)  # EEPROM writes reply late
             finally:
                 self.write(sid, 55, b"\x01")  # re-lock
         else:
@@ -200,21 +213,23 @@ class StsBus:
         out = {}
         if not ids:
             return out
+        want = set(ids)
         with self.lock:
             self.ser.reset_input_buffer()
             self.ser.write(packet(BROADCAST, SYNC_READ, bytes([addr, n]) + bytes(ids)))
-            misses = 0
-            for _ in ids:
+            # replies take ~0.25 ms each at 1 Mbaud; a missing servo leaves a gap, not a stop
+            deadline = time.monotonic() + 0.02 + 0.002 * len(ids)
+            while want:
                 try:
-                    sid, err, data = self._read_status()
+                    sid, err, data = self._read_status(deadline)
+                except StsError as e:
+                    self.errors += len(want)
+                    if "timeout" not in str(e):
+                        self._drain()
+                    break
+                if sid in want and len(data) == n:  # anything else is a stray late reply: ignore it
                     out[sid] = data
-                    misses = 0
-                except StsError:
-                    # a missing servo just costs one timeout; later servos' replies are still read
-                    self.errors += 1
-                    misses += 1
-                    if misses >= 2:
-                        break
+                    want.discard(sid)
         return out
 
     def sync_write(self, addr: int, per_id: dict[int, bytes]) -> None:
@@ -288,6 +303,7 @@ class MockSerial:
     def __init__(self, ids):
         self.servos = {i: _MockServo(i) for i in ids}
         self.buf = bytearray()
+        self.late = b""  # tests: bytes that arrive just after the next request (a late reply from an earlier one)
 
     def reset_input_buffer(self):
         self.buf.clear()
@@ -301,6 +317,7 @@ class MockSerial:
         self.buf += b"\xff\xff" + body + bytes([checksum(body)])
 
     def write(self, pkt: bytes):
+        self.buf += self.late; self.late = b""
         sid, ln, instr = pkt[2], pkt[3], pkt[4]
         p = pkt[5:5 + ln - 2]
         if checksum(pkt[2:5 + ln - 2]) != pkt[5 + ln - 2]:

@@ -82,3 +82,9 @@ cd ~/PycharmProjects/johnny-studio
 - 03:40 Power card: battery current shown as magnitude + direction (green ▲ charging / amber ▼ discharging badge,
   coloured A/W/Wh, "Wh in/out"), graph segments coloured the same way; 30 mA dead band. INA226 sign checked on the
   robot: + = discharging, − = charger on (correct, not a wiring fault). Screens 10, 11.
+- 03:55 Owner saw wrong-arm moves + dropped commands. Two causes:
+  1. joint map on the Pi is still the placeholder (IDs 1-18 in order): needs the real ID per joint (calibration).
+  2. bug: late replies (EEPROM writes like set_zero reply after > 20 ms) were read as the answer to the next
+     command / telemetry (IndexError in the log). Fixed: replies matched to the asked ID, strays ignored, line drained
+     after a timeout, EEPROM writes wait 150 ms. Regression test added. On the robot: 200 reads during telemetry,
+     0 failed, 0 wrong servo.

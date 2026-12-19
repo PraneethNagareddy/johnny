@@ -25,6 +25,11 @@ bus.write_reg(2, 31, -12); assert bus.read_reg(2, 31) == -12      # EEPROM unloc
 bus.sync_write(42, {1: sts.encode(1000, 2, 15), 2: sts.encode(1100, 2, 15)})
 assert bus.read_reg(2, 42) == 1100
 bus.write(3, 40, bytes([128])); assert bus.read_reg(3, 56) == 2048  # calibration
+# a late reply from an earlier command (another servo, empty params) must not be taken as this answer
+stale = lambda sid: (lambda body: b"\xff\xff" + body + bytes([sts.checksum(body)]))(bytes([sid, 2, 0]))
+bus.ser.late = stale(2); assert bus.read_reg(1, 42) == 1000          # read from 1 skips 2's stray status
+bus.ser.late = stale(3); r = bus.sync_read([1, 2], 56, 15)           # sync read ignores a short stray packet
+assert r[1] and len(r[1]) == 15 and r[2] and len(r[2]) == 15, r
 print("all agent tests passed")
 
 # targets outside the servo's travel are clamped to 0..4095 (never a negative / multi-turn goal)

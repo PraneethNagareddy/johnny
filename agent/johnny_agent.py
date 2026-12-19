@@ -179,6 +179,8 @@ class Robot:
                 if sid not in ids:
                     servos.append(dict(id=sid, joint=j["name"], ok=False, error="not responding")); continue
                 f, c = fast.get(sid), ctrl.get(sid)
+                if f is not None and len(f) != 15:
+                    f = None
                 if f is None:
                     self.miss[sid] = self.miss.get(sid, 0) + 1
                     servos.append(dict(id=sid, joint=j["name"], ok=False,
@@ -264,7 +266,7 @@ class Robot:
         bus = self.bus_of(sid)
         if method == "servo":
             # STS calibration: torque register = 128 -> the servo stores an offset so present position reads 2048
-            bus.write(sid, 40, bytes([128]))
+            bus.write(sid, 40, bytes([128]), timeout=0.15)  # stores an EEPROM offset: replies late
             time.sleep(0.1)
             j["zero_ticks"] = 2048
         else:  # software: remember the current raw ticks as q = 0 in robot_config.json
