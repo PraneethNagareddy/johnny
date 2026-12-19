@@ -79,3 +79,6 @@ cd ~/PycharmProjects/johnny-studio
   1. one 17-servo sync read lost the last replies (IDs 17/18 in 30-70% of frames): reads are now chunked by 8 (0 misses, 5 ms)
   2. a servo that stops answering is polled once a second, not every frame (it cost a timeout each read)
   3. the adapter is (re)opened whenever it appears (was: only at agent start); I2C read errors no longer drop a frame
+- 03:40 Power card: battery current shown as magnitude + direction (green ▲ charging / amber ▼ discharging badge,
+  coloured A/W/Wh, "Wh in/out"), graph segments coloured the same way; 30 mA dead band. INA226 sign checked on the
+  robot: + = discharging, − = charger on (correct, not a wiring fault). Screens 10, 11.

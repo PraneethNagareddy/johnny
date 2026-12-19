@@ -51,6 +51,10 @@ h3 { margin: 0 0 8px; font-size: 13px; font-weight: 600; display: flex; align-it
 .kpis span { font-size: 11px; color: var(--fg3); }
 .sub { color: var(--fg3); font-size: 11px; margin-top: 6px; font-family: ui-monospace, Menlo, monospace; }
 #spark-power { width: 100%; height: 46px; margin-top: 6px; }
+/* battery current direction: green = charging, amber = discharging (from the battery), grey = idle */
+.pstate { margin-left: auto; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 10px; border: 1px solid currentColor; }
+.pstate:empty { display: none; }
+.chg { color: var(--ok) !important; } .dis { color: var(--warn) !important; } .idl { color: var(--fg2) !important; }
 .table-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
 .table-head h3 { margin: 0; }
 .btns button { white-space: nowrap; }

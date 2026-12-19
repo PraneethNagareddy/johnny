@@ -49,12 +49,12 @@
     <div class="mode-panel" data-mode="telemetry">
       <div class="cards">
         <div class="card" id="card-power">
-          <h3>Power <small>INA226</small></h3>
+          <h3>Power <small>INA226</small><span id="p-state" class="pstate"></span></h3>
           <div class="kpis">
             <div><b id="p-v">–</b><span>V</span></div>
             <div><b id="p-a">–</b><span>A</span></div>
             <div><b id="p-w">–</b><span>W</span></div>
-            <div><b id="p-wh">–</b><span>Wh</span></div>
+            <div><b id="p-wh">–</b><span id="p-wh-l">Wh</span></div>
           </div>
           <canvas id="spark-power" height="46"></canvas>
           <div class="sub" id="p-batt"></div>

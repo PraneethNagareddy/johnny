@@ -255,9 +255,19 @@ function buildTable() {
 function renderTelemetry() {
   const t = S.tel;
   const p = t?.power, i = t?.imu;
-  $('#p-v').textContent = p?.ok ? fmt(p.bus_v, 2) : '–'; $('#p-a').textContent = p?.ok ? fmt(p.current_a, 2) : '–';
-  $('#p-w').textContent = p?.ok ? fmt(p.power_w, 1) : '–';
-  $('#p-batt').textContent = p?.ok ? `battery ~${fmt(batteryPct(p.bus_v), 0)}% (3S, ${fmt(p.bus_v / 3, 2)} V/cell, under load)` : ''; $('#p-wh').textContent = p?.ok ? fmt(p.energy_wh, 3) : '–';
+  // INA226 measures the battery current: + = battery discharging (powering Johnny), - = charging (charger on).
+  // Show magnitudes; the direction is the colour + the badge.
+  const st = p?.ok ? powerState(p.current_a) : null, cls = st ? PSTATE[st].cls : '';
+  $('#p-v').textContent = p?.ok ? fmt(p.bus_v, 2) : '–';
+  $('#p-a').textContent = p?.ok ? fmt(Math.abs(p.current_a), 2) : '–';
+  $('#p-w').textContent = p?.ok ? fmt(Math.abs(p.power_w), 1) : '–';
+  for (const id of ['#p-a', '#p-w']) $(id).className = cls;
+  $('#p-state').textContent = st ? PSTATE[st].label : ''; $('#p-state').className = 'pstate ' + cls;
+  $('#p-wh').textContent = p?.ok ? fmt(Math.abs(p.energy_wh), 3) : '–';
+  $('#p-wh').className = p?.ok ? (p.energy_wh < -1e-4 ? 'chg' : p.energy_wh > 1e-4 ? 'dis' : '') : '';
+  $('#p-wh-l').textContent = p?.ok && p.energy_wh < -1e-4 ? 'Wh in' : p?.ok && p.energy_wh > 1e-4 ? 'Wh out' : 'Wh';
+  $('#p-batt').textContent = p?.ok ? `battery ~${fmt(batteryPct(p.bus_v), 0)}% (3S, ${fmt(p.bus_v / 3, 2)} V/cell` +
+    (st === 'chg' ? ', charging: reads high until the charger is off)' : st === 'dis' ? ', under load)' : ')') : '';
   $('#i-r').textContent = i?.ok ? fmt(i.rpy_deg[0]) : '–'; $('#i-p').textContent = i?.ok ? fmt(i.rpy_deg[1]) : '–'; $('#i-y').textContent = i?.ok ? fmt(i.rpy_deg[2]) : '–';
   $('#i-extra').textContent = i?.ok ? `gyro ${i.gyro.map(v => fmt(v, 2)).join(' ')} rad/s · |a| ${fmt(Math.hypot(...i.accel), 2)} m/s²` : (i?.error || 'no data');
   const sy = t?.system;
@@ -279,16 +289,38 @@ function renderTelemetry() {
   $('#servo-summary').textContent = t ? `${n}/18 replying${hot ? ` · ${hot} hot` : ''} · bus errors ${Object.values(t.bus_errors || {}).join('/')}` : 'no robot';
 }
 function statusText(st) { return Object.entries(S.statusBits).filter(([b]) => st & (1 << b)).map(([, n]) => n).join(', ') || 'ok'; }
+const PSTATE = { chg: { cls: 'chg', label: '▲ charging' }, dis: { cls: 'dis', label: '▼ discharging' }, idl: { cls: 'idl', label: 'idle' } };
+// 30 mA dead band with hysteresis so noise around 0 A does not flicker the state
+function powerState(a) {
+  const prev = S.pstate, on = 0.03, off = 0.015;
+  S.pstate = a < -on ? 'chg' : a > on ? 'dis' : (prev === 'chg' && a < -off) ? 'chg' : (prev === 'dis' && a > off) ? 'dis' : 'idl';
+  return S.pstate;
+}
 function drawSpark() {
-  const cv = $('#spark-power'), ctx = cv.getContext('2d');
-  const w = cv.width = cv.clientWidth * devicePixelRatio, h = cv.height = 46 * devicePixelRatio;
+  const cv = $('#spark-power'), ctx = cv.getContext('2d'), dpr = devicePixelRatio;
+  const w = cv.width = cv.clientWidth * dpr, h = cv.height = 46 * dpr;
   ctx.clearRect(0, 0, w, h);
   const d = S.powerHist; if (d.length < 2) return;
-  const mx = Math.max(...d) * 1.15 || 1;
-  ctx.strokeStyle = '#4aa3ff'; ctx.lineWidth = 1.5 * devicePixelRatio; ctx.beginPath();
-  d.forEach((v, k) => { const x = k / 299 * w, y = h - v / mx * (h - 4) - 2; k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
-  ctx.stroke();
-  ctx.fillStyle = '#6b7785'; ctx.font = `${10 * devicePixelRatio}px sans-serif`; ctx.fillText(`${fmt(mx, 0)} W`, 2, 11 * devicePixelRatio);
+  // magnitude of power, each segment coloured by direction: green charging, amber discharging
+  const css = getComputedStyle(document.documentElement), col = {
+    chg: css.getPropertyValue('--ok').trim(), dis: css.getPropertyValue('--warn').trim(), idl: css.getPropertyValue('--fg3').trim() };
+  const dirOf = v => v < -0.3 ? 'chg' : v > 0.3 ? 'dis' : 'idl';  // 0.3 W ~ 30 mA at 10.5 V, same dead band
+  const mx = Math.max(...d.map(Math.abs)) * 1.15 || 1;
+  const top = 14 * dpr, X = k => k / 299 * w, Y = v => h - Math.abs(v) / mx * (h - top - 2) - 2;  // headroom for labels
+  ctx.lineWidth = 1.5 * dpr;
+  for (let k = 1; k < d.length; k++) {
+    const c = col[dirOf(d[k])];
+    ctx.beginPath(); ctx.moveTo(X(k - 1), Y(d[k - 1])); ctx.lineTo(X(k), Y(d[k])); ctx.strokeStyle = c; ctx.stroke();
+    ctx.globalAlpha = 0.14; ctx.fillStyle = c;
+    ctx.beginPath(); ctx.moveTo(X(k - 1), h); ctx.lineTo(X(k - 1), Y(d[k - 1])); ctx.lineTo(X(k), Y(d[k])); ctx.lineTo(X(k), h); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  ctx.fillStyle = col.idl; ctx.font = `${10 * dpr}px sans-serif`; ctx.fillText(`${fmt(mx, 0)} W`, 2, 11 * dpr);
+  ctx.textAlign = 'right'; let x = w - 2;
+  for (const [k, t] of [['chg', '▲ charging'], ['dis', '▼ discharging']]) {
+    ctx.fillStyle = col[k]; ctx.fillText(t, x, 11 * dpr); x -= ctx.measureText(t).width + 10 * dpr;
+  }
+  ctx.textAlign = 'left';
 }
 function renderLabels() {
   const on = $('#opt-labels').checked, M = METRICS[S.metric];
@@ -748,4 +780,4 @@ function loop() {
   controls.update(); renderer.render(scene, camera); labelR.render(scene, camera);
 }
 boot().catch(e => { console.error(e); toast('boot failed: ' + e.message, true); });
-window.studio = { mirrorPose, computeMirror, get mirrorSign() { return mirrorSign; }, openServo, setMode, selectSlider, loadGesture, gestureFile, call };
+window.studio = { onTelemetry, mirrorPose, computeMirror, get mirrorSign() { return mirrorSign; }, openServo, setMode, selectSlider, loadGesture, gestureFile, call };
