@@ -73,3 +73,4 @@ cd ~/PycharmProjects/johnny-studio
 - Only one USB serial adapter present (`/dev/serial/by-id/usb-1a86_USB_Single_Serial_5D16034637-if00` = ttyACM0),
   set as bus `left` on the Pi (original config saved as robot_config.json.orig). `right` is still the placeholder.
 - **No servo replies** on that adapter: IDs 0-253 at 1M/500k/250k/115200 baud. Check servo power and wiring to the adapter.
+- Owner: **one** FE-URT adapter, all 18 servos on it. Config is now a single bus `main` (Pi and template).

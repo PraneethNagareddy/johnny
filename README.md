@@ -6,7 +6,7 @@ per-servo control, and gesture authoring that replays on the real robot — **ov
 ![telemetry](docs/screens/02_telemetry.png)
 
 ```
- Mac Studio: Johnny Studio  ── WebSocket over WiFi (ws://johnny.local:8765) ──►  Pi: johnny-agent ── 2× FE-URT-1 ── 18 servos
+ Mac Studio: Johnny Studio  ── WebSocket over WiFi (ws://johnny.local:8765) ──►  Pi: johnny-agent ── 1× FE-URT ── 18 servos
    (window + server + MuJoCo) ── or dock serial (serial:/dev/tty.usb…@921600) ─►      ├─ INA226 (I2C)   └─ ICM-45686 (I2C)
 ```
 
@@ -52,7 +52,7 @@ IDs, ICM-45686 WHO_AM_I and |accel| ≈ 1 g. (`--mock` shows the format on any m
 | `joints[].sign` | +1/−1 so a positive angle turns the joint the same way as the MJCF axis. Check with the **+5°** button. |
 | `joints[].zero_ticks` | raw ticks at q = 0 (2048 after "Mark zero → servo calibration") |
 | `joints[].min_deg/max_deg` | enforced limits, copied from the MJCF (unlimited MJCF joints → ±180°) |
-| `buses.*.port` | the FE-URT-1 serial ports (prefer `/dev/serial/by-id/...`), 1 Mbaud |
+| `buses.main.port` | the FE-URT adapter's serial port (prefer `/dev/serial/by-id/...`), 1 Mbaud. All 18 servos are on this one bus |
 | `ina226.shunt_ohm` | **placeholder 0.002 Ω** — set to your shunt |
 | `imu.address / mount_rpy_deg` | ICM-45686 at 0x68 (0x69 if AD0 high) and how it is mounted |
 | `uart` | dock link: `/dev/serial0`, 921600 baud, 10 Hz telemetry (auto-throttled to the line rate) |

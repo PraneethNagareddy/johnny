@@ -25,7 +25,7 @@ sudo cp johnny-agent.service /etc/systemd/system/johnny-agent@.service
 sudo systemctl daemon-reload
 sudo systemctl enable --now "johnny-agent@$USER"
 echo
-echo "Servo adapters seen (use these stable paths in robot_config.json -> buses.*.port):"
+echo "Servo adapters seen (use this stable path in robot_config.json -> buses.main.port):"
 ls -l /dev/serial/by-id/ 2>/dev/null || echo "  none plugged in"
 echo "I2C devices (INA226 ~0x40, ICM-45686 0x68/0x69):"; sudo i2cdetect -y 1 || true
 echo "Done. Reboot once for UART/I2C changes:  sudo reboot     Logs:  journalctl -u johnny-agent@$USER -f"
