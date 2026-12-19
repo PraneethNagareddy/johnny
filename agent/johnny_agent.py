@@ -70,6 +70,14 @@ def system_stats() -> dict:
     return out
 
 
+def _safe(read):
+    """A sensor read error (an I2C glitch, e.g. while USB devices are plugged in) must not drop the whole frame."""
+    try:
+        return read()
+    except Exception as e:
+        return dict(ok=False, error=f"{type(e).__name__}: {e}")
+
+
 class Robot:
     def __init__(self, cfg_path: Path, mock: bool):
         self.cfg_path = cfg_path
@@ -78,13 +86,11 @@ class Robot:
         self.joints = {j["name"]: j for j in self.cfg["joints"]}
         self.by_id = {j["id"]: j for j in self.cfg["joints"]}
         self.buses: dict[str, sts.StsBus] = {}
-        for bname, b in self.cfg["buses"].items():
-            ids = [j["id"] for j in self.cfg["joints"] if j["bus"] == bname]
-            try:
-                port = sts.MockSerial(ids) if mock else b["port"]
-                self.buses[bname] = sts.StsBus(port, b.get("baud", 1_000_000), name=bname)
-            except Exception as e:
-                log.error("bus %s (%s) unavailable: %s", bname, b.get("port"), e)
+        self._bus_retry: dict[str, float] = {}
+        for bname in self.cfg["buses"]:
+            self._open_bus(bname)
+        self.miss: dict[int, int] = {}       # consecutive telemetry misses per servo
+        self.last_try: dict[int, float] = {}
         self.last_servo: dict[int, dict] = {}
         if mock:
             self.ina = MockINA226(lambda: sum(abs(s.get("current_ma", 0)) for s in self.last_servo.values()) / 1000)
@@ -102,6 +108,30 @@ class Robot:
         self.pending_events: list[dict] = []
         self.gesture_task: asyncio.Task | None = None
         self.gesture_state = None
+
+    def _open_bus(self, bname):
+        """Open (or re-open) one servo bus. Called at start and from telemetry every 2 s while it is missing, so an
+        adapter plugged in after boot, or unplugged and back, is picked up without restarting the agent."""
+        b = self.cfg["buses"][bname]
+        self._bus_retry[bname] = time.monotonic()
+        try:
+            ids = [j["id"] for j in self.cfg["joints"] if j["bus"] == bname]
+            port = sts.MockSerial(ids) if self.mock else b["port"]
+            self.buses[bname] = sts.StsBus(port, b.get("baud", 1_000_000), name=bname)
+            log.info("bus %s open: %s", bname, b.get("port"))
+        except Exception as e:
+            if not getattr(self, "_bus_logged", {}).get(bname):
+                log.error("bus %s (%s) unavailable: %s (retrying every 2 s)", bname, b.get("port"), e)
+            self.__dict__.setdefault("_bus_logged", {})[bname] = True
+
+    def _drop_bus(self, bname, e):
+        log.error("bus %s lost: %s (will reopen)", bname, e)
+        bus = self.buses.pop(bname, None)
+        self.__dict__.setdefault("_bus_logged", {})[bname] = False
+        try:
+            bus.ser.close()
+        except Exception:
+            pass
 
     # ------------------------------------------------------------------ helpers
     def bus_of(self, sid: int) -> sts.StsBus:
@@ -127,15 +157,33 @@ class Robot:
     # ------------------------------------------------------------------ telemetry (blocking, run in a thread)
     def read_telemetry(self) -> dict:
         servos = []
-        for bname, bus in self.buses.items():
-            ids = [j["id"] for j in self.cfg["joints"] if j["bus"] == bname]
-            fast = bus.sync_read(ids, 56, 15)
-            ctrl = bus.sync_read(ids, 40, 4)
-            for sid in ids:
+        now = time.monotonic()
+        for bname in self.cfg["buses"]:
+            if bname not in self.buses and now - self._bus_retry.get(bname, 0) > 2.0:
+                self._open_bus(bname)
+        for bname, bus in list(self.buses.items()):
+            all_ids = [j["id"] for j in self.cfg["joints"] if j["bus"] == bname]
+            # a servo that stopped answering costs a timeout in every read: poll it only once a second
+            ids = [i for i in all_ids if self.miss.get(i, 0) < 5 or now - self.last_try.get(i, 0) > 1.0]
+            for i in ids:
+                self.last_try[i] = now
+            try:
+                fast = bus.sync_read(ids, 56, 15)
+                ctrl = bus.sync_read(ids, 40, 4)
+            except Exception as e:  # adapter unplugged (SerialException / OSError)
+                self._drop_bus(bname, e)
+                servos += [dict(id=i, joint=self.by_id[i]["name"], ok=False, error=f"bus {bname} lost") for i in all_ids]
+                continue
+            for sid in all_ids:
                 j = self.by_id[sid]
+                if sid not in ids:
+                    servos.append(dict(id=sid, joint=j["name"], ok=False, error="not responding")); continue
                 f, c = fast.get(sid), ctrl.get(sid)
                 if f is None:
-                    servos.append(dict(id=sid, joint=j["name"], ok=False)); continue
+                    self.miss[sid] = self.miss.get(sid, 0) + 1
+                    servos.append(dict(id=sid, joint=j["name"], ok=False,
+                                       **({"error": "not responding"} if self.miss[sid] >= 5 else {}))); continue
+                self.miss[sid] = 0
                 u = lambda a, n=2, sb=None: sts.decode(int.from_bytes(f[a - 56:a - 56 + n], "little"), n, sb)
                 pos = u(56, 2, 15)
                 s = dict(id=sid, joint=j["name"], ok=True, ticks=pos,
@@ -152,7 +200,7 @@ class Robot:
             if j["bus"] not in self.buses:
                 servos.append(dict(id=j["id"], joint=j["name"], ok=False, error=f"bus {j['bus']} missing"))
         self._check_temps(servos)
-        return dict(type="telemetry", t=time.time(), servos=servos, power=self.ina.read(), imu=self.imu.read(),
+        return dict(type="telemetry", t=time.time(), servos=servos, power=_safe(self.ina.read), imu=_safe(self.imu.read),
                     gesture=self.gesture_state, bus_errors={k: b.errors for k, b in self.buses.items()},
                     system=self._system())
 

@@ -74,3 +74,8 @@ cd ~/PycharmProjects/johnny-studio
   set as bus `left` on the Pi (original config saved as robot_config.json.orig). `right` is still the placeholder.
 - **No servo replies** on that adapter: IDs 0-253 at 1M/500k/250k/115200 baud. Check servo power and wiring to the adapter.
 - Owner: **one** FE-URT adapter, all 18 servos on it. Config is now a single bus `main` (Pi and template).
+- 03:25 Servos on the real bus: IDs 1-11, 13-18 answer. **ID 12 is faulty** (blinking red = alarm) and jammed the
+  whole bus until unplugged. Fixed three agent issues found on the real robot:
+  1. one 17-servo sync read lost the last replies (IDs 17/18 in 30-70% of frames): reads are now chunked by 8 (0 misses, 5 ms)
+  2. a servo that stops answering is polled once a second, not every frame (it cost a timeout each read)
+  3. the adapter is (re)opened whenever it appears (was: only at agent start); I2C read errors no longer drop a frame
