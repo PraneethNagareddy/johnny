@@ -9,6 +9,13 @@ cd ~/PycharmProjects/johnny-studio
 # no robot? press "Mock robot" in the top bar
 ```
 
+## ▶ NEXT UP (owner asked to be reminded, 2026-12-20)
+1. **Build the Identify / servo-mapping tool (option #2)**: pick a servo ID → it wiggles a few degrees → owner clicks
+   the joint on the 3D model → assigned. Walks all 17 IDs, saves the ID↔joint map to robot_config.json on the Pi.
+   Until then the Pi has the placeholder map (IDs 1-18 in order), so the wrong limbs move.
+2. Then per joint: direction (sign) and zero position.
+3. Servo ID 12 is faulty (blinks red, jams the bus): replace; a new STS3215 ships as ID 1 → set it to 12 on the Mac.
+
 ## Done (all three requested features work end-to-end against the mock robot)
 - [x] 03:05 plan.md, skeleton, venv
 - [x] 03:06 MJCF exporter, FK verified vs MuJoCo (4.5e-15 m)
