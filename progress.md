@@ -73,7 +73,7 @@ cd ~/PycharmProjects/johnny-studio
 - per-keyframe easing / joint masks; record a gesture by demonstration (teach mode at 10 Hz → keyframes)
 
 ## 2026-12-20: first deploy to the real Pi
-- Pi `praneethpi4` (192.168.68.66, user `pi-admin`, Debian 13, Python 3.13). SSH key from the Mac installed.
+- Pi `praneethpi4` (praneethpi4.local, IP changes: was .66, now .69; user `pi-admin`, Debian 13, Python 3.13). SSH key from the Mac installed.
   Installed with `KEEP_HOSTNAME=1` (Pi has other projects), so use `ws://192.168.68.66:8765` or `ws://praneethpi4.local:8765`.
 - Service `johnny-agent@pi-admin` runs and starts on boot. INA226 at 0x40 reads 10.69 V, but **current is negative**:
   the shunt is wired reversed (or flip the sign in the agent). ICM-45686 at 0x68, WHO_AM_I 0xE9, roll/pitch sane.
@@ -97,3 +97,6 @@ cd ~/PycharmProjects/johnny-studio
      0 failed, 0 wrong servo.
 - Battery: **3 cells, 3S1P, 21700 Li-ion** (owner correction; johnny-rl electronics.json "3S2P, 6 cells" is outdated).
   The battery % already assumed 3S, no logic change. At ~0.7 A idle, one 21700 string (~4-5 Ah) = roughly 5-7 h idle.
+- 2026-12-20 10:50 Agent crash-looped after an unclean power-off overnight ("bad marshal data"): 4 corrupt .pyc caches
+  on the SD card + 1 corrupt setuptools file. Removed the caches, reinstalled python3-setuptools; agent files and
+  config were intact. The Pi's IP changed (.66 → .69): **use `ws://praneethpi4.local:8765`**, not the IP.
