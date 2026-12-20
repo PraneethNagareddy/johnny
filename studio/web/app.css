@@ -172,3 +172,11 @@ button.rec { border-color: var(--bad); color: #ff8b88; }
   background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
 #power-menu button { text-align: left; white-space: nowrap; }
 #power-menu button[data-action=shutdown]:hover { border-color: var(--bad); color: #ffd0ce; }
+
+/* servo settings tab */
+.set-grid { display: grid; grid-template-columns: 82px 1fr; gap: 6px 10px; align-items: center; margin-top: 8px; }
+.set-grid > label { color: var(--fg2); font-size: 12px; }
+.set-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.set-row input[type=number] { width: 84px; }
+.set-row .hint { font-size: 11px; }
+.set-row input.dirty { border-color: var(--warn); }

@@ -363,21 +363,74 @@ function openServo(name) {
   fillCfgTab();
   updatePopLive();
 }
+// ---- ⚙ Settings tab: joint ↔ servo ID, direction, zero, limits, optional startup / rest positions
+const CF = { id: '#cf-id', bus: '#cf-bus', sign: '#cf-sign', zero_ticks: '#cf-zero', min_deg: '#cf-min', max_deg: '#cf-max',
+             startup_deg: '#cf-start', rest_deg: '#cf-rest' };
 function fillCfgTab() {
   const cj = cfgJoint(S.popJoint);
-  $('#cf-bus').innerHTML = Object.keys(S.robotCfg?.buses || {}).map(b => `<option>${b}</option>`).join('');
+  const buses = Object.keys(S.robotCfg?.buses || {});
+  $('#cf-bus').innerHTML = buses.map(b => `<option>${b}</option>`).join('');
+  $$('.cf-busrow').forEach(e => e.classList.toggle('hidden', buses.length < 2));
+  $('#cf-msg').textContent = '';
   if (!cj) return;
-  $('#cf-id').value = cj.id; $('#cf-bus').value = cj.bus; $('#cf-sign').value = cj.sign; $('#cf-zero').value = cj.zero_ticks;
-  $('#cf-min').value = cj.min_deg; $('#cf-max').value = cj.max_deg;
+  for (const [k, sel] of Object.entries(CF)) { $(sel).value = cj[k] ?? ''; $(sel).classList.remove('dirty'); }
+  idNote();
 }
-$('#cf-mjcf').onclick = () => { const mj = modelJoint(S.popJoint); $('#cf-min').value = deg(mj.range[0]).toFixed(1); $('#cf-max').value = deg(mj.range[1]).toFixed(1); };
+function cfgForm() {
+  const num = sel => $(sel).value.trim() === '' ? null : +$(sel).value;
+  return { id: num('#cf-id'), bus: $('#cf-bus').value, sign: +$('#cf-sign').value, zero_ticks: num('#cf-zero'),
+           min_deg: num('#cf-min'), max_deg: num('#cf-max'), startup_deg: num('#cf-start'), rest_deg: num('#cf-rest') };
+}
+function idNote() {
+  const id = +$('#cf-id').value, other = S.robotCfg?.joints.find(j => j.id === id && j.name !== S.popJoint);
+  const live = S.telById?.[id];
+  $('#cf-id-note').textContent = other ? `⚠ also mapped to ${short(other.name)}` : live?.ok ? 'answering' : live ? 'not answering' : '';
+  $('#cf-id-note').style.color = other ? 'var(--warn)' : '';
+}
+for (const sel of Object.values(CF)) $(sel).addEventListener('input', () => {
+  const k = Object.keys(CF).find(k => CF[k] === sel), cj = cfgJoint(S.popJoint);
+  $(sel).classList.toggle('dirty', String(cj?.[k] ?? '') !== $(sel).value); if (sel === '#cf-id') idNote();
+});
+$('#cf-wiggle').onclick = async () => {
+  const id = +$('#cf-id').value;
+  if (!confirm(`Wiggle servo #${id}? It turns on torque and moves about ±4° around where it is, twice. Keep hands clear.`)) return;
+  await call('wiggle', { id }, `servo #${id} wiggled: is it ${short(S.popJoint)}?`);
+};
+for (const b of $$('.cf-cap')) b.onclick = async () => {
+  // present raw ticks of the ID in the form, converted with the zero/direction in the form (what Save will store)
+  const f = cfgForm(); if (f.zero_ticks == null) return toast('set zero ticks first', true);
+  const r = await call('read_reg', { id: f.id, addr: 56 });
+  const v = f.sign * (r.value - f.zero_ticks) * 360 / 4096;
+  $('#' + b.dataset.f).value = v.toFixed(1); $('#' + b.dataset.f).dispatchEvent(new Event('input'));
+};
+for (const b of $$('.cf-clear')) b.onclick = () => { $('#' + b.dataset.f).value = ''; $('#' + b.dataset.f).dispatchEvent(new Event('input')); };
+$('#cf-mjcf').onclick = () => {
+  const mj = modelJoint(S.popJoint);
+  $('#cf-min').value = deg(mj.range[0]).toFixed(1); $('#cf-max').value = deg(mj.range[1]).toFixed(1);
+  ['#cf-min', '#cf-max'].forEach(s => $(s).dispatchEvent(new Event('input')));
+};
 $('#cf-save').onclick = async () => {
-  const fields = { id: +$('#cf-id').value, bus: $('#cf-bus').value, sign: +$('#cf-sign').value, zero_ticks: +$('#cf-zero').value,
-                   min_deg: +$('#cf-min').value, max_deg: +$('#cf-max').value };
-  const clash = S.robotCfg.joints.find(j => j.id === fields.id && j.name !== S.popJoint);
-  if (clash && !confirm(`ID ${fields.id} is already mapped to ${clash.name}. Save anyway?`)) return;
-  const j = await call('update_joint', { name: S.popJoint, fields }, 'saved to robot_config.json');
-  Object.assign(cfgJoint(S.popJoint), j); buildTable(); openServo(S.popJoint);
+  const cj = cfgJoint(S.popJoint), f = cfgForm(), fields = {};
+  // only what changed: angles you did not touch are kept on the same physical position if zero/direction change
+  for (const k of Object.keys(CF)) if ((cj[k] ?? null) !== f[k]) fields[k] = f[k];
+  if (!Object.keys(fields).length) return toast('nothing changed');
+  if (f.id == null || f.zero_ticks == null || f.min_deg == null || f.max_deg == null) return toast('ID, zero, min and max are required', true);
+  if (f.min_deg >= f.max_deg) return toast('min must be below max', true);
+  for (const k of ['startup_deg', 'rest_deg']) if (f[k] != null && (f[k] < f.min_deg || f[k] > f.max_deg))
+    if (!confirm(`${k === 'startup_deg' ? 'Startup' : 'Rest'} ${f[k]}° is outside ${f.min_deg}..${f.max_deg}°; it will be clamped to the limit. Save anyway?`)) return;
+  const clash = S.robotCfg.joints.find(j => j.id === f.id && j.name !== S.popJoint);
+  if (clash && !confirm(`ID ${f.id} is already mapped to ${short(clash.name)}. Save anyway? (then fix ${short(clash.name)} too)`)) return;
+  const j = await call('update_joint', { name: S.popJoint, fields }, `${short(S.popJoint)}: saved on the robot`);
+  Object.assign(cj, j); buildTable(); const tab = 'cfg'; openServo(S.popJoint);
+  $(`.pop-tabs [data-tab=${tab}]`).click();
+  $('#cf-msg').textContent = 'saved: ' + Object.keys(fields).join(', ');
+};
+// ---- startup / rest pose buttons (never automatic)
+for (const [btn, pose] of [['#btn-pose-startup', 'startup'], ['#btn-pose-rest', 'rest']]) $(btn).onclick = async () => {
+  const key = pose + '_deg', js = (S.robotCfg?.joints || []).filter(j => j[key] != null);
+  if (!js.length) return toast(`no joint has a ${pose} position yet: click a joint → ⚙ Settings`, true);
+  if (!confirm(`Move ${js.length} joint${js.length > 1 ? 's' : ''} slowly to the ${pose} pose? The others hold where they are.\n\nMake sure Johnny is supported and clear.`)) return;
+  await call('go_pose', { pose }, `moving to the ${pose} pose…`);
 };
 const nudge = async d => {
   const s = S.telByJoint[S.popJoint]; if (!s?.ok) return toast('no telemetry for this servo', true);
@@ -806,17 +859,22 @@ async function boot() {
   connectUI(); resize(); loop();
 }
 let lastUi = 0, physFrame = null;
+const MJCF_POSE = {};  // every joint at 0 = the MJCF's own pose (qpos0)
+// "follow robot": the 3D model copies the real joint angles (default); off = MJCF pose. Remembered per browser.
+$('#opt-follow').checked = localStorage.getItem('followRobot') !== 'off';
+$('#opt-follow').onchange = e => { localStorage.setItem('followRobot', e.target.checked ? 'on' : 'off');
+  toast(e.target.checked ? '3D model follows the robot' : '3D model shows the MJCF pose (telemetry values still update)'); };
 function loop() {
   requestAnimationFrame(loop);
   stepSimPlay();
   const rq = robotQ(), haveRobot = Object.keys(rq).length > 0;
   let A;
-  if (S.mode === 'telemetry') { A = main.setPose(haveRobot ? rq : S.simQ); ghost.tilt.visible = false; }
+  if (S.mode === 'telemetry') { S.viewQ = !$('#opt-follow').checked ? MJCF_POSE : haveRobot ? rq : S.simQ; A = main.setPose(S.viewQ); ghost.tilt.visible = false; }
   else if ((physFrame = stepPhysPlay())) { A = main.setPose(physFrame.q, physFrame.root); S.shownQ = physFrame.q; ghost.tilt.visible = false; }
   else { S.shownQ = null; A = main.setPose(S.simQ); ghost.tilt.visible = haveRobot && $('#opt-ghost').checked; if (ghost.tilt.visible) ghost.setPose(rq); }
   placeMarkers(A);
   const imu = S.tel?.imu;
-  if ($('#opt-imu').checked && imu?.ok && S.mode === 'telemetry') { main.tilt.rotation.set(rad(imu.rpy_deg[1]), 0, -rad(imu.rpy_deg[0])); }
+  if ($('#opt-imu').checked && $('#opt-follow').checked && imu?.ok && S.mode === 'telemetry') { main.tilt.rotation.set(rad(imu.rpy_deg[1]), 0, -rad(imu.rpy_deg[0])); }
   else main.tilt.rotation.set(0, 0, 0);
   const now = performance.now();
   if (now - lastUi > 100) { lastUi = now; renderTelemetry(); renderLabels(); drawPopChart(); }

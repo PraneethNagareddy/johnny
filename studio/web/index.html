@@ -36,6 +36,7 @@
 <main>
   <section id="viewport">
     <div id="view-hud">
+      <label title="on: the 3D model copies the real joint angles. off: it stays in the MJCF default pose (all joints 0)"><input type="checkbox" id="opt-follow" checked> follow robot</label>
       <label><input type="checkbox" id="opt-labels" checked> joint labels</label>
       <label><input type="checkbox" id="opt-detail"> details</label>
       <label><input type="checkbox" id="opt-imu"> tilt from IMU</label>
@@ -82,6 +83,8 @@
         <div class="btns">
           <button id="btn-rec" class="small ghost" title="record telemetry to recordings/*.csv">● Rec</button>
           <button id="btn-scan" class="small ghost" title="ping IDs 0-253 on every bus">Scan buses</button>
+          <button id="btn-pose-startup" class="small" title="move every joint that has a startup position there, slowly">Startup pose</button>
+          <button id="btn-pose-rest" class="small" title="move every joint that has a rest position there, slowly">Rest pose</button>
           <button id="btn-torque-on" class="small">Torque on</button>
           <button id="btn-torque-off" class="small warn">Torque off (all)</button>
         </div>
@@ -151,7 +154,7 @@
     <button data-tab="pos" class="active">Set position</button>
     <button data-tab="reg">Registers</button>
     <button data-tab="zero">Mark zero</button>
-    <button data-tab="cfg">Config</button>
+    <button data-tab="cfg">⚙ Settings</button>
   </div>
   <div class="pop-body" data-tab="pos">
     <div class="pos-row">
@@ -191,18 +194,34 @@
     <div id="sp-zero-res" class="hint"></div>
   </div>
   <div class="pop-body hidden" data-tab="cfg">
-    <p class="hint">Joint ↔ servo mapping, stored in robot_config.json on the Pi. <b>Sign check:</b> press +5° on the
-      Set position tab; if the real joint turns the opposite way to the 3D model, flip the sign.</p>
-    <div class="cfg-grid">
-      <label>servo ID <input id="cf-id" type="number" min="0" max="253"></label>
-      <label>bus <select id="cf-bus"></select></label>
-      <label>sign <select id="cf-sign"><option value="1">+1</option><option value="-1">−1</option></select></label>
-      <label>zero ticks <input id="cf-zero" type="number" min="0" max="4095"></label>
-      <label>min ° <input id="cf-min" type="number" step="1"></label>
-      <label>max ° <input id="cf-max" type="number" step="1"></label>
+    <p class="hint">Saved in robot_config.json on the Pi; the servo itself is not changed. Order: <b>1</b> ID (Wiggle to
+      check) → <b>2</b> direction (+5° on Set position: the real joint must turn like the 3D one) → <b>3</b> Mark zero →
+      <b>4</b> limits → <b>5</b> startup / rest. <b>Use current</b> reads the servo's position now: with torque off, move the
+      joint there by hand first.</p>
+    <div class="set-grid">
+      <label for="cf-id">servo ID</label>
+      <div class="set-row"><input id="cf-id" type="number" min="0" max="253">
+        <button id="cf-wiggle" class="small" title="move this ID ±4° twice so you can see which joint it is">Wiggle</button>
+        <span id="cf-id-note" class="hint"></span></div>
+      <label for="cf-bus" class="cf-busrow">bus</label>
+      <div class="set-row cf-busrow"><select id="cf-bus"></select></div>
+      <label for="cf-sign">direction</label>
+      <div class="set-row"><select id="cf-sign"><option value="1">+1 (normal)</option><option value="-1">−1 (reversed)</option></select></div>
+      <label for="cf-zero">zero ticks</label>
+      <div class="set-row"><input id="cf-zero" type="number" min="0" max="4095"><span class="hint">raw position at 0° (Mark zero sets it)</span></div>
+      <label for="cf-min">min °</label>
+      <div class="set-row"><input id="cf-min" type="number" step="0.5"><button class="small cf-cap" data-f="cf-min">Use current</button></div>
+      <label for="cf-max">max °</label>
+      <div class="set-row"><input id="cf-max" type="number" step="0.5"><button class="small cf-cap" data-f="cf-max">Use current</button>
+        <button id="cf-mjcf" class="small ghost" title="set min/max to the MJCF joint range">MJCF range</button></div>
+      <label for="cf-start">startup °</label>
+      <div class="set-row"><input id="cf-start" type="number" step="0.5" placeholder="none"><button class="small cf-cap" data-f="cf-start">Use current</button>
+        <button class="small ghost cf-clear" data-f="cf-start">Clear</button></div>
+      <label for="cf-rest">rest °</label>
+      <div class="set-row"><input id="cf-rest" type="number" step="0.5" placeholder="none"><button class="small cf-cap" data-f="cf-rest">Use current</button>
+        <button class="small ghost cf-clear" data-f="cf-rest">Clear</button></div>
     </div>
-    <div class="row-btns"><button id="cf-save" class="accent">Save to robot</button>
-      <button id="cf-mjcf" class="small ghost" title="reset min/max to the MJCF joint range">limits from MJCF</button></div>
+    <div class="row-btns"><button id="cf-save" class="accent">Save to robot</button><span id="cf-msg" class="hint"></span></div>
   </div>
 </div>
 

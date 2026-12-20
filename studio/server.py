@@ -403,9 +403,10 @@ def make_app(autoconnect=True):
     return app
 
 
-def run(port=8710):
+def run(port=8710, autoconnect=True):
+    """autoconnect=False for test servers: they must never reach the real robot on their own."""
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    web.run_app(make_app(), host="127.0.0.1", port=port,
+    web.run_app(make_app(autoconnect), host="127.0.0.1", port=port,
                 print=lambda *a: log.info("Johnny Studio on http://127.0.0.1:%d", port))
 
 

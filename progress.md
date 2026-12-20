@@ -10,7 +10,7 @@ cd ~/PycharmProjects/johnny-studio
 ```
 
 ## ▶ NEXT UP (owner asked to be reminded, 2026-12-20)
-1. **Build the Identify / servo-mapping tool (option #2)**: pick a servo ID → it wiggles a few degrees → owner clicks
+1. **Map servo IDs to joints** with the new ⚙ Settings tab (Wiggle → set ID → Save), then direction, zero, limits.
    the joint on the 3D model → assigned. Walks all 17 IDs, saves the ID↔joint map to robot_config.json on the Pi.
    Until then the Pi has the placeholder map (IDs 1-18 in order), so the wrong limbs move.
 2. Then per joint: direction (sign) and zero position.
@@ -103,3 +103,9 @@ cd ~/PycharmProjects/johnny-studio
 - 11:00 **Scan network** button (finds Johnny agents on the LAN in ~3 s; 1 → connect by .local name, several → dropdown)
   and **⏻ Shut down / Reboot Pi** (agent `power` cmd, sudoers rule for systemctl poweroff/reboot only; mock refuses).
   Agent hello now includes the hostname. Tested: real scan found praneethpi4, dropdown with 2 fake results, mock refusal.
+- 11:40 **⚙ Settings tab** (servo popup): ID (+ **Wiggle** to see which joint a servo is, works on any ID), direction,
+  zero, min/max, optional **startup °** / **rest °**; **Use current** captures the servo's position (move it by hand,
+  torque off). Only changed fields are sent; angles you did not change keep their physical position when zero or
+  direction change (also after Mark zero). **Startup pose / Rest pose** buttons (owner: button only, never automatic):
+  smooth move (peak ≤ lead_in_speed) of the joints that have one. **follow robot** switch on the 3D view (off = MJCF pose).
+  Smoke test: 14/14 in Chrome + WebKit; test servers no longer auto-connect and the test aborts unless on the mock.

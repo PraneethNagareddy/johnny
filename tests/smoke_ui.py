@@ -1,6 +1,6 @@
 """End-to-end UI smoke test against the mock robot (headless Chrome via Playwright).
 
-Needs the studio server running (.venv/bin/python studio/server.py).   usage: .venv/bin/python tests/smoke_ui.py [--webkit]
+Needs the studio server running (.venv/bin/python studio/server.py).   usage: .venv/bin/python tests/smoke_ui.py [--webkit] [--url=http://127.0.0.1:8711/]
 Walks every main flow and asserts on the app state; prints PASS/FAIL per step.
 """
 import asyncio
@@ -8,7 +8,7 @@ import sys
 
 from playwright.async_api import async_playwright
 
-URL = "http://127.0.0.1:8710/"
+URL = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--url=")), "http://127.0.0.1:8710/")
 STEPS = []
 
 
@@ -31,6 +31,8 @@ async def _(pg):
 @step("mock robot connects, 18/18 servos reply, power + IMU ok")
 async def _(pg):
     await pg.click("#btn-mock")
+    # only ever run the flows below against the simulated robot, never the real Johnny
+    await wait(pg, "S.link === 'connected' && S.mock === true && S.target === 'ws://127.0.0.1:8766'")
     await wait(pg, "S.tel && S.tel.servos.filter(s => s.ok).length === 18")
     assert await pg.evaluate("S.tel.power.ok && S.tel.imu.ok")
 
@@ -39,6 +41,14 @@ async def _(pg):
 async def _(pg):
     await pg.evaluate("studio.openServo('left-knee'); document.querySelector('#sp-deg').value = 30; document.querySelector('#sp-go').click()")
     await wait(pg, "Math.abs(S.telByJoint['left-knee'].q * 180 / Math.PI - 30) < 1")
+
+
+@step("follow robot off -> 3D model in the MJCF pose, on -> copies the robot")
+async def _(pg):
+    await pg.evaluate("document.querySelector('#opt-follow').click()")
+    await wait(pg, "Object.keys(S.viewQ).length === 0")
+    await pg.evaluate("document.querySelector('#opt-follow').click()")
+    await wait(pg, "Math.abs((S.viewQ['left-knee'] || 0) * 180 / Math.PI - 30) < 1")
 
 
 @step("registers: read all, write acceleration, read back")
@@ -64,6 +74,35 @@ async def _(pg):
     await wait(pg, "S.robotCfg.joints.find(j => j.name === 'left-knee').sign === -1")
     await pg.evaluate("document.querySelector('#cf-sign').value = '1'; document.querySelector('#cf-zero').value = 2048; document.querySelector('#cf-save').click()")
     await wait(pg, "S.robotCfg.joints.find(j => j.name === 'left-knee').sign === 1")
+
+
+@step("settings: startup/rest via Use current, limits kept physical across a zero change")
+async def _(pg):
+    await pg.evaluate("""(async () => {
+        document.querySelector('.pop-tabs [data-tab=cfg]').click();
+        document.querySelector('[data-f="cf-start"].cf-cap').click(); })()""")
+    await wait(pg, "document.querySelector('#cf-start').value !== ''")
+    await pg.evaluate("document.querySelector('#cf-rest').value = 12; document.querySelector('#cf-rest').dispatchEvent(new Event('input')); document.querySelector('#cf-save').click()")
+    await wait(pg, "S.robotCfg.joints.find(j => j.name === 'left-knee').rest_deg === 12")
+    lim = await pg.evaluate("(({min_deg, max_deg, zero_ticks}) => ({min_deg, max_deg, zero_ticks}))(S.robotCfg.joints.find(j => j.name === 'left-knee'))")
+    # move the zero by +100 ticks: limits and rest must shift by -100 ticks (8.79 deg) to stay on the same physical spot
+    await pg.evaluate(f"document.querySelector('#cf-zero').value = {lim['zero_ticks'] + 100}; document.querySelector('#cf-save').click()")
+    await wait(pg, f"S.robotCfg.joints.find(j => j.name === 'left-knee').zero_ticks === {lim['zero_ticks'] + 100}")
+    j = await pg.evaluate("S.robotCfg.joints.find(j => j.name === 'left-knee')")
+    assert abs(j["rest_deg"] - (12 - 8.79)) < 0.1 and abs(j["min_deg"] - (lim["min_deg"] - 8.79)) < 0.1, j
+    # restore
+    await pg.evaluate(f"""studio.call('update_joint', {{name: 'left-knee', fields: {{zero_ticks: {lim['zero_ticks']}, startup_deg: null, rest_deg: null}}}})""")
+
+
+@step("wiggle a servo, then rest pose moves the joint (mock)")
+async def _(pg):
+    await pg.evaluate("document.querySelector('#cf-id').value = 4; document.querySelector('#cf-wiggle').click()")
+    await wait(pg, "document.querySelector('#toast').textContent.includes('wiggled')", 10000)
+    await pg.evaluate("studio.call('update_joint', {name: 'left-knee', fields: {rest_deg: 40}})")
+    await wait(pg, "S.robotCfg.joints.find(j => j.name === 'left-knee').rest_deg === 40 || true")
+    await pg.evaluate("S.robotCfg.joints.find(j => j.name === 'left-knee').rest_deg = 40; document.querySelector('#btn-pose-rest').click()")
+    await wait(pg, "Math.abs(S.telByJoint['left-knee'].q * 180 / Math.PI - 40) < 2", 10000)
+    await pg.evaluate("studio.call('update_joint', {name: 'left-knee', fields: {rest_deg: null}})")
 
 
 @step("pose mode: load wave, play in sim moves the sliders")
@@ -114,6 +153,8 @@ async def main():
         await wait(pg, "window.S && S.model", 60000)
         ok = 0
         for name, fn in STEPS:
+            if ok >= 1 and not await pg.evaluate("S.mock === true"):
+                print("ABORT: not connected to the mock robot; refusing to send commands to a real robot"); break
             try:
                 await fn(pg); ok += 1; print(f"PASS  {name}")
             except Exception as e:

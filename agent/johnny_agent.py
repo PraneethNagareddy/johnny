@@ -73,6 +73,21 @@ def system_stats() -> dict:
     return out
 
 
+ANGLE_KEYS = ("min_deg", "max_deg", "startup_deg", "rest_deg")
+
+
+def remap_angles(j: dict, new_zero: float, new_sign: int, keep=()):
+    """Re-express a joint's saved angles (limits, startup, rest) for a new zero/sign so each still points at the
+    same physical servo position. `keep`: keys the caller just set in the new frame (left as they are)."""
+    for k in ANGLE_KEYS:
+        if k in keep or j.get(k) is None:
+            continue
+        ticks = sts.rad_to_ticks(math.radians(j[k]), j["zero_ticks"], j["sign"])
+        j[k] = round(math.degrees(sts.ticks_to_rad(ticks, new_zero, new_sign)), 2)
+    if j["min_deg"] > j["max_deg"]:  # a sign flip mirrors the range
+        j["min_deg"], j["max_deg"] = j["max_deg"], j["min_deg"]
+
+
 def _safe(read):
     """A sensor read error (an I2C glitch, e.g. while USB devices are plugged in) must not drop the whole frame."""
     try:
@@ -267,15 +282,34 @@ class Robot:
     def set_zero(self, sid, method="servo"):
         j = self.by_id[sid]
         bus = self.bus_of(sid)
+        present = bus.read_reg(sid, 56)
+        # either way the current position becomes q = 0: move limits/startup/rest with it (same physical positions)
+        remap_angles(j, present, j["sign"])
         if method == "servo":
             # STS calibration: torque register = 128 -> the servo stores an offset so present position reads 2048
             bus.write(sid, 40, bytes([128]), timeout=0.15)  # stores an EEPROM offset: replies late
             time.sleep(0.1)
             j["zero_ticks"] = 2048
         else:  # software: remember the current raw ticks as q = 0 in robot_config.json
-            j["zero_ticks"] = bus.read_reg(sid, 56)
+            j["zero_ticks"] = present
         self.save_cfg()
         return {"id": sid, "method": method, "zero_ticks": j["zero_ticks"], "present": bus.read_reg(sid, 56)}
+
+    def wiggle(self, sid, amp_ticks=50, times=2):
+        """Move servo `sid` about +-4 degrees around where it is, twice, then back, so you can see which joint it is.
+        Works for any ID (raw ticks, no joint config needed). Torque is restored to what it was."""
+        bus = self.bus_of(sid)
+        was_on = bus.read_reg(sid, 40) == 1
+        p = bus.read_reg(sid, 56)
+        try:
+            for tgt in [p + amp_ticks, p - amp_ticks] * times + [p]:
+                self.set_position(sid, ticks=max(0, min(4095, tgt)), speed=500, acc=40)
+                time.sleep(0.3)
+        finally:
+            if not was_on:
+                time.sleep(0.2)
+                bus.write(sid, 40, b"\x00")
+        return {"id": sid, "present": p}
 
     def scan(self, bus_name):
         bus = self.buses[bus_name]
@@ -389,9 +423,14 @@ class Agent:
             return await th(r.set_zero, int(msg["id"]), msg.get("method", "servo"))
         if cmd == "update_joint":
             j = r.joints[msg["name"]]
-            for k in ("id", "bus", "sign", "zero_ticks", "min_deg", "max_deg"):
-                if k in msg.get("fields", {}):
-                    j[k] = msg["fields"][k]
+            f = msg.get("fields", {})
+            if "zero_ticks" in f or "sign" in f:  # angles not sent now keep pointing at the same physical position
+                remap_angles(j, f.get("zero_ticks", j["zero_ticks"]), f.get("sign", j["sign"]), keep=f.keys())
+            for k in ("id", "bus", "sign", "zero_ticks", "min_deg", "max_deg", "startup_deg", "rest_deg"):
+                if k in f:
+                    j[k] = f[k]
+            if j["min_deg"] > j["max_deg"]:
+                raise ValueError(f"min {j['min_deg']} is above max {j['max_deg']}")
             r.by_id = {jj["id"]: jj for jj in r.cfg["joints"]}
             r.save_cfg()
             return j
@@ -401,6 +440,16 @@ class Agent:
             return await th(r.stop)
         if cmd == "scan":
             return {b: await th(r.scan, b) for b in ([msg["bus"]] if msg.get("bus") else r.buses)}
+        if cmd == "wiggle":
+            return await th(r.wiggle, int(msg["id"]))
+        if cmd == "go_pose":
+            # startup / rest pose: every joint that has one moves there smoothly (peak <= lead_in_speed); others hold
+            key = {"startup": "startup_deg", "rest": "rest_deg"}[msg["pose"]]
+            q = {j["name"]: math.radians(j[key]) for j in r.cfg["joints"] if j.get(key) is not None}
+            if not q:
+                raise ValueError(f"no joint has a {msg['pose']} position yet (servo → Settings)")
+            g = dict(name=f"{msg['pose']} pose", lead_in=1.5, loops=1, keyframes=[{"t": 0.0, "q": q}])
+            return await r.play_gesture(g, self.emit)
         if cmd == "power":
             return await self.power(msg.get("action"))
         raise ValueError(f"unknown cmd {cmd!r}")
