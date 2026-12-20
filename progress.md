@@ -100,3 +100,6 @@ cd ~/PycharmProjects/johnny-studio
 - 2026-12-20 10:50 Agent crash-looped after an unclean power-off overnight ("bad marshal data"): 4 corrupt .pyc caches
   on the SD card + 1 corrupt setuptools file. Removed the caches, reinstalled python3-setuptools; agent files and
   config were intact. The Pi's IP changed (.66 → .69): **use `ws://praneethpi4.local:8765`**, not the IP.
+- 11:00 **Scan network** button (finds Johnny agents on the LAN in ~3 s; 1 → connect by .local name, several → dropdown)
+  and **⏻ Shut down / Reboot Pi** (agent `power` cmd, sudoers rule for systemctl poweroff/reboot only; mock refuses).
+  Agent hello now includes the hostname. Tested: real scan found praneethpi4, dropdown with 2 fake results, mock refusal.

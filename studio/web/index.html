@@ -21,8 +21,15 @@
     <span id="link-pill" class="pill off">offline</span><span id="latency"></span>
     <input id="target" list="targets" spellcheck="false" placeholder="ws://johnny.local:8765  or  serial:/dev/tty.usbserial-…@921600">
     <datalist id="targets"></datalist>
+    <select id="found" class="hidden" title="Johnny agents found on the network"></select>
     <button id="btn-connect">Connect</button>
+    <button id="btn-discover" title="Search this WiFi network for Johnny (port 8765)">Scan network</button>
     <button id="btn-mock" class="ghost" title="Start a simulated robot on this Mac">Mock robot</button>
+    <button id="btn-power" title="Shut down or reboot Johnny's Raspberry Pi">⏻</button>
+    <div id="power-menu" class="hidden">
+      <button data-action="shutdown">Shut down Pi</button>
+      <button data-action="reboot">Reboot Pi</button>
+    </div>
   </div>
 </header>
 

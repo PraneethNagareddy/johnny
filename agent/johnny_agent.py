@@ -21,6 +21,9 @@ import json
 import logging
 import math
 import os
+import socket
+import subprocess
+import sys
 import threading
 import time
 from pathlib import Path
@@ -345,7 +348,7 @@ class Agent:
         self.clients: set = set()  # objects with async send(str) and .hz
 
     def hello(self):
-        return dict(type="hello", agent="johnny-agent", version=1, mock=self.robot.mock,
+        return dict(type="hello", agent="johnny-agent", version=1, mock=self.robot.mock, host=socket.gethostname(),
                     config=self.robot.cfg, registers={a: dict(name=r[0], size=r[1], access=r[2], area=r[3],
                                                               signed=r[4] is not None, desc=r[5])
                                                       for a, r in sts.REGISTERS.items()},
@@ -398,7 +401,26 @@ class Agent:
             return await th(r.stop)
         if cmd == "scan":
             return {b: await th(r.scan, b) for b in ([msg["bus"]] if msg.get("bus") else r.buses)}
+        if cmd == "power":
+            return await self.power(msg.get("action"))
         raise ValueError(f"unknown cmd {cmd!r}")
+
+    async def power(self, action):
+        """Shut down / reboot the Pi cleanly (so the SD card is never cut mid-write). Stops any gesture first; torque
+        is left as it is, so a standing Johnny keeps holding until its power is switched off."""
+        if action not in ("shutdown", "reboot"):
+            raise ValueError("action must be 'shutdown' or 'reboot'")
+        if self.robot.mock or not sys.platform.startswith("linux"):
+            raise RuntimeError("refused: this is not the robot (mock agent / not a Pi)")
+        argv = ["sudo", "-n", "/usr/bin/systemctl", "poweroff" if action == "shutdown" else "reboot"]
+        if subprocess.run(["sudo", "-n", "-l", *argv[2:]], capture_output=True).returncode != 0:
+            raise RuntimeError("no permission: run install_pi.sh again (it allows the agent to power off the Pi)")
+        if self.robot.gesture_task and not self.robot.gesture_task.done():
+            await asyncio.to_thread(self.robot.stop)
+        log.warning("%s requested by the studio", action)
+        await self.emit(dict(type="event", event="power", action=action))
+        asyncio.get_running_loop().call_later(1.0, lambda: subprocess.Popen(argv))
+        return {"action": action, "in_s": 1.0}
 
     async def on_message(self, client, text: str):
         try:

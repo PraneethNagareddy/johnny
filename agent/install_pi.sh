@@ -21,6 +21,9 @@ grep -q '^enable_uart=1' $CFG || echo 'enable_uart=1' | sudo tee -a $CFG >/dev/n
 if [ "$(hostname)" != "johnny" ] && [ "${KEEP_HOSTNAME:-0}" != "1" ]; then
   sudo hostnamectl set-hostname johnny && sudo sed -i "s/127.0.1.1.*/127.0.1.1\tjohnny/" /etc/hosts
 fi
+# let the agent shut down / reboot the Pi from the studio (and nothing else as root)
+echo "$USER ALL=(root) NOPASSWD: /usr/bin/systemctl poweroff, /usr/bin/systemctl reboot" | sudo tee /etc/sudoers.d/johnny-agent >/dev/null
+sudo chmod 440 /etc/sudoers.d/johnny-agent && sudo visudo -cf /etc/sudoers.d/johnny-agent >/dev/null
 sudo cp johnny-agent.service /etc/systemd/system/johnny-agent@.service
 sudo systemctl daemon-reload
 sudo systemctl enable --now "johnny-agent@$USER"

@@ -37,7 +37,7 @@ function rpc(cmd, args = {}) {
     if (!ws || ws.readyState !== 1) return rej(new Error('studio not connected'));
     const id = rid++; pending.set(id, { res, rej });
     ws.send(JSON.stringify({ cmd, rid: id, ...args }));
-    setTimeout(() => { if (pending.has(id)) { pending.delete(id); rej(new Error(`${cmd}: timeout`)); } }, cmd === 'scan' ? 20000 : 6000);
+    setTimeout(() => { if (pending.has(id)) { pending.delete(id); rej(new Error(`${cmd}: timeout`)); } }, (cmd === 'scan' || cmd === 'studio.discover') ? 20000 : 6000);
   });
 }
 async function call(cmd, args, okMsg) {
@@ -705,6 +705,7 @@ async function refreshGestureFiles(sel) {
 }
 function onEvent(m) {
   if (m.event === 'overtemp') toast(`⚠ ${short(m.joint)} (servo #${m.id}) is at ${m.temp} °C (warn ≥ ${m.limit} °C)`, true, 8000);
+  if (m.event === 'power') toast(m.action === 'shutdown' ? 'Pi is shutting down: wait ~20 s (green LED stops blinking) before switching the power off' : 'Pi is rebooting: the studio reconnects by itself in about a minute', false, 10000);
   if (m.event === 'gesture_started') toast(`robot: ${m.name} started (${fmt(m.duration, 1)} s)`);
   if (m.event === 'gesture_done' || m.event === 'gesture_stopped') { S.gestureRobot = false; $('#g-progress div').style.width = m.event === 'gesture_done' ? '100%' : '0'; toast(`robot: ${m.name} ${m.event.split('_')[1]}`); }
 }
@@ -719,6 +720,48 @@ function setMode(mode) {
 }
 $('#btn-connect').onclick = () => S.link === 'disconnected' ? call('studio.connect', { target: $('#target').value.trim() }) : call('studio.disconnect');
 $('#btn-mock').onclick = () => call('studio.start_mock', {}, 'mock robot started');
+
+// ---- Scan network: find Johnny agents on the local network (studio server probes port 8765, checks the hello)
+async function connectTo(url, msg = '') {
+  $('#target').value = url;
+  if (S.link === 'connected' && S.target === url) return toast(`${msg}${msg ? ': ' : ''}already connected`);
+  await call('studio.connect', { target: url }, `${msg}${msg ? ', ' : ''}connecting to ${url}`);
+}
+$('#btn-discover').onclick = async () => {
+  const b = $('#btn-discover'), sel = $('#found');
+  b.disabled = true; b.textContent = 'Scanning…';
+  try {
+    const r = await rpc('studio.discover');
+    const f = r.found.filter(x => !x.mock), label = x => x.host ? `${x.host} (${x.ip})` : x.ip;
+    for (const x of f) if (![...$('#targets').options].some(o => o.value === x.url))
+      $('#targets').insertAdjacentHTML('afterbegin', `<option value="${x.url}">`);
+    if (!f.length) {
+      sel.classList.add('hidden');
+      return toast(`No Johnny found on ${r.networks.join(', ') || 'this network'} (${r.scanned} addresses, ${r.seconds} s). Is the Pi on, on this WiFi, and the agent running?`, true, 7000);
+    }
+    if (f.length === 1) { sel.classList.add('hidden'); return connectTo(f[0].url, `Found ${label(f[0])}`); }
+    sel.innerHTML = `<option value="">${f.length} found: pick one…</option>` + f.map(x => `<option value="${x.url}">${label(x)}</option>`).join('');
+    sel.classList.remove('hidden'); sel.focus();
+    toast(`${f.length} Johnny agents found: pick one from the list`);
+  } catch (e) { toast(e.message, true); }
+  finally { b.disabled = false; b.textContent = 'Scan network'; }
+};
+$('#found').onchange = e => { const url = e.target.value; if (url) { e.target.classList.add('hidden'); connectTo(url); } };
+
+// ---- Pi power: clean shutdown / reboot (protects the SD card)
+$('#btn-power').onclick = e => { e.stopPropagation(); $('#power-menu').classList.toggle('hidden'); };
+document.addEventListener('click', e => { if (!e.target.closest('#power-menu')) $('#power-menu').classList.add('hidden'); });
+for (const b of $$('#power-menu button')) b.onclick = async () => {
+  const action = b.dataset.action;
+  $('#power-menu').classList.add('hidden');
+  if (S.link !== 'connected') return toast('not connected to Johnny', true);
+  if (S.mock) return toast('this is the mock robot: there is no Pi to shut down', true);
+  const msg = action === 'shutdown'
+    ? "Shut down Johnny's Raspberry Pi?\n\nAny gesture stops. Servos keep holding until you switch the power off, so support Johnny before you do.\nWait about 20 s (green LED stops blinking) before cutting the power."
+    : "Reboot Johnny's Raspberry Pi?\n\nAny gesture stops. The studio reconnects by itself in about a minute.";
+  if (!confirm(msg)) return;
+  try { await rpc('power', { action }); } catch (e) { toast(e.message, true); }
+};
 $('#btn-torque-on').onclick = () => call('torque', { ids: 'all', on: true }, 'torque on (all)');
 $('#btn-torque-off').onclick = () => confirm('Torque OFF on all servos — Johnny will go limp. Continue?') && call('torque', { ids: 'all', on: false }, 'torque off (all)');
 $('#btn-view-reset').onclick = resetView;

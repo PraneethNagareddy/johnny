@@ -34,6 +34,75 @@ SETTINGS = ROOT / "studio" / "cache" / "settings.json"
 MOCK_PORT = 8766
 
 
+# ------------------------------------------------------------------ find Johnny agents on the local network
+def local_networks(max_hosts=1024):
+    """IPv4 networks of this Mac's active interfaces (from ifconfig), each capped at max_hosts around our address."""
+    import ipaddress
+    out = []
+    try:
+        text = subprocess.run(["ifconfig"], capture_output=True, text=True, timeout=3).stdout
+    except Exception:
+        return out
+    for m in re.finditer(r"inet (\d+\.\d+\.\d+\.\d+) netmask (0x[0-9a-f]+|\d+\.\d+\.\d+\.\d+)", text):
+        ip, mask = m.group(1), m.group(2)
+        if ip.startswith(("127.", "169.254.")):
+            continue
+        if mask.startswith("0x"):
+            mask = str(ipaddress.IPv4Address(int(mask, 16)))
+        net = ipaddress.ip_interface(f"{ip}/{mask}").network
+        while net.num_addresses > max_hosts:  # e.g. a /16: only scan the /22 we are in
+            net = ipaddress.ip_interface(f"{ip}/{net.prefixlen + 1}").network
+        out.append((ip, net))
+    return out
+
+
+async def discover(port=8765, timeout=0.5):
+    """Find Johnny agents: TCP-probe every address of the local networks on the agent port, then confirm with the
+    agent's WebSocket hello (agent == 'johnny-agent'), so other devices that happen to use the port are ignored."""
+    import aiohttp
+    nets = local_networks()
+    sem = asyncio.Semaphore(256)
+
+    async def open_port(host):
+        async with sem:
+            try:
+                _, w = await asyncio.wait_for(asyncio.open_connection(str(host), port), timeout)
+                w.close()
+                return str(host)
+            except Exception:
+                return None
+
+    hosts = [h for own, net in nets for h in net.hosts() if str(h) != own]
+    t0 = time.monotonic()
+    candidates = [h for h in await asyncio.gather(*(open_port(h) for h in hosts)) if h]
+
+    async def hello(session, ip):
+        try:
+            async with session.ws_connect(f"ws://{ip}:{port}", timeout=aiohttp.ClientWSTimeout(ws_close=1)) as ws:
+                m = await ws.receive_json(timeout=2.5)
+                if m.get("type") != "hello" or m.get("agent") != "johnny-agent":
+                    return None
+                name = m.get("host")
+                url = f"ws://{ip}:{port}"
+                if name:  # prefer the .local name: the IP can change (DHCP), the name does not
+                    try:
+                        infos = await asyncio.wait_for(asyncio.get_running_loop().getaddrinfo(f"{name}.local", port), 2)
+                        if any(i[4][0] == ip for i in infos):
+                            url = f"ws://{name}.local:{port}"
+                    except Exception:
+                        pass
+                joints = (m.get("config") or {}).get("joints") or []
+                return dict(ip=ip, host=name, url=url, mock=bool(m.get("mock")), joints=len(joints))
+        except Exception:
+            return None
+
+    async with aiohttp.ClientSession() as session:
+        found = [r for r in await asyncio.gather(*(hello(session, ip) for ip in candidates)) if r]
+    found.sort(key=lambda r: (r["host"] or "", r["ip"]))
+    return dict(found=found, scanned=len(hosts), networks=[str(n) for _, n in nets],
+                seconds=round(time.monotonic() - t0, 1))
+
+
 class RobotLink:
     def __init__(self, broadcast):
         self.broadcast = broadcast
@@ -196,6 +265,8 @@ class Studio:
             target = f"ws://127.0.0.1:{MOCK_PORT}"
             self.save_settings(autoconnect=False)
             await self.link.connect(target); return {"target": target}
+        if c == "discover":
+            return await discover(port=int(msg.get("port", 8765)))
         if c == "ports":
             from serial.tools import list_ports
             return [dict(device=p.device, desc=p.description) for p in list_ports.comports()

@@ -71,6 +71,11 @@ IDs, ICM-45686 WHO_AM_I and |accel| ≈ 1 g. (`--mock` shows the format on any m
 Labels and markers on every joint of the 3D model, coloured by temperature / load / current / tracking error.
 **● Rec** saves telemetry to `recordings/*.csv`. Overtemp events pop up.
 
+**Top bar** — **Scan network** finds Johnny agents on this WiFi (probes port 8765 on every address of the Mac's
+network, ≤ 1024 addresses, ~3 s; only replies with a `johnny-agent` hello count). One found → connects, using the
+Pi's `.local` name (the IP changes with DHCP); several → a dropdown to pick from. **⏻** → *Shut down Pi* / *Reboot Pi*
+(clean power-off so the SD card is not corrupted; refused by the mock agent). Needs the sudoers rule `install_pi.sh` adds.
+
 **Click a servo** (in 3D, on its label, or in the table):
 - *Set position* — degrees (slider) or raw ticks, speed, acceleration, torque on/off, ±5° nudge
 - *Registers* — the full STS3215 memory table: read all, write any (EEPROM unlock/lock automatic; ID/baud guarded)
