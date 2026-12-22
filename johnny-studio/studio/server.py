@@ -32,7 +32,7 @@ AGENT_DIR = ROOT.parent / "johnny-agent"          # the Pi agent (its --mock mod
 WEB = ROOT / "studio" / "web"
 GESTURES = ROOT / "gestures"
 SETTINGS = ROOT / "studio" / "cache" / "settings.json"
-MOCK_PORT = 8766
+MOCK_PORT = 8767                                  # not 8766: that is johnny-core's planner port
 SLOW_CMDS = {"studio.discover", "studio.ble_wifi"}
 
 

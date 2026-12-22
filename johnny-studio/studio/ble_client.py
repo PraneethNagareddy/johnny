@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "agent"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "johnny-agent"))  # monorepo: ../../johnny-agent
 import ble_setup as proto  # noqa: E402  (protocol half only: no dbus here)
 
 

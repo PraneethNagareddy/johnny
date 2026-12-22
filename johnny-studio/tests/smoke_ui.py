@@ -32,7 +32,7 @@ async def _(pg):
 async def _(pg):
     await pg.click("#btn-mock")
     # only ever run the flows below against the simulated robot, never the real Johnny
-    await wait(pg, "S.link === 'connected' && S.mock === true && S.target === 'ws://127.0.0.1:8766'")
+    await wait(pg, "S.link === 'connected' && S.mock === true && S.target === 'ws://127.0.0.1:8767'")
     await wait(pg, "S.tel && S.tel.servos.filter(s => s.ok).length === 18")
     assert await pg.evaluate("S.tel.power.ok && S.tel.imu.ok")
 

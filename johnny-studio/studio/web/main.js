@@ -867,7 +867,7 @@ $('#btn-view-reset').onclick = resetView;
 $('#opt-metric').onchange = e => { S.metric = e.target.value; updateLegend(); };
 async function refreshPorts() {
   const ports = await rpc('studio.ports').catch(() => []);
-  $('#targets').innerHTML = ['ws://johnny.local:8765', 'ws://127.0.0.1:8766', ...ports.map(p => `serial:${p.device}@921600`)].map(v => `<option value="${v}">`).join('');
+  $('#targets').innerHTML = ['ws://johnny.local:8765', 'ws://127.0.0.1:8767', ...ports.map(p => `serial:${p.device}@921600`)].map(v => `<option value="${v}">`).join('');
 }
 
 // ------------------------------------------------------------------ safety: E-STOP / keys / latency

@@ -28,8 +28,7 @@ johnny-core's plan ("Studio protocol v2", in [ARCHITECTURE.md](../johnny-core/AR
 agent's protocol too, so Studio could work with johnny-core directly and the agent could retire. That needs
 Praneeth's OK.
 
-Note: Studio starts its mock agent on port 8766, the same port as johnny-core's planner; on one Mac, run only one of
-them at a time.
+Note: Studio starts its mock agent on port 8767, so it no longer clashes with johnny-core's planner port 8766.
 
 ## Install and deploy (from the Mac)
 ```bash
