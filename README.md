@@ -20,6 +20,10 @@ Press **Mock robot** (top right): a simulated Johnny (18 servos at the byte-prot
 this Mac, and everything below works without hardware. Its config is a separate copy (`studio/cache/mock_robot_config.json`).
 
 First time on a new Mac: `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`.
+
+**Double-click app / Dock:** `scripts/build_app.sh` builds `Johnny Studio.app` (own launcher that embeds the framework
+Python, so it gets its own Dock icon instead of "Python") and installs it to `~/Applications`. Open it from there or
+Spotlight, then right-click its Dock icon → Options → Keep in Dock. Rebuild only if the project folder or Python version moves.
 The MJCF is read from `~/urdf/with-electronics/johnny_with_electronics/johnny_e1.xml` (never modified) and cached
 in `studio/cache/` — delete that folder after the CAD changes to re-export.
 
@@ -111,7 +115,7 @@ agent/            runs on the Pi: johnny_agent.py, sts.py (Feetech protocol + mo
                   robot_config.json, install_pi.sh, johnny-agent.service, requirements-pi.txt
 studio/           Mac: server.py (aiohttp, robot link, gestures, recording), model_export.py (MJCF → JSON + meshes,
                   FK verified vs MuJoCo), physics.py (gesture physics check), web/ (three.js UI, vendored three r170)
-johnny_studio.py  desktop window (pywebview)        Johnny Studio.app  double-clickable wrapper
+johnny_studio.py  desktop window (pywebview)        Johnny Studio.app  double-clickable app (built by scripts/build_app.sh; sources in scripts/app/)
 gestures/         *.gesture.json                     recordings/  telemetry CSVs
 scripts/          deploy_pi.sh, screenshot.py (headless UI screenshots), pty_pair.py (virtual dock cable for tests)
 tests/            test_agent.py (protocol + mock bus)

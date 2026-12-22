@@ -21,7 +21,7 @@ small { color: var(--fg3); font-weight: 400; }
 #topbar { height: 48px; display: flex; align-items: center; gap: 18px; padding: 0 14px; background: var(--bg2); border-bottom: 1px solid var(--line); }
 .brand { font-weight: 700; font-size: 16px; letter-spacing: .3px; }
 .brand span { color: var(--accent); font-weight: 500; }
-#tabs { display: flex; gap: 4px; }
+#tabs { display: flex; gap: 4px; margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 #tabs button { background: transparent; border-color: transparent; color: var(--fg2); }
 #tabs button.active { background: var(--bg3); border-color: var(--line); color: var(--fg); }
 #link { margin-left: auto; display: flex; gap: 6px; align-items: center; }

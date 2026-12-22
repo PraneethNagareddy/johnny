@@ -109,3 +109,21 @@ cd ~/PycharmProjects/johnny-studio
   direction change (also after Mark zero). **Startup pose / Rest pose** buttons (owner: button only, never automatic):
   smooth move (peak ≤ lead_in_speed) of the joints that have one. **follow robot** switch on the 3D view (off = MJCF pose).
   Smoke test: 14/14 in Chrome + WebKit; test servers no longer auto-connect and the test aborts unless on the mock.
+
+## 2026-12-20 — square-pose zeros + Dock app
+- Owner: the physical servo zeros are the **square pose** (strict 0°/90°); the MJCF q = 0 is the tuned balance pose,
+  slightly bent from it. Measured in johnny_e1.xml: square = hip-pitch **+5°**, knee **−30°**, ankle-pitch **+25°**
+  (both legs, MJCF coordinates), every other joint 0° (right leg has a 0.25° CAD wobble, ignored).
+- `model_export.square_pose_deg()` computes this from the MJCF (nearest angle that squares each link to the world) →
+  `square_deg` in model.json and in each joint of robot_config.json (+ mock copy).
+- Agent `set_zero`: the current position becomes q = square_deg (not 0); zero_ticks still means "ticks at MJCF q = 0",
+  so gestures/policies are unchanged. UI: zero tab explains it, confirm asks "is it square?", Settings has a
+  "square °" field, Pose mode has a **Square pose** button. New test in tests/test_agent.py.
+- smoke_ui.py guard fixed (it aborted before its own mock-connect step on a fresh server). 14/14 pass.
+- `scripts/build_app.sh` → ~/Applications/Johnny Studio.app (own Dock icon, pinnable).
+- Deployed to the Pi 2026-12-20 13:31 (square_deg merged into its config; zero_ticks untouched, all still 2048).
+- 13:40: owner had EEPROM-calibrated all 18 servos in the square pose with the OLD agent, which also shifted every
+  joint's limits by the servo's pre-calibration offset (up to 109°; e.g. L hip-pitch −199.7…−42.7). Fixed on the Pi:
+  backup robot_config.before_square_fix.json; limits reset to the MJCF ranges; zero_ticks = 2048 − sign·square·4096/360
+  (L/R hip-pitch 1991/2105, knees 2389, ankles 1764). set_zero no longer shifts limits (test updated). Verified in
+  telemetry: joints still at 2048 ticks read their square angle (R knee −30.1°, ankles 25.0°/24.9°).

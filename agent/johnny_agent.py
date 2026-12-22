@@ -264,12 +264,15 @@ class Robot:
         return {"id": sid, "goal_ticks": ticks}
 
     def write_targets(self, q: dict[str, float], torque_on=False):
+        # acc (41), goal position (42), goal time (44), goal speed (46) together, acc = speed = 0 (= unlimited):
+        # a speed/acc left in a servo's RAM by set_position (the servo panel's Go) would otherwise cap that one
+        # servo and it lags the trajectory (seen: right arm-pitch at speed 600 in wave_both)
         for bname, bus in self.buses.items():
-            per = {j["id"]: sts.encode(self.q_to_ticks(j, v), 2, 15)
+            per = {j["id"]: b"\x00" + sts.encode(self.q_to_ticks(j, v), 2, 15) + b"\x00\x00\x00\x00"
                    for n, v in q.items() if (j := self.joints.get(n)) and j["bus"] == bname}
             if torque_on:
                 bus.sync_write(40, {i: b"\x01" for i in per})
-            bus.sync_write(42, per)
+            bus.sync_write(41, per)
 
     def read_all_regs(self, sid):
         bus = self.bus_of(sid)
@@ -280,20 +283,49 @@ class Robot:
         return out
 
     def set_zero(self, sid, method="servo"):
+        """The servo's current position is the joint's SQUARE pose (strict 0/90 deg, servo horn square), which is
+        q = square_deg in MJCF coordinates, not q = 0: the MJCF's q = 0 is the tuned balance pose with the legs
+        slightly bent (e1: hip-pitch +5, knee -30, ankle-pitch +25 deg from square)."""
         j = self.by_id[sid]
         bus = self.bus_of(sid)
         present = bus.read_reg(sid, 56)
-        # either way the current position becomes q = 0: move limits/startup/rest with it (same physical positions)
-        remap_angles(j, present, j["sign"])
+        sq = math.radians(j.get("square_deg", 0.0))
+        # q = square_deg at `present` -> zero ticks (MJCF q = 0) in the current raw frame
+        new_zero = sts.rad_to_ticks(-sq, present, j["sign"])
+        # startup/rest poses stay on the same physical positions. Limits do NOT: they are MJCF joint angles and
+        # marking the square pose is what puts the servo into the MJCF frame (the old agent shifted them by the
+        # servo's pre-calibration offset, up to 109 deg).
+        remap_angles(j, new_zero, j["sign"], keep=("min_deg", "max_deg"))
         if method == "servo":
             # STS calibration: torque register = 128 -> the servo stores an offset so present position reads 2048
             bus.write(sid, 40, bytes([128]), timeout=0.15)  # stores an EEPROM offset: replies late
             time.sleep(0.1)
-            j["zero_ticks"] = 2048
-        else:  # software: remember the current raw ticks as q = 0 in robot_config.json
-            j["zero_ticks"] = present
+            j["zero_ticks"] = sts.rad_to_ticks(-sq, 2048, j["sign"])
+        else:  # software: remember where MJCF q = 0 is, in raw ticks, in robot_config.json
+            j["zero_ticks"] = new_zero
         self.save_cfg()
-        return {"id": sid, "method": method, "zero_ticks": j["zero_ticks"], "present": bus.read_reg(sid, 56)}
+        return {"id": sid, "method": method, "zero_ticks": j["zero_ticks"], "square_deg": j.get("square_deg", 0.0),
+                "present": bus.read_reg(sid, 56)}
+
+    def update_joint(self, name, fields):
+        """Settings tab save. `fields`: only what the user changed."""
+        j = self.joints[name]
+        f = dict(fields)
+        if "sign" in f and "zero_ticks" not in f and f["sign"] != j["sign"]:
+            # a direction flip pivots about the marked SQUARE pose, not about MJCF q = 0: the position you marked as
+            # square must still read square_deg (else e.g. a straight knee reads +30 instead of -30 deg)
+            sq_t = math.radians(f.get("square_deg", j.get("square_deg", 0.0))) * sts.TICKS_PER_REV / (2 * math.pi)
+            f["zero_ticks"] = int(round(j["zero_ticks"] + j["sign"] * sq_t - f["sign"] * sq_t))
+        if "zero_ticks" in f or "sign" in f:  # angles not sent now keep pointing at the same physical position
+            remap_angles(j, f.get("zero_ticks", j["zero_ticks"]), f.get("sign", j["sign"]), keep=fields.keys())
+        for k in ("id", "bus", "sign", "zero_ticks", "min_deg", "max_deg", "startup_deg", "rest_deg", "square_deg"):
+            if k in f:
+                j[k] = f[k]
+        if j["min_deg"] > j["max_deg"]:
+            raise ValueError(f"min {j['min_deg']} is above max {j['max_deg']}")
+        self.by_id = {jj["id"]: jj for jj in self.cfg["joints"]}
+        self.save_cfg()
+        return j
 
     def wiggle(self, sid, amp_ticks=50, times=2):
         """Move servo `sid` about +-4 degrees around where it is, twice, then back, so you can see which joint it is.
@@ -422,18 +454,7 @@ class Agent:
         if cmd == "set_zero":
             return await th(r.set_zero, int(msg["id"]), msg.get("method", "servo"))
         if cmd == "update_joint":
-            j = r.joints[msg["name"]]
-            f = msg.get("fields", {})
-            if "zero_ticks" in f or "sign" in f:  # angles not sent now keep pointing at the same physical position
-                remap_angles(j, f.get("zero_ticks", j["zero_ticks"]), f.get("sign", j["sign"]), keep=f.keys())
-            for k in ("id", "bus", "sign", "zero_ticks", "min_deg", "max_deg", "startup_deg", "rest_deg"):
-                if k in f:
-                    j[k] = f[k]
-            if j["min_deg"] > j["max_deg"]:
-                raise ValueError(f"min {j['min_deg']} is above max {j['max_deg']}")
-            r.by_id = {jj["id"]: jj for jj in r.cfg["joints"]}
-            r.save_cfg()
-            return j
+            return r.update_joint(msg["name"], msg.get("fields", {}))
         if cmd == "play_gesture":
             return await r.play_gesture(msg["gesture"], self.emit)
         if cmd == "stop":

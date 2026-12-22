@@ -1,7 +1,7 @@
 {
   "_comment": [
     "Johnny agent config. PLACEHOLDERS marked TODO must be confirmed on the real robot:",
-    "servo id per joint, bus per joint, sign (+1/-1 so that +rad matches the MJCF joint axis), zero_ticks (servo ticks at MJCF q=0).",
+    "servo id per joint, bus per joint, sign (+1/-1 so that +rad matches the MJCF joint axis), zero_ticks (servo ticks at MJCF q=0). square_deg: MJCF angle of the joint's SQUARE pose (strict 0/90 deg = the servo zero you mark); the MJCF q=0 is the tuned balance pose, so 'Mark zero' stores q = square_deg, not 0. Computed from the MJCF by studio/model_export.py.",
     "Joint limits are copied from johnny_e1.xml (unlimited joints get +-180 deg) and are enforced by the agent."
   ],
   "buses": {
@@ -45,7 +45,8 @@
       "sign": 1,
       "zero_ticks": 2048,
       "min_deg": -90.0,
-      "max_deg": 45.0
+      "max_deg": 45.0,
+      "square_deg": 0.0
     },
     {
       "name": "left-hip-roll",
@@ -54,7 +55,8 @@
       "sign": 1,
       "zero_ticks": 2048,
       "min_deg": -180.0,
-      "max_deg": 180.0
+      "max_deg": 180.0,
+      "square_deg": 0.0
     },
     {
       "name": "left-hip-pitch",
@@ -63,7 +65,8 @@
       "sign": 1,
       "zero_ticks": 2048,
       "min_deg": -120.0,
-      "max_deg": 37.0
+      "max_deg": 37.0,
+      "square_deg": 5.0
     },
     {
       "name": "left-knee",
@@ -72,7 +75,8 @@
       "sign": 1,
       "zero_ticks": 2048,
       "min_deg": -90.0,
-      "max_deg": 90.0
+      "max_deg": 90.0,
+      "square_deg": -30.0
     },
     {
       "name": "left-ankle-pitch",
@@ -81,7 +85,8 @@
       "sign": 1,
       "zero_ticks": 2048,
       "min_deg": -250.0,
-      "max_deg": 90.0
+      "max_deg": 90.0,
+      "square_deg": 25.0
     },
     {
       "name": "left-ankle-roll",
@@ -90,7 +95,8 @@
       "sign": 1,
       "zero_ticks": 2048,
       "min_deg": -30.0,
-      "max_deg": 60.0
+      "max_deg": 60.0,
+      "square_deg": 0.0
     },
     {
       "name": "left-arm-roll",
@@ -99,7 +105,8 @@
       "sign": 1,
       "zero_ticks": 2048,
       "min_deg": -180.0,
-      "max_deg": 180.0
+      "max_deg": 180.0,
+      "square_deg": 0.0
     },
     {
       "name": "left-arm-pitch",
@@ -108,7 +115,8 @@
       "sign": 1,
       "zero_ticks": 2048,
       "min_deg": -120.0,
-      "max_deg": 120.0
+      "max_deg": 120.0,
+      "square_deg": 0.0
     },
     {
       "name": "left-arm-elbow",
@@ -117,7 +125,8 @@
       "sign": 1,
       "zero_ticks": 2048,
       "min_deg": -120.0,
-      "max_deg": 120.0
+      "max_deg": 120.0,
+      "square_deg": 0.0
     },
     {
       "name": "right-hip-yaw",
@@ -126,7 +135,8 @@
       "sign": 1,
       "zero_ticks": 2048,
       "min_deg": -45.0,
-      "max_deg": 90.0
+      "max_deg": 90.0,
+      "square_deg": 0.0
     },
     {
       "name": "right-hip-roll",
@@ -135,7 +145,8 @@
       "sign": 1,
       "zero_ticks": 2048,
       "min_deg": -180.0,
-      "max_deg": 180.0
+      "max_deg": 180.0,
+      "square_deg": 0.0
     },
     {
       "name": "right-hip-pitch",
@@ -144,7 +155,8 @@
       "sign": 1,
       "zero_ticks": 2048,
       "min_deg": -120.0,
-      "max_deg": 37.0
+      "max_deg": 37.0,
+      "square_deg": 5.0
     },
     {
       "name": "right-knee",
@@ -153,7 +165,8 @@
       "sign": 1,
       "zero_ticks": 2048,
       "min_deg": -90.0,
-      "max_deg": 90.0
+      "max_deg": 90.0,
+      "square_deg": -30.0
     },
     {
       "name": "right-ankle-pitch",
@@ -162,7 +175,8 @@
       "sign": 1,
       "zero_ticks": 2048,
       "min_deg": -250.0,
-      "max_deg": 90.0
+      "max_deg": 90.0,
+      "square_deg": 25.0
     },
     {
       "name": "right-ankle-roll",
@@ -171,7 +185,8 @@
       "sign": 1,
       "zero_ticks": 2048,
       "min_deg": -60.0,
-      "max_deg": 30.0
+      "max_deg": 30.0,
+      "square_deg": 0.0
     },
     {
       "name": "right-arm-roll",
@@ -180,7 +195,8 @@
       "sign": 1,
       "zero_ticks": 2048,
       "min_deg": -180.0,
-      "max_deg": 180.0
+      "max_deg": 180.0,
+      "square_deg": 0.0
     },
     {
       "name": "right-arm-pitch",
@@ -189,7 +205,8 @@
       "sign": 1,
       "zero_ticks": 2048,
       "min_deg": -120.0,
-      "max_deg": 120.0
+      "max_deg": 120.0,
+      "square_deg": 0.0
     },
     {
       "name": "right-arm-elbow",
@@ -198,7 +215,8 @@
       "sign": 1,
       "zero_ticks": 2048,
       "min_deg": -120.0,
-      "max_deg": 120.0
+      "max_deg": 120.0,
+      "square_deg": 0.0
     }
   ],
   "safety": {

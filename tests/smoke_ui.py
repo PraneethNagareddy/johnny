@@ -153,7 +153,7 @@ async def main():
         await wait(pg, "window.S && S.model", 60000)
         ok = 0
         for name, fn in STEPS:
-            if ok >= 1 and not await pg.evaluate("S.mock === true"):
+            if ok >= 2 and not await pg.evaluate("S.mock === true"):  # steps 0-1: load model, connect the mock
                 print("ABORT: not connected to the mock robot; refusing to send commands to a real robot"); break
             try:
                 await fn(pg); ok += 1; print(f"PASS  {name}")

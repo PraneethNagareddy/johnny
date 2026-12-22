@@ -12,10 +12,6 @@
 <body>
 <header id="topbar">
   <div class="brand">Johnny <span>Studio</span></div>
-  <nav id="tabs">
-    <button data-mode="telemetry" class="active">Telemetry</button>
-    <button data-mode="pose">Pose &amp; Gestures</button>
-  </nav>
   <div id="link">
     <button id="btn-estop" title="Stop motion and hold (Esc). Shift-click / Shift+Esc: torque off">■ STOP</button>
     <span id="link-pill" class="pill off">offline</span><span id="latency"></span>
@@ -53,31 +49,37 @@
   </section>
 
   <aside id="panel">
+    <!-- power + IMU: always shown -->
+    <div class="cards">
+      <div class="card" id="card-power">
+        <h3>Power <small>INA226</small><span id="p-state" class="pstate"></span></h3>
+        <div class="kpis">
+          <div><b id="p-v">–</b><span>V</span></div>
+          <div><b id="p-a">–</b><span>A</span></div>
+          <div><b id="p-w">–</b><span>W</span></div>
+          <div><b id="p-wh">–</b><span id="p-wh-l">Wh</span></div>
+        </div>
+        <canvas id="spark-power" height="46"></canvas>
+        <div class="sub" id="p-batt"></div>
+      </div>
+      <div class="card" id="card-imu">
+        <h3>IMU <small>ICM-45686</small></h3>
+        <div class="kpis">
+          <div><b id="i-r">–</b><span>roll°</span></div>
+          <div><b id="i-p">–</b><span>pitch°</span></div>
+          <div><b id="i-y">–</b><span>yaw°</span></div>
+        </div>
+        <div class="sub" id="i-extra">gyro – · accel –</div>
+        <div class="sub" id="sys-line" title="Raspberry Pi health"></div>
+      </div>
+    </div>
+    <nav id="tabs">
+      <button data-mode="telemetry" class="active">Telemetry</button>
+      <button data-mode="pose">Pose &amp; Gestures</button>
+    </nav>
+
     <!-- ===================== TELEMETRY ===================== -->
     <div class="mode-panel" data-mode="telemetry">
-      <div class="cards">
-        <div class="card" id="card-power">
-          <h3>Power <small>INA226</small><span id="p-state" class="pstate"></span></h3>
-          <div class="kpis">
-            <div><b id="p-v">–</b><span>V</span></div>
-            <div><b id="p-a">–</b><span>A</span></div>
-            <div><b id="p-w">–</b><span>W</span></div>
-            <div><b id="p-wh">–</b><span id="p-wh-l">Wh</span></div>
-          </div>
-          <canvas id="spark-power" height="46"></canvas>
-          <div class="sub" id="p-batt"></div>
-        </div>
-        <div class="card" id="card-imu">
-          <h3>IMU <small>ICM-45686</small></h3>
-          <div class="kpis">
-            <div><b id="i-r">–</b><span>roll°</span></div>
-            <div><b id="i-p">–</b><span>pitch°</span></div>
-            <div><b id="i-y">–</b><span>yaw°</span></div>
-          </div>
-          <div class="sub" id="i-extra">gyro – · accel –</div>
-          <div class="sub" id="sys-line" title="Raspberry Pi health"></div>
-        </div>
-      </div>
       <div class="table-head">
         <h3>Servos <small id="servo-summary"></small></h3>
         <div class="btns">
@@ -103,7 +105,8 @@
           <input type="checkbox" id="opt-mirror"><span>Mirror to robot</span></label>
         <label class="switch" title="Show the real robot as a ghost next to the sim pose">
           <input type="checkbox" id="opt-ghost" checked><span>Robot ghost</span></label>
-        <button id="btn-pose-zero" class="small ghost">All zero</button>
+        <button id="btn-pose-zero" class="small ghost" title="MJCF q = 0: the tuned balance pose">All zero</button>
+        <button id="btn-pose-square" class="small ghost" title="Square pose = the servo zeros (legs straight, feet flat)">Square pose</button>
         <button id="btn-pose-from-robot" class="small ghost" title="Copy the robot's measured joint angles into the sliders">From robot</button>
         <button id="btn-teach" class="small ghost" title="Torque off so you can pose Johnny by hand, then 'From robot'">Teach (torque off)</button>
         <button id="btn-demo" class="small ghost" title="Record the robot's motion while you move it by hand (torque off), then turn it into keyframes">● Record demo</button>
@@ -184,7 +187,9 @@
     <div id="sp-regs"></div>
   </div>
   <div class="pop-body hidden" data-tab="zero">
-    <p>Make the servo's <b>current position</b> the joint's zero (q = 0 in the model).</p>
+    <p>Put the joint in its <b>square pose</b> (strict 0° / 90°, servo horn square: legs straight, feet flat, arms
+    out) and mark it. That pose is <b id="sp-zero-sq">q = 0°</b> in the model: the MJCF's q = 0 is the tuned balance
+    pose, slightly bent from square (hip-pitch +5°, knee −30°, ankle-pitch +25°).</p>
     <label class="radio"><input type="radio" name="zm" value="servo" checked>
       <span><b>Servo calibration (recommended)</b> — writes 128 to the torque register: the STS3215 stores an offset in
       its EEPROM so present position reads 2048. Survives power cycles and works with any controller.</span></label>
@@ -208,7 +213,9 @@
       <label for="cf-sign">direction</label>
       <div class="set-row"><select id="cf-sign"><option value="1">+1 (normal)</option><option value="-1">−1 (reversed)</option></select></div>
       <label for="cf-zero">zero ticks</label>
-      <div class="set-row"><input id="cf-zero" type="number" min="0" max="4095"><span class="hint">raw position at 0° (Mark zero sets it)</span></div>
+      <div class="set-row"><input id="cf-zero" type="number" min="0" max="4095"><span class="hint">raw position at MJCF 0° (Mark zero sets it)</span></div>
+      <label for="cf-square">square °</label>
+      <div class="set-row"><input id="cf-square" type="number" step="0.5"><span class="hint">MJCF angle of the square pose (servo zero); from the MJCF</span></div>
       <label for="cf-min">min °</label>
       <div class="set-row"><input id="cf-min" type="number" step="0.5"><button class="small cf-cap" data-f="cf-min">Use current</button></div>
       <label for="cf-max">max °</label>

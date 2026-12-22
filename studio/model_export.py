@@ -27,6 +27,33 @@ def _limits(m, j):
     return [-np.pi, np.pi], False  # unlimited in the MJCF -> show +-180 deg, flag it
 
 
+def _tilt_deg(R: np.ndarray) -> float:
+    """Largest angle between one of the frame's axes and its nearest world axis (0 = square to the world)."""
+    return float(max(np.degrees(np.arccos(min(1.0, np.abs(R[:, k]).max()))) for k in range(3)))
+
+
+def square_pose_deg(m, names) -> list[float]:
+    """The servo zero is the 'square' pose (every link at strict 0/90 deg) while the MJCF's q = 0 is the tuned
+    balance pose (e1: thigh 5 deg, shin 25 deg). For each hinge, in tree order, find the angle that squares its
+    child body up with the world, given the parents already squared. Returns degrees in MJCF joint coordinates
+    (rounded to 0.5 deg; e1: hip-pitch +5, knee -30, ankle-pitch +25, every other joint 0)."""
+    d = mujoco.MjData(m)
+    ids = [m.joint(n).id for n in names]
+    out = {}
+    for j in sorted(ids, key=lambda j: m.jnt_bodyid[j]):  # MJCF body ids are in tree order
+        a, b = m.jnt_qposadr[j], m.jnt_bodyid[j]
+
+        def tilt(deg):
+            d.qpos[a] = np.radians(deg); mujoco.mj_kinematics(m, d)
+            return _tilt_deg(d.xmat[b].reshape(3, 3))
+        # 0 and 90 deg away are both "square": take the nearest square angle to the MJCF pose
+        cands = sorted(np.arange(-45.0, 45.01, 0.5), key=abs)
+        best = min(cands, key=lambda deg: round(tilt(deg), 1))
+        out[j] = float(best) if tilt(best) < tilt(0.0) - 0.1 else 0.0
+        d.qpos[a] = np.radians(out[j])
+    return [out[j] for j in ids]
+
+
 def export(xml: str = DEFAULT_XML, out: Path = CACHE) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     m = mujoco.MjModel.from_xml_path(xml)
@@ -43,6 +70,8 @@ def export(xml: str = DEFAULT_XML, out: Path = CACHE) -> dict:
                            axis=m.jnt_axis[j].tolist(), pos=m.jnt_pos[j].tolist(), range=rng,
                            limited=limited, actuator=act))
     jidx = {jt["body"]: i for i, jt in enumerate(joints)}
+    for jt, sq in zip(joints, square_pose_deg(m, [jt["name"] for jt in joints])):
+        jt["square_deg"] = sq
 
     bodies = []
     for b in range(m.nbody):

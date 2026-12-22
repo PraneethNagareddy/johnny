@@ -352,7 +352,8 @@ function openServo(name) {
   const cj = cfgJoint(name), mj = modelJoint(name);
   $('#servo-pop').classList.remove('hidden');
   $('#sp-title').textContent = short(name);
-  $('#sp-sub').textContent = cj ? `servo #${cj.id} · bus ${cj.bus} · sign ${cj.sign > 0 ? '+' : '−'} · zero ${cj.zero_ticks}` : 'not connected';
+  $('#sp-sub').textContent = cj ? `servo #${cj.id} · bus ${cj.bus} · sign ${cj.sign > 0 ? '+' : '−'} · zero ${cj.zero_ticks} · square ${sqDeg(name)}°` : 'not connected';
+  $('#sp-zero-sq').textContent = `q = ${sqDeg(name) > 0 ? '+' : ''}${sqDeg(name)}°`;
   const lo = cj ? cj.min_deg : deg(mj.range[0]), hi = cj ? cj.max_deg : deg(mj.range[1]);
   Object.assign($('#sp-range'), { min: lo, max: hi });
   const s = S.telByJoint[name];
@@ -363,9 +364,11 @@ function openServo(name) {
   fillCfgTab();
   updatePopLive();
 }
+// square pose = the servo zeros (strict 0/90 deg); MJCF q = 0 is the tuned balance pose, a little bent from it
+const sqDeg = name => cfgJoint(name)?.square_deg ?? modelJoint(name)?.square_deg ?? 0;
 // ---- ⚙ Settings tab: joint ↔ servo ID, direction, zero, limits, optional startup / rest positions
 const CF = { id: '#cf-id', bus: '#cf-bus', sign: '#cf-sign', zero_ticks: '#cf-zero', min_deg: '#cf-min', max_deg: '#cf-max',
-             startup_deg: '#cf-start', rest_deg: '#cf-rest' };
+             startup_deg: '#cf-start', rest_deg: '#cf-rest', square_deg: '#cf-square' };
 function fillCfgTab() {
   const cj = cfgJoint(S.popJoint);
   const buses = Object.keys(S.robotCfg?.buses || {});
@@ -379,7 +382,8 @@ function fillCfgTab() {
 function cfgForm() {
   const num = sel => $(sel).value.trim() === '' ? null : +$(sel).value;
   return { id: num('#cf-id'), bus: $('#cf-bus').value, sign: +$('#cf-sign').value, zero_ticks: num('#cf-zero'),
-           min_deg: num('#cf-min'), max_deg: num('#cf-max'), startup_deg: num('#cf-start'), rest_deg: num('#cf-rest') };
+           min_deg: num('#cf-min'), max_deg: num('#cf-max'), startup_deg: num('#cf-start'), rest_deg: num('#cf-rest'),
+           square_deg: num('#cf-square') ?? 0 };
 }
 function idNote() {
   const id = +$('#cf-id').value, other = S.robotCfg?.joints.find(j => j.id === id && j.name !== S.popJoint);
@@ -512,9 +516,9 @@ $('#sp-read-all').onclick = async () => {
 };
 $('#sp-zero').onclick = async () => {
   const method = $('input[name=zm]:checked').value, id = popId();
-  if (!confirm(`Mark the CURRENT position of ${short(S.popJoint)} (servo #${id}) as zero using ${method === 'servo' ? 'servo EEPROM calibration' : 'software zero'}?`)) return;
+  if (!confirm(`Is ${short(S.popJoint)} (servo #${id}) in its SQUARE pose now? Its current position becomes the servo zero = ${sqDeg(S.popJoint)}° in the model, using ${method === 'servo' ? 'servo EEPROM calibration' : 'software zero'}.`)) return;
   const r = await call('set_zero', { id, method }, 'zero set');
-  $('#sp-zero-res').textContent = `done: zero_ticks = ${r.zero_ticks}, present = ${r.present}`;
+  $('#sp-zero-res').textContent = `done: zero_ticks (MJCF 0°) = ${r.zero_ticks}, present = ${r.present} (= ${r.square_deg}°)`;
   const cj = cfgJoint(S.popJoint); if (cj) cj.zero_ticks = r.zero_ticks;
 };
 // draggable popup
@@ -575,6 +579,7 @@ $('#opt-mirror').onchange = e => {
   Object.assign(S.simQ, rq); S.mirrorSent = { ...S.simQ }; S.activeKf = -1; renderTimeline(); syncSliders();
 };
 $('#btn-pose-zero').onclick = () => { for (const j of S.model.joints) S.simQ[j.name] = 0; onSimChanged(); };
+$('#btn-pose-square').onclick = () => { for (const j of S.model.joints) S.simQ[j.name] = sqDeg(j.name) * Math.PI / 180; onSimChanged(); };
 $('#btn-pose-from-robot').onclick = () => {
   const q = robotQ(); if (!Object.keys(q).length) return toast('no robot telemetry', true);
   Object.assign(S.simQ, q); onSimChanged(); toast('pose copied from robot');

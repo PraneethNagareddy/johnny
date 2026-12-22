@@ -43,3 +43,36 @@ robot = johnny_agent.Robot(Path(f.name), mock=True)
 ank = robot.joints["left-ankle-pitch"]
 assert robot.q_to_ticks(ank, math.radians(-240)) == 0 and 0 <= robot.q_to_ticks(ank, math.radians(80)) <= 4095
 print("clamp test passed")
+
+# Mark zero = the SQUARE pose: the servo's current position must read q = square_deg (knee -30), not q = 0;
+# limits (MJCF angles) are not shifted by the servo's pre-calibration offset
+for method in ("servo", "software"):
+    kn = robot.joints["left-knee"]; sid = kn["id"]
+    assert kn["square_deg"] == -30.0 and robot.joints["left-hip-pitch"]["square_deg"] == 5.0
+    lim = (kn["min_deg"], kn["max_deg"])
+    res = robot.set_zero(sid, method)
+    present = robot.bus_of(sid).read_reg(sid, 56)
+    q = math.degrees(sts.ticks_to_rad(present, kn["zero_ticks"], kn["sign"]))
+    assert abs(q - (-30.0)) < 0.1, (method, q, res)
+    assert (kn["min_deg"], kn["max_deg"]) == lim, (lim, kn)
+print("square-pose zero test passed")
+
+# a direction flip after Mark zero pivots about the square pose: the marked straight knee must still read -30,
+# not +30 (the zero used to stay put, mirroring the square offset)
+kn = robot.joints["right-knee"]; sid = kn["id"]
+robot.set_zero(sid, "software")
+present = robot.bus_of(sid).read_reg(sid, 56)
+for sign in (-1, 1):
+    robot.update_joint("right-knee", {"sign": sign})
+    q = math.degrees(sts.ticks_to_rad(present, kn["zero_ticks"], kn["sign"]))
+    assert kn["sign"] == sign and abs(q - (-30.0)) < 0.1, (sign, q, kn)
+print("direction-flip zero test passed")
+
+# gesture frames clear a speed/acc left in a servo's RAM by set_position (else that servo lags: wave_both right arm)
+ap = robot.joints["right-arm-pitch"]; sid = ap["id"]; b = robot.bus_of(sid)
+robot.set_position(sid, deg=10, speed=600, acc=20)
+assert b.read_reg(sid, 46) == 600 and b.read(sid, 41, 1)[0] == 20
+robot.write_targets({"right-arm-pitch": math.radians(30)})
+assert b.read_reg(sid, 46) == 0 and b.read(sid, 41, 1)[0] == 0, (b.read_reg(sid, 46), b.read(sid, 41, 1))
+assert abs(math.degrees(sts.ticks_to_rad(b.read_reg(sid, 42), ap["zero_ticks"], ap["sign"])) - 30) < 0.2
+print("gesture speed-reset test passed")
