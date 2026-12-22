@@ -1,0 +1,2 @@
+walk_e1b  stand : L/R leg contact on   0% of steps, deepest  0.0 mm | 
+walk_e1b  fwd   : L/R leg contact on  39% of steps, deepest 12.9 mm | left_foot <-> right_foot (330); left_ankle_roll_joint <-> right_foot (57); left_foot <-> right_ankle_roll_joint (27)

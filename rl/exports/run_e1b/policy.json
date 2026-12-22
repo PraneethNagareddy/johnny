@@ -1,0 +1,511 @@
+{
+ "format": "johnny-policy/1",
+ "run": "run_e1b",
+ "source": {
+  "model": "runs/run_e1b/final_model.zip",
+  "stats": "runs/run_e1b/vecnormalize.pkl",
+  "model_sha256": "87586d237363ff190e10295e68dee3e1b3aebe4d72880f934e80e0f84f4f955f",
+  "xml": "/Users/nagareddy/urdf/with-electronics/johnny_with_electronics/johnny_e1.xml"
+ },
+ "control_dt": 0.02,
+ "joint_names": [
+  "right-arm-roll",
+  "right-arm-pitch",
+  "right-arm-elbow",
+  "left-arm-roll",
+  "left-arm-pitch",
+  "left-arm-elbow",
+  "left-hip-yaw",
+  "left-hip-roll",
+  "left-hip-pitch",
+  "left-knee",
+  "left-ankle-pitch",
+  "left-ankle-roll",
+  "right-hip-yaw",
+  "right-hip-roll",
+  "right-hip-pitch",
+  "right-knee",
+  "right-ankle-pitch",
+  "right-ankle-roll"
+ ],
+ "joint_names_note": "MJCF order = obs/action order. '<side>-hip-yaw' rotates about the FORWARD axis (abduction), '<side>-hip-roll' about the VERTICAL axis (yaw). Map servos by axis.",
+ "q_default": [
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "ctrl_lo": [
+  -3.14159,
+  -2.094395,
+  -2.094395,
+  -3.14159,
+  -2.094395,
+  -2.094395,
+  -1.570796,
+  -3.14159,
+  -2.094395,
+  0.0,
+  -1.570796,
+  -0.523599,
+  -0.785398,
+  -3.14159,
+  -2.094395,
+  0.0,
+  -1.570796,
+  -1.047198
+ ],
+ "ctrl_hi": [
+  3.14159,
+  2.094395,
+  2.094395,
+  3.14159,
+  2.094395,
+  2.094395,
+  0.785398,
+  3.14159,
+  0.645772,
+  1.570796,
+  1.570796,
+  1.047198,
+  1.570796,
+  3.14159,
+  0.645772,
+  1.570796,
+  1.570796,
+  0.523599
+ ],
+ "action_scale": [
+  0.8,
+  0.8,
+  0.8,
+  0.8,
+  0.8,
+  0.8,
+  0.4,
+  0.4,
+  0.4,
+  0.4,
+  0.4,
+  0.4,
+  0.4,
+  0.4,
+  0.4,
+  0.4,
+  0.4,
+  0.4
+ ],
+ "obs_dim": 66,
+ "obs_layout": [
+  {
+   "name": "gravity_base",
+   "start": 0,
+   "size": 3,
+   "desc": "-R_base[2,:] (world -z in base_link frame)"
+  },
+  {
+   "name": "gyro",
+   "start": 3,
+   "size": 3,
+   "desc": "0.25 * gyro (rad/s, base_link axes)"
+  },
+  {
+   "name": "command",
+   "start": 6,
+   "size": 3,
+   "desc": "[vx*4, vy*4, yaw*1] (m/s, m/s, rad/s, heading frame)"
+  },
+  {
+   "name": "joint_pos",
+   "start": 9,
+   "size": 18,
+   "desc": "q - q_default (rad, MJCF coords)"
+  },
+  {
+   "name": "joint_vel",
+   "start": 27,
+   "size": 18,
+   "desc": "0.05 * qdot (rad/s)"
+  },
+  {
+   "name": "prev_action",
+   "start": 45,
+   "size": 18,
+   "desc": "raw clipped action a of the previous step"
+  },
+  {
+   "name": "clock",
+   "start": 63,
+   "size": 2,
+   "desc": "[sin, cos](2*pi*phase); [0,0] while standing"
+  },
+  {
+   "name": "heading_err",
+   "start": 65,
+   "size": 1,
+   "desc": "clip(wrap(yaw - ref_yaw), -1, 1)"
+  }
+ ],
+ "obs_norm": {
+  "mean": [
+   0.001947256371246757,
+   -0.10289560359047271,
+   -0.9796897071356728,
+   0.005195180351381746,
+   0.0029299248922246505,
+   0.0057960090516639,
+   0.8779300897999782,
+   -2.182779696112595e-05,
+   0.00031571867617807836,
+   0.04626124066045918,
+   -1.0323466990095729,
+   0.1285603389429271,
+   -0.1801334303054194,
+   0.9155473817591495,
+   -0.03322330993185815,
+   0.04070101460500894,
+   -0.07129967279943064,
+   -0.07171801123536022,
+   0.25107650858043673,
+   -0.21497492011411065,
+   -0.06276018706034373,
+   -0.04014321589048982,
+   0.09928261936994542,
+   -0.17245375636986365,
+   0.33035222446037626,
+   -0.20083554421932925,
+   0.050803444734885746,
+   -0.0002484724127446041,
+   -0.0029973205765125867,
+   0.0007284337003746861,
+   -0.00032490474149133436,
+   0.002554359917826288,
+   1.9567877690328528e-05,
+   -0.00019397797173902948,
+   -0.00015504639003790596,
+   -0.00022135540477871249,
+   0.0003898650114650819,
+   -0.00038532606532376096,
+   -0.00020913474158649613,
+   -1.3453522207841981e-05,
+   0.0005195125403060643,
+   -0.000699747598898997,
+   0.001192898152639251,
+   -0.0005294281061570804,
+   -3.1176341952937504e-05,
+   -0.04278000888472503,
+   0.4097899219606626,
+   0.17618127800587302,
+   -0.34919064930677385,
+   -0.5828256308987082,
+   -0.025257630623914812,
+   0.008821886438186422,
+   -0.18058416990054715,
+   0.08167269776234086,
+   0.020713016258099473,
+   -0.26491368579477315,
+   -0.14553407109532293,
+   -0.02249246950195516,
+   0.2458429012574283,
+   -0.29251162489675053,
+   0.15431457648963534,
+   -0.20005527173821006,
+   0.1130527589791784,
+   0.007947789027924075,
+   0.0026607454387469038,
+   0.0011522499791554557
+  ],
+  "var": [
+   0.02006048416903226,
+   0.010032152987277153,
+   0.000731922943842791,
+   0.04068263567146275,
+   0.14059487962153788,
+   0.012261623553649785,
+   0.19618939848273761,
+   0.0037532581859893335,
+   0.010527671044153475,
+   0.03876520668393495,
+   0.06058846289783246,
+   0.017980952939986247,
+   0.055539873527168944,
+   0.06680317008980328,
+   0.021340696276458078,
+   0.01627939686281906,
+   0.008946571015604709,
+   0.02104663038356249,
+   0.02870046956193264,
+   0.023586832008055333,
+   0.011543561283918943,
+   0.011819668475667476,
+   0.011796548623892594,
+   0.03389680425840803,
+   0.03781387644661939,
+   0.02653220672774327,
+   0.010487366903774591,
+   0.009072078552432155,
+   0.00613411214834131,
+   0.00560660069051601,
+   0.00890327675783948,
+   0.005022527188602017,
+   0.007000739944731532,
+   0.003683033287603765,
+   0.0027371364062069646,
+   0.005580850905287844,
+   0.006188959738551939,
+   0.006173056457028881,
+   0.0020491899159142705,
+   0.003952165433220142,
+   0.0031077347241319974,
+   0.007942288317714243,
+   0.006742470283059315,
+   0.006274059497176799,
+   0.0027552823080851563,
+   0.12830229354543035,
+   0.14292110827324236,
+   0.07074032444185663,
+   0.21184367006531296,
+   0.12713364126216867,
+   0.12323013606067916,
+   0.1653815431878925,
+   0.17478243679480412,
+   0.18323342266527198,
+   0.2318426206230777,
+   0.1835937874673985,
+   0.21567248168956954,
+   0.14037187090922398,
+   0.14813739844527646,
+   0.09751821004579643,
+   0.20262807623789802,
+   0.18062730004483513,
+   0.2226741581221352,
+   0.4612472608213858,
+   0.46057111456758953,
+   0.007251717786235827
+  ],
+  "eps": 1e-08,
+  "clip": 10.0,
+  "formula": "clip((obs - mean) / sqrt(var + eps), -clip, clip)"
+ },
+ "actor": {
+  "layers": [
+   [
+    66,
+    256
+   ],
+   [
+    256,
+    256
+   ],
+   [
+    256,
+    128
+   ],
+   [
+    128,
+    18
+   ]
+  ],
+  "activation": "ELU(alpha=1)",
+  "output": "linear = action mean (deterministic); log_std ignored"
+ },
+ "weights": [
+  {
+   "name": "l0.weight",
+   "shape": [
+    256,
+    66
+   ],
+   "offset_floats": 0,
+   "count": 16896
+  },
+  {
+   "name": "l0.bias",
+   "shape": [
+    256
+   ],
+   "offset_floats": 16896,
+   "count": 256
+  },
+  {
+   "name": "l1.weight",
+   "shape": [
+    256,
+    256
+   ],
+   "offset_floats": 17152,
+   "count": 65536
+  },
+  {
+   "name": "l1.bias",
+   "shape": [
+    256
+   ],
+   "offset_floats": 82688,
+   "count": 256
+  },
+  {
+   "name": "l2.weight",
+   "shape": [
+    128,
+    256
+   ],
+   "offset_floats": 82944,
+   "count": 32768
+  },
+  {
+   "name": "l2.bias",
+   "shape": [
+    128
+   ],
+   "offset_floats": 115712,
+   "count": 128
+  },
+  {
+   "name": "l3.weight",
+   "shape": [
+    18,
+    128
+   ],
+   "offset_floats": 115840,
+   "count": 2304
+  },
+  {
+   "name": "l3.bias",
+   "shape": [
+    18
+   ],
+   "offset_floats": 118144,
+   "count": 18
+  }
+ ],
+ "weights_dtype": "float32 little-endian, row-major [out,in]",
+ "controller": {
+  "order": [
+   "a = clip(action_mean, -1, 1)",
+   "a_f = action_filter*a + (1-action_filter)*a_f",
+   "desired = q_default + ref_offsets(phase, cmd, standing) + action_scale*a_f",
+   "q_target = clip(desired, q_target_prev - max_ctrl_speed*dt, q_target_prev + max_ctrl_speed*dt)",
+   "q_target = clip(q_target, ctrl_lo, ctrl_hi)",
+   "(send q_target, wait dt)",
+   "phase = 0 if standing else (phase + dt/gait_period) mod 1",
+   "ref_yaw = wrap(ref_yaw + cmd_yaw*dt); heading_err = wrap(yaw - ref_yaw)",
+   "prev_action = a; build next obs"
+  ],
+  "action_filter": 0.6,
+  "max_ctrl_speed": 4.0,
+  "standing_rule": "|vx|<0.03 and |vy|<0.03 and |yaw|<0.1",
+  "reset": "a_f=0, prev_action=0, q_target_prev=q_default, phase=0, ref_yaw=current yaw, heading_err=0"
+ },
+ "ref_gait": {
+  "gait_period": 0.6,
+  "stance_frac": 0.42,
+  "leg_len": 0.137,
+  "ref_roll": 0.25,
+  "ref_lift": 0.8,
+  "ref_stride": 0.7,
+  "ref_sway_lead": 0.0,
+  "ref_arm_down": 1.4,
+  "ref_arm_swing": 3.0,
+  "ref_turn": 0.0,
+  "ref_side": 0.0,
+  "joint_idx": {
+   "hip_pitch": [
+    8,
+    14
+   ],
+   "knee": [
+    9,
+    15
+   ],
+   "ankle_pitch": [
+    10,
+    16
+   ],
+   "hip_roll_sway": [
+    7,
+    13
+   ],
+   "ankle_roll": [
+    11,
+    17
+   ],
+   "yaw_turn": [
+    7,
+    13
+   ],
+   "abduction": [
+    6,
+    12
+   ],
+   "ankle_roll_side": [
+    11,
+    17
+   ],
+   "arm_pitch": [
+    4,
+    1
+   ],
+   "arm_roll": [
+    3,
+    0
+   ]
+  },
+  "joint_idx_note": "each list is [left, right]; left leg phase = phase, right = phase + 0.5",
+  "reference_impl": "rl/walk_env.py WalkEnv._ref_offsets (golden.jsonl has ref_offsets per step)"
+ },
+ "frames": {
+  "base_body": "base_link",
+  "imu_site": "imu_site on base_link, no rotation: gyro in base_link axes",
+  "fwd_b": [
+   0.003562996247874556,
+   -0.9999936525087235,
+   0.0
+  ],
+  "gravity_obs_nominal": [
+   -0.0,
+   -0.0,
+   -1.0
+  ]
+ },
+ "golden": {
+  "steps": 500,
+  "schedule_s_vx_vy_yaw": [
+   [
+    4,
+    0.3,
+    0,
+    0
+   ],
+   [
+    3,
+    0.35,
+    0,
+    0.15
+   ],
+   [
+    3,
+    0.25,
+    0,
+    0
+   ]
+  ],
+  "fell": false,
+  "numpy_vs_torch_max_abs": 4.067510264160745e-07,
+  "tolerance": 1e-05
+ }
+}

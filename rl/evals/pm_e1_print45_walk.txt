@@ -1,0 +1,6 @@
+walk_e1b cmd (0.15, 0, 0): falls 0/5 | measured vx +0.145 vy +0.001 yaw -0.01
+walk_e1b cmd (-0.12, 0, 0): falls 5/5 | measured vx -0.142 vy -0.015 yaw -0.05
+walk_e1b cmd (0, 0, 0.6): falls 0/5 | measured vx +0.029 vy +0.026 yaw +0.65
+walk_e1b cmd (0, 0, -0.6): falls 0/5 | measured vx +0.001 vy +0.021 yaw -0.64
+walk_e1b cmd (0.15, 0, 0.4): falls 0/5 | measured vx +0.150 vy +0.010 yaw +0.42
+walk_e1b cmd (0, 0, 0): falls 0/5 | measured vx -0.000 vy +0.000 yaw +0.00

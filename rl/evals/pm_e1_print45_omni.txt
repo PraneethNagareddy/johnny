@@ -1,0 +1,14 @@
+omni_e1d push standing 0.10 BW (0.27 N s): survived 20/20  {'front': 5, 'back': 5, 'left': 5, 'right': 5}
+omni_e1d push standing 0.15 BW (0.40 N s): survived 20/20  {'front': 5, 'back': 5, 'left': 5, 'right': 5}
+omni_e1d push standing 0.20 BW (0.54 N s): survived 15/20  {'front': 0, 'back': 5, 'left': 5, 'right': 5}
+omni_e1d push standing 0.25 BW (0.67 N s): survived 10/20  {'front': 0, 'back': 0, 'left': 5, 'right': 5}
+omni_e1d push walking  0.10 BW (0.27 N s): survived 20/20  {'front': 5, 'back': 5, 'left': 5, 'right': 5}
+omni_e1d push walking  0.15 BW (0.40 N s): survived 20/20  {'front': 5, 'back': 5, 'left': 5, 'right': 5}
+omni_e1d push walking  0.20 BW (0.54 N s): survived 10/20  {'front': 0, 'back': 0, 'left': 5, 'right': 5}
+omni_e1d push walking  0.25 BW (0.67 N s): survived 0/20  {'front': 0, 'back': 0, 'left': 0, 'right': 0}
+omni_e1d cmd (0.15, 0, 0): falls 0/5 | measured vx +0.141 vy -0.010 yaw -0.02
+omni_e1d cmd (-0.12, 0, 0): falls 0/5 | measured vx -0.111 vy +0.002 yaw +0.01
+omni_e1d cmd (0, 0, 0.6): falls 0/5 | measured vx +0.012 vy +0.018 yaw +0.60
+omni_e1d cmd (0, 0, -0.6): falls 0/5 | measured vx +0.005 vy -0.010 yaw -0.63
+omni_e1d cmd (0.15, 0, 0.4): falls 0/5 | measured vx +0.143 vy -0.008 yaw +0.40
+omni_e1d cmd (0, 0, 0): falls 0/5 | measured vx +0.000 vy -0.000 yaw -0.00

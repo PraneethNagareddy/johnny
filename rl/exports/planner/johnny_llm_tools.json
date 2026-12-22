@@ -1,0 +1,223 @@
+{
+ "format": "johnny-llm-tools/1",
+ "schema_source": "johnny-core ARCHITECTURE.md \u00a710b (GoalManager)",
+ "tool_format": "Anthropic/OpenAI-style function tools: name, description, input_schema (JSON Schema)",
+ "tools": [
+  {
+   "name": "johnny_skill",
+   "description": "Ask Johnny (a 35 cm, 2 kg humanoid robot) to perform a whole-body skill. The robot plans any needed transitions itself (e.g. 'walk' while sitting first gets up). Returns a goal id; watch goal_status for accepted/rejected(reasons)/succeeded/failed.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "skill": {
+      "type": "string",
+      "enum": [
+       "stand",
+       "sit",
+       "walk",
+       "run",
+       "squat",
+       "oneleg",
+       "getup",
+       "scoot",
+       "dock",
+       "relax"
+      ],
+      "description": "stand=stand still; sit=sit on the floor (moves ~17 cm backward!); walk=start walking in place, use johnny_velocity to move; run=fast walk 0.2-0.35 m/s; squat; oneleg=balance on one leg; getup=stand up after a fall or from sitting; scoot=seated shuffle (needs direction); dock=go onto the charging dock (later); relax=torque off"
+     },
+     "depth": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "squat only: 0 = standing, 1 = full squat"
+     },
+     "side": {
+      "type": "string",
+      "enum": [
+       "left",
+       "right"
+      ],
+      "description": "oneleg only: the leg to stand on"
+     },
+     "direction": {
+      "type": "string",
+      "enum": [
+       "back",
+       "forward"
+      ],
+      "description": "scoot only (back = toward the dock, ~11 cm per run)"
+     },
+     "after": {
+      "type": "string",
+      "description": "optional goal id that must succeed first"
+     },
+     "timeout_s": {
+      "type": "number",
+      "description": "give up after this many seconds"
+     }
+    },
+    "required": [
+     "skill"
+    ]
+   }
+  },
+  {
+   "name": "johnny_velocity",
+   "description": "Walk with a body-frame velocity for a fixed duration, then stop and stand. Speeds outside the trained range are clamped (the clamp is reported).",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "vx": {
+      "type": "number",
+      "minimum": -0.15,
+      "maximum": 0.2,
+      "description": "m/s forward (+) / backward (-)"
+     },
+     "vy": {
+      "type": "number",
+      "minimum": -0.08,
+      "maximum": 0.08,
+      "description": "m/s left (+) / right (-) sidestep"
+     },
+     "yaw": {
+      "type": "number",
+      "minimum": -0.6,
+      "maximum": 0.6,
+      "description": "rad/s turn left (+) / right (-)"
+     },
+     "duration_s": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 30
+     },
+     "after": {
+      "type": "string",
+      "description": "optional goal id that must succeed first"
+     },
+     "timeout_s": {
+      "type": "number",
+      "description": "give up after this many seconds"
+     }
+    },
+    "required": [
+     "vx",
+     "vy",
+     "yaw",
+     "duration_s"
+    ]
+   }
+  },
+  {
+   "name": "johnny_move_relative",
+   "description": "Move by a relative displacement: forward dx metres, left dy metres, turn dyaw radians (left +). Turning is closed-loop on the IMU; distance is estimated from time at speed (expect ~20 % error until odometry exists).",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "dx": {
+      "type": "number",
+      "minimum": -2,
+      "maximum": 3
+     },
+     "dy": {
+      "type": "number",
+      "minimum": -1,
+      "maximum": 1
+     },
+     "dyaw": {
+      "type": "number",
+      "minimum": -3.1416,
+      "maximum": 3.1416
+     },
+     "after": {
+      "type": "string",
+      "description": "optional goal id that must succeed first"
+     },
+     "timeout_s": {
+      "type": "number",
+      "description": "give up after this many seconds"
+     }
+    },
+    "required": [
+     "dx",
+     "dy",
+     "dyaw"
+    ]
+   }
+  },
+  {
+   "name": "johnny_wait",
+   "description": "Do nothing for a while (keeps the current skill, e.g. standing).",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "duration_s": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 60
+     },
+     "after": {
+      "type": "string",
+      "description": "optional goal id that must succeed first"
+     }
+    },
+    "required": [
+     "duration_s"
+    ]
+   }
+  },
+  {
+   "name": "johnny_gesture",
+   "description": "Play a named arm/body gesture authored in Johnny Studio (blocked if it would self-collide).",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "after": {
+      "type": "string",
+      "description": "optional goal id that must succeed first"
+     },
+     "timeout_s": {
+      "type": "number",
+      "description": "give up after this many seconds"
+     }
+    },
+    "required": [
+     "name"
+    ]
+   }
+  },
+  {
+   "name": "johnny_cancel",
+   "description": "Cancel a queued or active goal (or all goals with id='*'). Johnny stops and stands.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id"
+    ]
+   }
+  },
+  {
+   "name": "johnny_status",
+   "description": "Get Johnny's state: posture, battery voltage and low/critical flags, faulty joints, safety flags, active skill.",
+   "input_schema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "johnny_queue",
+   "description": "List queued and active goals (and their status).",
+   "input_schema": {
+    "type": "object",
+    "properties": {}
+   }
+  }
+ ]
+}

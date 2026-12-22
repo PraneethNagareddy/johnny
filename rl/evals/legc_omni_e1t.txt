@@ -1,0 +1,8 @@
+omni_e1t  fwd   : L/R leg contact on   0% of steps, deepest  0.0 mm | 
+omni_e1t  back  : L/R leg contact on   0% of steps, deepest  0.0 mm | 
+omni_e1t  spinL : L/R leg contact on   0% of steps, deepest  0.0 mm | 
+omni_e1t  spinR : L/R leg contact on   0% of steps, deepest  0.0 mm | 
+omni_e1t  arcL  : L/R leg contact on   0% of steps, deepest  0.0 mm | 
+omni_e1t  arcR  : L/R leg contact on   0% of steps, deepest  0.0 mm | 
+omni_e1t  sideL : L/R leg contact on   0% of steps, deepest  0.0 mm | 
+omni_e1t  sideR : L/R leg contact on   0% of steps, deepest  0.0 mm | 

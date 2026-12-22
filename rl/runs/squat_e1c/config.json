@@ -1,0 +1,23 @@
+{
+  "xml_path": "/Users/nagareddy/urdf/with-electronics/johnny_with_electronics/johnny_e1.xml",
+  "knee_max": 1.45,
+  "ankle_share": 0.5,
+  "arm_fwd": 1.0,
+  "move_s": 1.6,
+  "min_depth": 0.4,
+  "pose_w": 3.0,
+  "height_w": 2.0,
+  "energy_w": 0.02,
+  "servo_speed": 4.7,
+  "joint_damping": 0.64,
+  "armature": 0.01,
+  "frictionloss": 0.05,
+  "knee_min": 0.0,
+  "action_filter": 0.6,
+  "action_rate_w": 1.0,
+  "action_accel_w": 0.5,
+  "free_arms": true,
+  "foot_down_h": 0.004,
+  "self_collision": "arms",
+  "arm_contact_w": 1.0
+}

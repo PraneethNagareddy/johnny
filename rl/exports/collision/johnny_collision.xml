@@ -1,0 +1,1465 @@
+<mujoco model="johnny_e1">
+  <compiler angle="radian" meshdir="/Users/nagareddy/urdf/with-electronics/johnny_with_electronics/"/>
+
+  <option timestep="0.005"/>
+
+  <visual>
+    <headlight ambient="0.3 0.3 0.3" diffuse="0.5 0.5 0.5" specular="1 1 1"/>
+  </visual>
+
+  <default>
+    <geom friction="0.8 0.1 0.1"/>
+  </default>
+
+  <asset>
+    <mesh name="base_link" file="meshes/base_link.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="left_shoulder_roll_rigid_bracket_down_1" file="meshes/left_shoulder_roll_rigid_bracket_down_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="left_shoulder_roll_rigid_bracket_up_1" file="meshes/left_shoulder_roll_rigid_bracket_up_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="right_shoulder_roll_rigid_bracket_down_1" file="meshes/right_shoulder_roll_rigid_bracket_down_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="right_shoulder_roll_rigid_bracket_up_1" file="meshes/right_shoulder_roll_rigid_bracket_up_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="Battery_21700-3-1-1_1" file="meshes/Battery_21700-3-1-1_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="Battery_21700-3-3_1" file="meshes/Battery_21700-3-3_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="Battery_21700-3-1_1" file="meshes/Battery_21700-3-1_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="left_shoulder_roll_joint_1" file="meshes/left_shoulder_roll_joint_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="left_shoulder_pitch_joint-1_1" file="meshes/left_shoulder_pitch_joint-1_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="left_eblow_joint_1" file="meshes/left_eblow_joint_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="left_shoulder_roll_move_bracket_1" file="meshes/left_shoulder_roll_move_bracket_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="left_shoulder_pitch_rigid_bracket_1" file="meshes/left_shoulder_pitch_rigid_bracket_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="left_elbow_move_bracket_1" file="meshes/left_elbow_move_bracket_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="left_elbow_rigid_bracket_1" file="meshes/left_elbow_rigid_bracket_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="right_shoulder_roll_joint_1" file="meshes/right_shoulder_roll_joint_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="right_shoulder_roll_move_bracket_1" file="meshes/right_shoulder_roll_move_bracket_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="right_shoulder_pitch_joint_1" file="meshes/right_shoulder_pitch_joint_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="right_shoulder_pitch_rigid_bracket_1" file="meshes/right_shoulder_pitch_rigid_bracket_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="right_elbow_move_bracket_1" file="meshes/right_elbow_move_bracket_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="right_eblow_joint_1" file="meshes/right_eblow_joint_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="right_elbow_rigid_bracket_1" file="meshes/right_elbow_rigid_bracket_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="left_hip_roll_rigid_bracket_up_1" file="meshes/left_hip_roll_rigid_bracket_up_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="left_hip_roll_rigid_bracket_down_1" file="meshes/left_hip_roll_rigid_bracket_down_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="right_hip-roll-rigid-bracket_up_1" file="meshes/right_hip-roll-rigid-bracket_up_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="right_hip-roll-rigid-bracket_down_1" file="meshes/right_hip-roll-rigid-bracket_down_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="left_hip_roll_joint_1" file="meshes/left_hip_roll_joint_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="left_hip_yaw_rigid_bracket_1" file="meshes/left_hip_yaw_rigid_bracket_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="left_hip_yaw_joint_1" file="meshes/left_hip_yaw_joint_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="right_hip-roll-joint_1" file="meshes/right_hip-roll-joint_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="right_hip-yaw-rigid-bracket_1" file="meshes/right_hip-yaw-rigid-bracket_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="right_hip-yaw-joint_1" file="meshes/right_hip-yaw-joint_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="left_hip_pitch_rigid_bracket_1" file="meshes/left_hip_pitch_rigid_bracket_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="right_hip-pitch-rigid-bracket_1" file="meshes/right_hip-pitch-rigid-bracket_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="left_hip_pitch_joint_1" content_type="model/stl" file="meshes/left_hip_pitch_joint_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="left_hip_pitch_move_bracket_1" file="meshes/left_hip_pitch_move_bracket_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="left_knee_rigid_bracket_1" file="meshes/left_knee_rigid_bracket_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="left_knee_joint_1" content_type="model/stl" file="meshes/left_knee_joint_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="left_knee_move_bracket_1" file="meshes/left_knee_move_bracket_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="left_ankle_pitch_rigid_bracket_1" file="meshes/left_ankle_pitch_rigid_bracket_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="left_ankle_pitch-joint_1" content_type="model/stl" file="meshes/left_ankle_pitch-joint_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="left_ankle-pitch-move-bracket_1" file="meshes/left_ankle-pitch-move-bracket_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="left_ankle-roll-move-bracket_1" file="meshes/left_ankle-roll-move-bracket_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="left_ankle-roll-joint_1" content_type="model/stl" file="meshes/left_ankle-roll-joint_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="left_ankle-roll-rigid-bracket_1" file="meshes/left_ankle-roll-rigid-bracket_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="left_foot_1" file="meshes/left_foot_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="right_hip-pitch-joint_1" content_type="model/stl" file="meshes/right_hip-pitch-joint_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="right_hip-pitch-move-bracket_1" file="meshes/right_hip-pitch-move-bracket_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="right_knee-rigid-bracket_1" file="meshes/right_knee-rigid-bracket_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="right_knee-joint_1" content_type="model/stl" file="meshes/right_knee-joint_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="right_knee-move-bracket_1" file="meshes/right_knee-move-bracket_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="right_ankle-pitch-rigid-bracket_1" file="meshes/right_ankle-pitch-rigid-bracket_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="right_ankle-pitch-joint_1" content_type="model/stl" file="meshes/right_ankle-pitch-joint_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="right-ankle-pitch-move-bracket_1" file="meshes/right-ankle-pitch-move-bracket_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="right_ankle-roll-move-bracket-_1" file="meshes/right_ankle-roll-move-bracket-_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="right_ankle-roll-joint_1" content_type="model/stl" file="meshes/right_ankle-roll-joint_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="right_ankle-roll-rigid-bracket_1" file="meshes/right_ankle-roll-rigid-bracket_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="right_foot_1" file="meshes/right_foot_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="Battery_Holder_1" file="meshes/Battery_Holder_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="BMS_HOLDER_1" file="meshes/BMS_HOLDER_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="Daly_Smart_BMS_H-Series_13S_60A_1" file="meshes/Daly_Smart_BMS_H-Series_13S_60A_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="Raspberry-Pi-4-Model-B_1" content_type="model/stl" file="meshes/Raspberry-Pi-4-Model-B_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="fe_urt2_pcb_1" file="meshes/fe_urt2_pcb_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="xt60e-f_1" file="meshes/xt60e-f_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="XT60E-M_V1.1_1" file="meshes/XT60E-M_V1.1_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="perfboard_1" file="meshes/perfboard_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="johnny_servo_hub_with_standoffs-right_1" content_type="model/stl" file="meshes/johnny_servo_hub_with_standoffs-right_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="johnny_servo_hub_with_standoffs---left_1" content_type="model/stl" file="meshes/johnny_servo_hub_with_standoffs---left_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="xt60_to_xt30x4_pdb-1_1" file="meshes/xt60_to_xt30x4_pdb-1_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="IMU-ICM-45686_1" content_type="model/stl" file="meshes/IMU-ICM-45686_1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="mg2d10_f_1" content_type="model/stl" file="meshes/mg2d10_f_1.stl" scale="0.001 0.001 0.001"/>
+  </asset>
+
+  <worldbody>
+    <light pos="-0.5 0.5 3" type="directional"/>
+    <light pos="-0.5 0.5 3" type="directional"/>
+    <body name="base_link">
+      <inertial pos="-0.399701 0.212131 0.286294" quat="0.380075 0.603442 0.363619 0.599318" mass="0.232025" diaginertia="0.000756755 0.000610541 0.000414269"/>
+      <joint type="free"/>
+      <geom name="base_link_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="base_link"/>
+      <site name="imu_site" pos="-0.400489 0.219549 0.239731"/>
+      <body name="right_shoulder_roll_rigid_bracket_down_1">
+        <inertial pos="-0.461421 0.195806 0.346881" quat="0.000301427 0.716568 -7.82028e-05 0.697518" mass="0.00730965" diaginertia="1.83096e-06 1.26683e-06 6.75882e-07"/>
+        <geom name="right_shoulder_roll_rigid_bracket_down_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="right_shoulder_roll_rigid_bracket_down_1"/>
+        <body name="right_shoulder_roll_joint_1">
+          <inertial pos="-0.463158 0.187519 0.329694" quat="0.491632 0.507876 -0.492056 0.508174" mass="0.0559338" diaginertia="1.43152e-05 1.21219e-05 7.51886e-06"/>
+          <geom name="right_shoulder_roll_joint_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="right_shoulder_roll_joint_1"/>
+          <body name="right_shoulder_roll_move_bracket_1">
+            <inertial pos="-0.490155 0.175296 0.329678" quat="0.499999 0.499999 -0.500001 0.500001" mass="0.00933424" diaginertia="3.3623e-06 3.03901e-06 1.07047e-06"/>
+            <joint name="right-arm-roll" pos="-0.481328 0.175289 0.32969" axis="1 0 0"/>
+            <geom name="right_shoulder_roll_move_bracket_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="right_shoulder_roll_move_bracket_1"/>
+            <body name="right_shoulder_pitch_joint_1">
+              <inertial pos="-0.5197 0.174993 0.329645" quat="-0.0116972 0.707059 0.0111861 0.706969" mass="0.0559338" diaginertia="1.43152e-05 1.21219e-05 7.51886e-06"/>
+              <joint name="right-arm-pitch" range="-2.0944 2.0944" pos="-0.507479 0.156818 0.329642" axis="0 1 0" limited="true"/>
+              <geom name="right_shoulder_pitch_joint_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="right_shoulder_pitch_joint_1"/>
+              <body name="right_shoulder_pitch_rigid_bracket_1">
+                <inertial pos="-0.546912 0.175357 0.32963" quat="0.706863 0.706798 0.019804 0.0197102" mass="0.00608095" diaginertia="1.40538e-06 1.09775e-06 4.40249e-07"/>
+                <geom name="right_shoulder_pitch_rigid_bracket_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="right_shoulder_pitch_rigid_bracket_1"/>
+                <body name="right_elbow_move_bracket_1">
+                  <inertial pos="-0.558655 0.176134 0.329638" quat="0.499999 0.499999 -0.500001 0.500001" mass="0.00933424" diaginertia="3.3623e-06 3.03901e-06 1.07047e-06"/>
+                  <geom name="right_elbow_move_bracket_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="right_elbow_move_bracket_1"/>
+                  <body name="right_eblow_joint_1">
+                    <inertial pos="-0.588206 0.174993 0.329667" quat="-0.0116972 0.707059 0.0111861 0.706969" mass="0.0559338" diaginertia="1.43152e-05 1.21219e-05 7.51886e-06"/>
+                    <joint name="right-arm-elbow" range="-2.0944 2.0944" pos="-0.575977 0.156823 0.329663" axis="0 1 0" limited="true"/>
+                    <geom name="right_eblow_joint_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="right_eblow_joint_1"/>
+                    <body name="right_elbow_rigid_bracket_1">
+                      <inertial pos="-0.615404 0.175257 0.329664" quat="0.706863 0.706798 0.019804 0.0197102" mass="0.00608095" diaginertia="1.40538e-06 1.09775e-06 4.40249e-07"/>
+                      <geom name="right_elbow_rigid_bracket_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="right_elbow_rigid_bracket_1"/>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="right_shoulder_roll_rigid_bracket_up_1">
+        <inertial pos="-0.461321 0.195788 0.312467" quat="-7.82452e-05 0.697517 0.000301389 0.716568" mass="0.00730971" diaginertia="1.83096e-06 1.26683e-06 6.75887e-07"/>
+        <geom name="right_shoulder_roll_rigid_bracket_up_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="right_shoulder_roll_rigid_bracket_up_1"/>
+      </body>
+      <body name="left_shoulder_roll_rigid_bracket_down_1">
+        <inertial pos="-0.337652 0.195895 0.346959" quat="0.000301185 0.716568 -7.78299e-05 0.697517" mass="0.00730961" diaginertia="1.83094e-06 1.26681e-06 6.75878e-07"/>
+        <geom name="left_shoulder_roll_rigid_bracket_down_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="left_shoulder_roll_rigid_bracket_down_1"/>
+        <body name="left_shoulder_roll_joint_1">
+          <inertial pos="-0.337196 0.187608 0.329764" quat="0.507876 0.491632 -0.508174 0.492056" mass="0.0559338" diaginertia="1.43152e-05 1.21219e-05 7.51886e-06"/>
+          <geom name="left_shoulder_roll_joint_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="left_shoulder_roll_joint_1"/>
+          <body name="left_shoulder_roll_move_bracket_1">
+            <inertial pos="-0.309953 0.175387 0.329757" quat="0.5 0.499999 -0.500001 0.5" mass="0.00933422" diaginertia="3.3623e-06 3.03901e-06 1.07047e-06"/>
+            <joint name="left-arm-roll" pos="-0.319021 0.175387 0.329768" axis="1 0 0"/>
+            <geom name="left_shoulder_roll_move_bracket_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="left_shoulder_roll_move_bracket_1"/>
+            <body name="left_shoulder_pitch_joint-1_1">
+              <inertial pos="-0.280408 0.175084 0.329789" quat="0.011697 0.707059 -0.0111863 0.706969" mass="0.0559338" diaginertia="1.43152e-05 1.21219e-05 7.51886e-06"/>
+              <joint name="left-arm-pitch" range="-2.0944 2.0944" pos="-0.292637 0.156914 0.329793" axis="0 1 0" limited="true"/>
+              <geom name="left_shoulder_pitch_joint-1_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="left_shoulder_pitch_joint-1_1"/>
+              <body name="left_shoulder_pitch_rigid_bracket_1">
+                <inertial pos="-0.253195 0.175448 0.329805" quat="0.706798 0.706863 -0.0197101 -0.0198042" mass="0.00608095" diaginertia="1.40538e-06 1.09775e-06 4.40249e-07"/>
+                <geom name="left_shoulder_pitch_rigid_bracket_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="left_shoulder_pitch_rigid_bracket_1"/>
+                <body name="left_elbow_move_bracket_1">
+                  <inertial pos="-0.241453 0.176225 0.329797" quat="0.499999 0.499999 -0.500001 0.5" mass="0.00933421" diaginertia="3.36229e-06 3.03901e-06 1.07047e-06"/>
+                  <geom name="left_elbow_move_bracket_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="left_elbow_move_bracket_1"/>
+                  <body name="left_eblow_joint_1">
+                    <inertial pos="-0.211901 0.175084 0.329768" quat="0.0116969 0.707059 -0.0111863 0.706969" mass="0.0559338" diaginertia="1.43152e-05 1.21219e-05 7.51886e-06"/>
+                    <joint name="left-arm-elbow" range="-2.0944 2.0944" pos="-0.22413 0.156914 0.329772" axis="0 1 0" limited="true"/>
+                    <geom name="left_eblow_joint_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="left_eblow_joint_1"/>
+                    <body name="left_elbow_rigid_bracket_1">
+                      <inertial pos="-0.184704 0.175348 0.329771" quat="0.706798 0.706863 -0.0197101 -0.0198042" mass="0.00608095" diaginertia="1.40538e-06 1.09775e-06 4.40249e-07"/>
+                      <geom name="left_elbow_rigid_bracket_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="left_elbow_rigid_bracket_1"/>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="left_shoulder_roll_rigid_bracket_up_1">
+        <inertial pos="-0.337652 0.195896 0.3126" quat="-7.82452e-05 0.697518 0.000301386 0.716568" mass="0.00730968" diaginertia="1.83095e-06 1.26682e-06 6.75883e-07"/>
+        <geom name="left_shoulder_roll_rigid_bracket_up_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="left_shoulder_roll_rigid_bracket_up_1"/>
+      </body>
+      <body name="Battery_21700-3-3_1">
+        <inertial pos="-0.437252 0.210633 0.217763" quat="0.00204536 0.707104 0.00210893 0.707104" mass="0.0680418" diaginertia="2.98092e-05 2.98086e-05 3.82677e-06"/>
+        <geom name="Battery_21700-3-3_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="Battery_21700-3-3_1"/>
+      </body>
+      <body name="left_hip_roll_rigid_bracket_up_1">
+        <inertial pos="-0.352727 0.217235 0.272791" quat="0.493432 0.506635 -0.506745 0.493006" mass="0.00730971" diaginertia="1.83096e-06 1.26683e-06 6.75887e-07"/>
+        <geom name="left_hip_roll_rigid_bracket_up_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="left_hip_roll_rigid_bracket_up_1"/>
+        <body name="left_hip_roll_joint_1">
+          <inertial pos="-0.361026 0.216766 0.255593" quat="0.011697 0.707059 -0.0111861 0.706969" mass="0.0559338" diaginertia="1.43152e-05 1.21219e-05 7.51886e-06"/>
+          <geom name="left_hip_roll_joint_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="left_hip_roll_joint_1"/>
+          <body name="left_hip_yaw_rigid_bracket_1">
+            <inertial pos="-0.373255 0.196028 0.254963" quat="0.706931 -0.00971496 0.00933533 0.707154" mass="0.00730971" diaginertia="1.83096e-06 1.26683e-06 6.75887e-07"/>
+            <joint name="left-hip-yaw" range="-1.5708 0.785398" pos="-0.373255 0.198596 0.255597" axis="0 1 0" limited="true"/>
+            <geom name="left_hip_yaw_rigid_bracket_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="left_hip_yaw_rigid_bracket_1"/>
+            <body name="left_hip_yaw_joint_1">
+              <inertial pos="-0.364954 0.178805 0.254516" quat="0.507813 0.491993 0.491695 0.508237" mass="0.0559338" diaginertia="1.43152e-05 1.21219e-05 7.51886e-06"/>
+              <geom name="left_hip_yaw_joint_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="left_hip_yaw_joint_1"/>
+              <body name="left_hip_pitch_rigid_bracket_1">
+                <inertial pos="-0.353358 0.178794 0.233556" quat="7.84051e-05 0.697517 -0.00030149 0.716568" mass="0.00730969" diaginertia="1.83095e-06 1.26682e-06 6.75885e-07"/>
+                <joint name="left-hip-roll" pos="-0.352725 0.178809 0.236346"/>
+                <geom name="left_hip_pitch_rigid_bracket_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="left_hip_pitch_rigid_bracket_1"/>
+                <body name="left_hip_pitch_joint_1">
+                  <inertial pos="-0.353815 0.170525 0.21635" quat="0.491632 0.507876 -0.492056 0.508174" mass="0.0559338" diaginertia="1.43152e-05 1.21219e-05 7.51886e-06"/>
+                  <geom name="left_hip_pitch_joint_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="left_hip_pitch_joint_1"/>
+                  <body name="left_hip_pitch_move_bracket_1" pos="0 -0.0182534 0.0146197" quat="0.999048 -0.0436194 0 0">
+                    <inertial pos="-0.352705 0.158311 0.198995" quat="0.499999 0.500001 0.5 0.5" mass="0.0093342" diaginertia="3.36229e-06 3.039e-06 1.07047e-06"/>
+                    <joint name="left-hip-pitch" range="-2.0944 0.645772" pos="-0.333811 0.158296 0.216346" axis="1 0 0" limited="true"/>
+                    <geom name="left_hip_pitch_move_bracket_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="left_hip_pitch_move_bracket_1"/>
+                    <body name="left_knee_rigid_bracket_1">
+                      <inertial pos="-0.353577 0.158323 0.187258" quat="-7.95627e-05 0.687074 -1.44774e-05 0.726588" mass="0.00608093" diaginertia="1.40537e-06 1.09774e-06 4.40248e-07"/>
+                      <geom name="left_knee_rigid_bracket_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="left_knee_rigid_bracket_1"/>
+                      <body name="left_knee_joint_1">
+                        <inertial pos="-0.353815 0.158322 0.160075" quat="0.70727 -0.0113973 -0.0114868 0.706759" mass="0.0559338" diaginertia="1.43152e-05 1.21219e-05 7.51886e-06"/>
+                        <geom name="left_knee_joint_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="left_knee_joint_1"/>
+                        <body name="left_knee_move_bracket_1" pos="0 0.0951343 -0.0593552" quat="0.965926 0.258819 0 0">
+                          <inertial pos="-0.352755 0.158297 0.130495" quat="0.499999 0.5 0.5 0.500001" mass="0.00933423" diaginertia="3.3623e-06 3.03902e-06 1.07047e-06"/>
+                          <joint name="left-knee" range="-1.5708 1.5708" pos="-0.333811 0.158325 0.147845" axis="1 0 0" limited="true"/>
+                          <geom name="left_knee_move_bracket_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="left_knee_move_bracket_1"/>
+                          <body name="left_ankle_pitch_rigid_bracket_1">
+                            <inertial pos="-0.353577 0.158314 0.11891" quat="-7.9556e-05 0.687074 -1.44761e-05 0.726588" mass="0.00608091" diaginertia="1.40537e-06 1.09774e-06 4.40246e-07"/>
+                            <geom name="left_ankle_pitch_rigid_bracket_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="left_ankle_pitch_rigid_bracket_1"/>
+                            <body name="left_ankle_pitch-joint_1">
+                              <inertial pos="-0.353815 0.158302 0.0917349" quat="0.70727 -0.0113973 -0.0114868 0.706759" mass="0.0559338" diaginertia="1.43152e-05 1.21219e-05 7.51886e-06"/>
+                              <geom name="left_ankle_pitch-joint_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="left_ankle_pitch-joint_1"/>
+                              <body name="left_ankle-pitch-move-bracket_1" pos="0 -0.0187685 0.0743519" quat="0.976296 -0.21644 0 0">
+                                <inertial pos="-0.353269 0.158297 0.0621955" quat="0.499999 0.5 0.5 0.500001" mass="0.00933423" diaginertia="3.3623e-06 3.03902e-06 1.07047e-06"/>
+                                <joint name="left-ankle-pitch" range="-4.36332 1.5708" pos="-0.333811 0.158306 0.0795054" axis="1 0 0" limited="true"/>
+                                <geom name="left_ankle-pitch-move-bracket_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="left_ankle-pitch-move-bracket_1"/>
+                                <body name="left_ankle-roll-move-bracket_1">
+                                  <inertial pos="-0.353255 0.158305 0.0446076" quat="0.707107 0.707107 4.896e-07 -4.92384e-07" mass="0.00933423" diaginertia="3.3623e-06 3.03902e-06 1.07047e-06"/>
+                                  <geom name="left_ankle-roll-move-bracket_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="left_ankle-roll-move-bracket_1"/>
+                                  <body name="left_ankle-roll-joint_1">
+                                    <inertial pos="-0.341016 0.15774 0.0272773" quat="0.0116972 0.707059 -0.0111863 0.706969" mass="0.0559338" diaginertia="1.43152e-05 1.21219e-05 7.51886e-06"/>
+                                    <joint name="left-ankle-roll" range="-0.523599 1.0472" pos="-0.353245 0.139571 0.0272814" axis="0 1 0" limited="true"/>
+                                    <geom name="left_ankle-roll-joint_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="left_ankle-roll-joint_1"/>
+                                    <body name="left_ankle-roll-rigid-bracket_1">
+                                      <inertial pos="-0.332722 0.158207 0.0100754" quat="0.506635 0.493432 -0.493006 0.506745" mass="0.00730969" diaginertia="1.83096e-06 1.26682e-06 6.75886e-07"/>
+                                      <geom name="left_ankle-roll-rigid-bracket_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="left_ankle-roll-rigid-bracket_1"/>
+                                      <body name="left_foot_1">
+                                        <inertial pos="-0.340003 0.155428 0.00460635" quat="0.501382 0.499076 -0.498202 0.501332" mass="0.043512" diaginertia="4.64201e-05 3.21293e-05 1.53508e-05"/>
+                                        <geom name="left_foot_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="left_foot_1"/>
+                                      </body>
+                                    </body>
+                                  </body>
+                                </body>
+                              </body>
+                            </body>
+                          </body>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="left_hip_roll_rigid_bracket_down_1">
+        <inertial pos="-0.352709 0.217235 0.238439" quat="0.506635 0.493432 -0.493006 0.506745" mass="0.00730971" diaginertia="1.83096e-06 1.26683e-06 6.75887e-07"/>
+        <geom name="left_hip_roll_rigid_bracket_down_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="left_hip_roll_rigid_bracket_down_1"/>
+      </body>
+      <body name="right_hip-roll-rigid-bracket_up_1">
+        <inertial pos="-0.447633 0.217135 0.27284" quat="0.493432 0.506635 -0.506745 0.493006" mass="0.00730971" diaginertia="1.83096e-06 1.26683e-06 6.75887e-07"/>
+        <geom name="right_hip-roll-rigid-bracket_up_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="right_hip-roll-rigid-bracket_up_1"/>
+        <body name="right_hip-roll-joint_1">
+          <inertial pos="-0.439342 0.216665 0.255612" quat="-0.011697 0.707059 0.0111861 0.706969" mass="0.0559338" diaginertia="1.43152e-05 1.21219e-05 7.51886e-06"/>
+          <geom name="right_hip-roll-joint_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="right_hip-roll-joint_1"/>
+          <body name="right_hip-yaw-rigid-bracket_1">
+            <inertial pos="-0.427113 0.195562 0.254967" quat="0.706931 -0.00971496 0.00933533 0.707154" mass="0.00730971" diaginertia="1.83096e-06 1.26683e-06 6.75887e-07"/>
+            <joint name="right-hip-yaw" range="-0.785398 1.5708" pos="-0.427113 0.198496 0.255608" axis="0 1 0" limited="true"/>
+            <geom name="right_hip-yaw-rigid-bracket_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="right_hip-yaw-rigid-bracket_1"/>
+            <body name="right_hip-yaw-joint_1">
+              <inertial pos="-0.435428 0.178328 0.25452" quat="0.491993 0.507813 0.508237 0.491695" mass="0.0559338" diaginertia="1.43152e-05 1.21219e-05 7.51886e-06"/>
+              <geom name="right_hip-yaw-joint_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="right_hip-yaw-joint_1"/>
+              <body name="right_hip-pitch-rigid-bracket_1" pos="-0.000789503 -0.00196931 0" quat="0.999998 0 0 -0.00220151">
+                <inertial pos="-0.44832 0.178331 0.23356" quat="7.84051e-05 0.697517 -0.00030149 0.716568" mass="0.00730969" diaginertia="1.83095e-06 1.26682e-06 6.75885e-07"/>
+                <joint name="right-hip-roll" pos="-0.447657 0.178325 0.236351" axis="0 0 1"/>
+                <geom name="right_hip-pitch-rigid-bracket_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="right_hip-pitch-rigid-bracket_1"/>
+                <body name="right_hip-pitch-joint_1">
+                  <inertial pos="-0.448734 0.17004 0.21635" quat="0.491632 0.507876 -0.492056 0.508174" mass="0.0559338" diaginertia="1.43152e-05 1.21219e-05 7.51886e-06"/>
+                  <geom name="right_hip-pitch-joint_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="right_hip-pitch-joint_1"/>
+                  <body name="right_hip-pitch-move-bracket_1" pos="0 -0.0182552 0.0145781" quat="0.999048 -0.0436194 0 0">
+                    <inertial pos="-0.447624 0.157825 0.198995" quat="0.499999 0.5 0.5 0.500001" mass="0.00933423" diaginertia="3.3623e-06 3.03902e-06 1.07047e-06"/>
+                    <joint name="right-hip-pitch" range="-2.0944 0.645772" pos="-0.466909 0.157819 0.216346" axis="1 3.32315e-09 2.90739e-10" limited="true"/>
+                    <geom name="right_hip-pitch-move-bracket_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="right_hip-pitch-move-bracket_1"/>
+                    <body name="right_knee-rigid-bracket_1">
+                      <inertial pos="-0.448496 0.157837 0.187258" quat="-7.95633e-05 0.687074 -1.44775e-05 0.726588" mass="0.00608093" diaginertia="1.40537e-06 1.09774e-06 4.40248e-07"/>
+                      <geom name="right_knee-rigid-bracket_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="right_knee-rigid-bracket_1"/>
+                      <body name="right_knee-joint_1">
+                        <inertial pos="-0.448734 0.157836 0.160075" quat="0.70727 -0.0113972 -0.0114866 0.706759" mass="0.0559338" diaginertia="1.43152e-05 1.21219e-05 7.51886e-06"/>
+                        <geom name="right_knee-joint_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="right_knee-joint_1"/>
+                        <body name="right_knee-move-bracket_1" pos="0 0.0950736 -0.0591111" quat="0.965926 0.258819 0 0">
+                          <inertial pos="-0.447674 0.157811 0.130495" quat="0.499999 0.5 0.5 0.500001" mass="0.00933423" diaginertia="3.3623e-06 3.03902e-06 1.07047e-06"/>
+                          <joint name="right-knee" range="-1.5708 1.5708" pos="-0.466909 0.15784 0.147854" axis="1 3.0233e-09 -1.40979e-09" limited="true"/>
+                          <geom name="right_knee-move-bracket_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="right_knee-move-bracket_1"/>
+                          <body name="right_ankle-pitch-rigid-bracket_1">
+                            <inertial pos="-0.448496 0.157828 0.11891" quat="-7.95567e-05 0.687074 -1.44762e-05 0.726588" mass="0.00608091" diaginertia="1.40537e-06 1.09774e-06 4.40246e-07"/>
+                            <geom name="right_ankle-pitch-rigid-bracket_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="right_ankle-pitch-rigid-bracket_1"/>
+                            <body name="right_ankle-pitch-joint_1">
+                              <inertial pos="-0.448734 0.157816 0.0917349" quat="0.70727 -0.0113972 -0.0114867 0.706759" mass="0.0559338" diaginertia="1.43152e-05 1.21219e-05 7.51886e-06"/>
+                              <geom name="right_ankle-pitch-joint_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="right_ankle-pitch-joint_1"/>
+                              <body name="right-ankle-pitch-move-bracket_1" pos="0 -0.018814 0.0741466" quat="0.976296 -0.21644 0 0">
+                                <inertial pos="-0.448188 0.157811 0.0621955" quat="0.499999 0.500001 0.5 0.5" mass="0.0093342" diaginertia="3.36229e-06 3.039e-06 1.07047e-06"/>
+                                <joint name="right-ankle-pitch" range="-4.36332 1.5708" pos="-0.466904 0.15782 0.0795059" axis="1 3.33585e-09 0" limited="true"/>
+                                <geom name="right-ankle-pitch-move-bracket_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="right-ankle-pitch-move-bracket_1"/>
+                                <body name="right_ankle-roll-move-bracket-_1">
+                                  <inertial pos="-0.446327 0.158696 0.0446076" quat="0.707107 0.707107 -4.92384e-07 4.89599e-07" mass="0.00933422" diaginertia="3.3623e-06 3.03901e-06 1.07047e-06"/>
+                                  <geom name="right_ankle-roll-move-bracket-_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="right_ankle-roll-move-bracket-_1"/>
+                                  <body name="right_ankle-roll-joint_1">
+                                    <inertial pos="-0.458566 0.159262 0.0272773" quat="0.0111859 0.706969 -0.0116968 0.707059" mass="0.0559338" diaginertia="1.43152e-05 1.21219e-05 7.51886e-06"/>
+                                    <joint name="right-ankle-roll" range="-1.0472 0.523599" pos="-0.446345 0.177436 0.0272809" axis="-3.33584e-09 1 -1.01702e-12" limited="true"/>
+                                    <geom name="right_ankle-roll-joint_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="right_ankle-roll-joint_1"/>
+                                    <body name="right_ankle-roll-rigid-bracket_1">
+                                      <inertial pos="-0.46686 0.158794 0.0100754" quat="0.493006 0.506745 -0.506635 0.493432" mass="0.0073097" diaginertia="1.83096e-06 1.26683e-06 6.75886e-07"/>
+                                      <geom name="right_ankle-roll-rigid-bracket_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="right_ankle-roll-rigid-bracket_1"/>
+                                      <body name="right_foot_1">
+                                        <inertial pos="-0.459922 0.154942 0.00460635" quat="0.501382 0.499076 -0.498202 0.501332" mass="0.043512" diaginertia="4.64201e-05 3.21293e-05 1.53509e-05"/>
+                                        <geom name="right_foot_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="right_foot_1"/>
+                                      </body>
+                                    </body>
+                                  </body>
+                                </body>
+                              </body>
+                            </body>
+                          </body>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="right_hip-roll-rigid-bracket_down_1">
+        <inertial pos="-0.447609 0.217135 0.238425" quat="0.506635 0.493432 -0.493006 0.506745" mass="0.00730971" diaginertia="1.83096e-06 1.26683e-06 6.75887e-07"/>
+        <geom name="right_hip-roll-rigid-bracket_down_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="right_hip-roll-rigid-bracket_down_1"/>
+      </body>
+      <body name="Battery_Holder_1">
+        <inertial pos="-0.399965 0.227738 0.2125" quat="-0.0675417 0.703407 -0.0681002 0.704286" mass="0.0802899" diaginertia="0.000231031 0.000217268 2.42051e-05"/>
+        <geom name="Battery_Holder_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="Battery_Holder_1"/>
+        <body name="Battery_21700-3-1-1_1" pos="-0.00411221 0.057888 -0.296124">
+          <inertial pos="-0.395744 0.175252 0.514152" quat="0.00204536 0.707104 0.00210893 0.707104" mass="0.0680418" diaginertia="2.98092e-05 2.98086e-05 3.82677e-06"/>
+          <geom name="Battery_21700-3-1-1_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="Battery_21700-3-1-1_1"/>
+        </body>
+        <body name="Battery_21700-3-1_1">
+          <inertial pos="-0.362252 0.211079 0.217904" quat="0.49998 0.49998 0.50002 0.50002" mass="0.0680289" diaginertia="2.97928e-05 2.97922e-05 3.82544e-06"/>
+          <geom name="Battery_21700-3-1_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" group="2" mesh="Battery_21700-3-1_1"/>
+        </body>
+      </body>
+      <body name="BMS_HOLDER_1">
+        <inertial pos="-0.400774 0.146899 0.264507" quat="0.703843 0.0158679 -0.0199496 0.709898" mass="0.0131029" diaginertia="8.11551e-06 5.21495e-06 3.59987e-06"/>
+        <geom name="BMS_HOLDER_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" mesh="BMS_HOLDER_1"/>
+      </body>
+      <body name="Daly_Smart_BMS_H-Series_13S_60A_1">
+        <inertial pos="-0.399625 0.153805 0.260303" quat="0.498446 0.49599 0.500795 0.504727" mass="0.0500234" diaginertia="3.20528e-05 2.357e-05 1.00982e-05"/>
+        <geom name="Daly_Smart_BMS_H-Series_13S_60A_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" mesh="Daly_Smart_BMS_H-Series_13S_60A_1"/>
+      </body>
+      <body name="Raspberry-Pi-4-Model-B_1">
+        <inertial pos="-0.398946 0.188757 0.319867" quat="0.531376 0.468356 -0.475321 0.521873" mass="0.0459954" diaginertia="4.26891e-05 3.11126e-05 1.31091e-05"/>
+        <geom name="Raspberry-Pi-4-Model-B_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" mesh="Raspberry-Pi-4-Model-B_1"/>
+      </body>
+      <body name="fe_urt2_pcb_1">
+        <inertial pos="-0.399638 0.227964 0.3308" quat="-8.15714e-12 0.707107 8.15713e-12 0.707107" mass="0.0125011" diaginertia="4.55943e-06 3.18463e-06 1.38013e-06"/>
+        <geom name="fe_urt2_pcb_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" mesh="fe_urt2_pcb_1"/>
+      </body>
+      <body name="xt60e-f_1">
+        <inertial pos="-0.450928 0.150886 0.287545" quat="0.500648 0.499374 0.497285 0.502678" mass="0.0049995" diaginertia="3.97506e-07 3.4956e-07 2.03728e-07"/>
+        <geom name="xt60e-f_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" mesh="xt60e-f_1"/>
+      </body>
+      <body name="XT60E-M_V1.1_1">
+        <inertial pos="-0.450627 0.150926 0.297868" quat="0.494839 0.505245 0.502531 0.497317" mass="0.00349956" diaginertia="2.19079e-07 2.0297e-07 6.15763e-08"/>
+        <geom name="XT60E-M_V1.1_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" mesh="XT60E-M_V1.1_1"/>
+      </body>
+      <body name="perfboard_1">
+        <inertial pos="-0.353258 0.164654 0.295469" quat="0.5 0.5 -0.5 0.5" mass="0.012" diaginertia="3.2e-06 1.7e-06 1.7e-06"/>
+        <geom name="perfboard_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" mesh="perfboard_1"/>
+      </body>
+      <body name="johnny_servo_hub_with_standoffs-right_1">
+        <inertial pos="-0.440778 0.231076 0.291737" quat="0.357879 0.665377 0.272011 0.595992" mass="0.012" diaginertia="2.19178e-06 2.14749e-06 5.99538e-07"/>
+        <geom name="johnny_servo_hub_with_standoffs-right_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" mesh="johnny_servo_hub_with_standoffs-right_1"/>
+      </body>
+      <body name="johnny_servo_hub_with_standoffs---left_1">
+        <inertial pos="-0.360938 0.231153 0.292313" quat="0.595992 0.27201 0.665378 0.357877" mass="0.0186586" diaginertia="3.40798e-06 3.3391e-06 9.32214e-07"/>
+        <geom name="johnny_servo_hub_with_standoffs---left_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" mesh="johnny_servo_hub_with_standoffs---left_1"/>
+      </body>
+      <body name="xt60_to_xt30x4_pdb-1_1">
+        <inertial pos="-0.400059 0.217452 0.290569" quat="0.50137 0.492813 -0.493694 0.511888" mass="0.0115216" diaginertia="1.87664e-06 1.79509e-06 3.29197e-07"/>
+        <geom name="xt60_to_xt30x4_pdb-1_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" mesh="xt60_to_xt30x4_pdb-1_1"/>
+      </body>
+      <body name="IMU-ICM-45686_1">
+        <inertial pos="-0.400489 0.219549 0.239731" quat="0.5 0.5 -0.5 0.5" mass="0.00100001" diaginertia="4.38336e-08 2.63638e-08 1.78964e-08"/>
+        <geom name="IMU-ICM-45686_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" mesh="IMU-ICM-45686_1"/>
+      </body>
+      <body name="mg2d10_f_1">
+        <inertial pos="-0.4 0.244354 0.260672" quat="0.707107 0 0 0.707107" mass="0.00300038" diaginertia="3.07923e-07 3.00446e-07 1.64178e-08"/>
+        <geom name="mg2d10_f_1_geom" pos="0 0 0" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="2" mesh="mg2d10_f_1"/>
+      </body>
+    </body>
+  </worldbody>
+
+  <contact>
+    <exclude body1="base_link" body2="right_shoulder_roll_rigid_bracket_down_1"/>
+    <exclude body1="base_link" body2="right_shoulder_roll_joint_1"/>
+    <exclude body1="base_link" body2="right_shoulder_roll_move_bracket_1"/>
+    <exclude body1="base_link" body2="right_shoulder_pitch_joint_1"/>
+    <exclude body1="base_link" body2="right_shoulder_pitch_rigid_bracket_1"/>
+    <exclude body1="base_link" body2="right_elbow_move_bracket_1"/>
+    <exclude body1="base_link" body2="right_shoulder_roll_rigid_bracket_up_1"/>
+    <exclude body1="base_link" body2="left_shoulder_roll_rigid_bracket_down_1"/>
+    <exclude body1="base_link" body2="left_shoulder_roll_joint_1"/>
+    <exclude body1="base_link" body2="left_shoulder_roll_move_bracket_1"/>
+    <exclude body1="base_link" body2="left_shoulder_pitch_joint-1_1"/>
+    <exclude body1="base_link" body2="left_shoulder_pitch_rigid_bracket_1"/>
+    <exclude body1="base_link" body2="left_elbow_move_bracket_1"/>
+    <exclude body1="base_link" body2="left_shoulder_roll_rigid_bracket_up_1"/>
+    <exclude body1="base_link" body2="Battery_21700-3-3_1"/>
+    <exclude body1="base_link" body2="left_hip_roll_rigid_bracket_up_1"/>
+    <exclude body1="base_link" body2="left_hip_roll_joint_1"/>
+    <exclude body1="base_link" body2="left_hip_yaw_rigid_bracket_1"/>
+    <exclude body1="base_link" body2="left_hip_yaw_joint_1"/>
+    <exclude body1="base_link" body2="left_hip_pitch_rigid_bracket_1"/>
+    <exclude body1="base_link" body2="left_hip_pitch_joint_1"/>
+    <exclude body1="base_link" body2="left_hip_roll_rigid_bracket_down_1"/>
+    <exclude body1="base_link" body2="right_hip-roll-rigid-bracket_up_1"/>
+    <exclude body1="base_link" body2="right_hip-roll-joint_1"/>
+    <exclude body1="base_link" body2="right_hip-yaw-rigid-bracket_1"/>
+    <exclude body1="base_link" body2="right_hip-yaw-joint_1"/>
+    <exclude body1="base_link" body2="right_hip-pitch-rigid-bracket_1"/>
+    <exclude body1="base_link" body2="right_hip-pitch-joint_1"/>
+    <exclude body1="base_link" body2="right_hip-roll-rigid-bracket_down_1"/>
+    <exclude body1="base_link" body2="Battery_Holder_1"/>
+    <exclude body1="base_link" body2="Battery_21700-3-1-1_1"/>
+    <exclude body1="base_link" body2="Battery_21700-3-1_1"/>
+    <exclude body1="base_link" body2="BMS_HOLDER_1"/>
+    <exclude body1="base_link" body2="Daly_Smart_BMS_H-Series_13S_60A_1"/>
+    <exclude body1="base_link" body2="Raspberry-Pi-4-Model-B_1"/>
+    <exclude body1="base_link" body2="fe_urt2_pcb_1"/>
+    <exclude body1="base_link" body2="xt60e-f_1"/>
+    <exclude body1="base_link" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="base_link" body2="perfboard_1"/>
+    <exclude body1="base_link" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="base_link" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="base_link" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="base_link" body2="IMU-ICM-45686_1"/>
+    <exclude body1="base_link" body2="mg2d10_f_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="right_shoulder_roll_joint_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="right_shoulder_roll_move_bracket_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="right_shoulder_pitch_joint_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="right_shoulder_pitch_rigid_bracket_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="right_elbow_move_bracket_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="right_shoulder_roll_rigid_bracket_up_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="left_shoulder_roll_rigid_bracket_down_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="left_shoulder_roll_joint_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="left_shoulder_roll_move_bracket_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="left_shoulder_pitch_joint-1_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="left_shoulder_pitch_rigid_bracket_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="left_elbow_move_bracket_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="left_shoulder_roll_rigid_bracket_up_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="Battery_21700-3-3_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="left_hip_roll_rigid_bracket_up_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="left_hip_roll_joint_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="left_hip_yaw_rigid_bracket_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="left_hip_yaw_joint_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="left_hip_pitch_rigid_bracket_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="left_hip_pitch_joint_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="left_hip_roll_rigid_bracket_down_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="right_hip-roll-rigid-bracket_up_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="right_hip-roll-joint_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="right_hip-yaw-rigid-bracket_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="right_hip-yaw-joint_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="right_hip-pitch-rigid-bracket_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="right_hip-pitch-joint_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="right_hip-roll-rigid-bracket_down_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="Battery_Holder_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="Battery_21700-3-1-1_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="Battery_21700-3-1_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="BMS_HOLDER_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="Daly_Smart_BMS_H-Series_13S_60A_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="Raspberry-Pi-4-Model-B_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="fe_urt2_pcb_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="xt60e-f_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="perfboard_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_down_1" body2="mg2d10_f_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="right_shoulder_roll_move_bracket_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="right_shoulder_pitch_joint_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="right_shoulder_pitch_rigid_bracket_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="right_elbow_move_bracket_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="right_shoulder_roll_rigid_bracket_up_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="left_shoulder_roll_rigid_bracket_down_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="left_shoulder_roll_joint_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="left_shoulder_roll_move_bracket_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="left_shoulder_pitch_joint-1_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="left_shoulder_pitch_rigid_bracket_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="left_elbow_move_bracket_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="left_shoulder_roll_rigid_bracket_up_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="Battery_21700-3-3_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="left_hip_roll_rigid_bracket_up_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="left_hip_roll_joint_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="left_hip_yaw_rigid_bracket_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="left_hip_yaw_joint_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="left_hip_pitch_rigid_bracket_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="left_hip_pitch_joint_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="left_hip_roll_rigid_bracket_down_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="right_hip-roll-rigid-bracket_up_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="right_hip-roll-joint_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="right_hip-yaw-rigid-bracket_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="right_hip-yaw-joint_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="right_hip-pitch-rigid-bracket_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="right_hip-pitch-joint_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="right_hip-roll-rigid-bracket_down_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="Battery_Holder_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="Battery_21700-3-1-1_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="Battery_21700-3-1_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="BMS_HOLDER_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="Daly_Smart_BMS_H-Series_13S_60A_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="Raspberry-Pi-4-Model-B_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="fe_urt2_pcb_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="xt60e-f_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="perfboard_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="right_shoulder_roll_joint_1" body2="mg2d10_f_1"/>
+    <exclude body1="right_shoulder_roll_move_bracket_1" body2="right_shoulder_pitch_joint_1"/>
+    <exclude body1="right_shoulder_roll_move_bracket_1" body2="right_shoulder_pitch_rigid_bracket_1"/>
+    <exclude body1="right_shoulder_roll_move_bracket_1" body2="right_elbow_move_bracket_1"/>
+    <exclude body1="right_shoulder_roll_move_bracket_1" body2="right_eblow_joint_1"/>
+    <exclude body1="right_shoulder_roll_move_bracket_1" body2="right_elbow_rigid_bracket_1"/>
+    <exclude body1="right_shoulder_roll_move_bracket_1" body2="right_shoulder_roll_rigid_bracket_up_1"/>
+    <exclude body1="right_shoulder_roll_move_bracket_1" body2="left_shoulder_roll_rigid_bracket_down_1"/>
+    <exclude body1="right_shoulder_roll_move_bracket_1" body2="left_shoulder_roll_joint_1"/>
+    <exclude body1="right_shoulder_roll_move_bracket_1" body2="left_shoulder_roll_rigid_bracket_up_1"/>
+    <exclude body1="right_shoulder_roll_move_bracket_1" body2="Battery_21700-3-3_1"/>
+    <exclude body1="right_shoulder_roll_move_bracket_1" body2="left_hip_roll_rigid_bracket_up_1"/>
+    <exclude body1="right_shoulder_roll_move_bracket_1" body2="left_hip_roll_joint_1"/>
+    <exclude body1="right_shoulder_roll_move_bracket_1" body2="left_hip_roll_rigid_bracket_down_1"/>
+    <exclude body1="right_shoulder_roll_move_bracket_1" body2="right_hip-roll-rigid-bracket_up_1"/>
+    <exclude body1="right_shoulder_roll_move_bracket_1" body2="right_hip-roll-joint_1"/>
+    <exclude body1="right_shoulder_roll_move_bracket_1" body2="right_hip-roll-rigid-bracket_down_1"/>
+    <exclude body1="right_shoulder_roll_move_bracket_1" body2="Battery_Holder_1"/>
+    <exclude body1="right_shoulder_roll_move_bracket_1" body2="Battery_21700-3-1-1_1"/>
+    <exclude body1="right_shoulder_roll_move_bracket_1" body2="Battery_21700-3-1_1"/>
+    <exclude body1="right_shoulder_roll_move_bracket_1" body2="BMS_HOLDER_1"/>
+    <exclude body1="right_shoulder_roll_move_bracket_1" body2="Daly_Smart_BMS_H-Series_13S_60A_1"/>
+    <exclude body1="right_shoulder_roll_move_bracket_1" body2="Raspberry-Pi-4-Model-B_1"/>
+    <exclude body1="right_shoulder_roll_move_bracket_1" body2="fe_urt2_pcb_1"/>
+    <exclude body1="right_shoulder_roll_move_bracket_1" body2="xt60e-f_1"/>
+    <exclude body1="right_shoulder_roll_move_bracket_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="right_shoulder_roll_move_bracket_1" body2="perfboard_1"/>
+    <exclude body1="right_shoulder_roll_move_bracket_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="right_shoulder_roll_move_bracket_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="right_shoulder_roll_move_bracket_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="right_shoulder_roll_move_bracket_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="right_shoulder_roll_move_bracket_1" body2="mg2d10_f_1"/>
+    <exclude body1="right_shoulder_pitch_joint_1" body2="right_shoulder_pitch_rigid_bracket_1"/>
+    <exclude body1="right_shoulder_pitch_joint_1" body2="right_elbow_move_bracket_1"/>
+    <exclude body1="right_shoulder_pitch_joint_1" body2="right_eblow_joint_1"/>
+    <exclude body1="right_shoulder_pitch_joint_1" body2="right_elbow_rigid_bracket_1"/>
+    <exclude body1="right_shoulder_pitch_joint_1" body2="right_shoulder_roll_rigid_bracket_up_1"/>
+    <exclude body1="right_shoulder_pitch_joint_1" body2="left_shoulder_roll_rigid_bracket_down_1"/>
+    <exclude body1="right_shoulder_pitch_joint_1" body2="left_shoulder_roll_joint_1"/>
+    <exclude body1="right_shoulder_pitch_joint_1" body2="left_shoulder_roll_rigid_bracket_up_1"/>
+    <exclude body1="right_shoulder_pitch_joint_1" body2="Battery_21700-3-3_1"/>
+    <exclude body1="right_shoulder_pitch_joint_1" body2="left_hip_roll_rigid_bracket_up_1"/>
+    <exclude body1="right_shoulder_pitch_joint_1" body2="left_hip_roll_joint_1"/>
+    <exclude body1="right_shoulder_pitch_joint_1" body2="left_hip_roll_rigid_bracket_down_1"/>
+    <exclude body1="right_shoulder_pitch_joint_1" body2="right_hip-roll-rigid-bracket_up_1"/>
+    <exclude body1="right_shoulder_pitch_joint_1" body2="right_hip-roll-joint_1"/>
+    <exclude body1="right_shoulder_pitch_joint_1" body2="right_hip-roll-rigid-bracket_down_1"/>
+    <exclude body1="right_shoulder_pitch_joint_1" body2="Battery_Holder_1"/>
+    <exclude body1="right_shoulder_pitch_joint_1" body2="Battery_21700-3-1-1_1"/>
+    <exclude body1="right_shoulder_pitch_joint_1" body2="Battery_21700-3-1_1"/>
+    <exclude body1="right_shoulder_pitch_joint_1" body2="BMS_HOLDER_1"/>
+    <exclude body1="right_shoulder_pitch_joint_1" body2="Daly_Smart_BMS_H-Series_13S_60A_1"/>
+    <exclude body1="right_shoulder_pitch_joint_1" body2="Raspberry-Pi-4-Model-B_1"/>
+    <exclude body1="right_shoulder_pitch_joint_1" body2="fe_urt2_pcb_1"/>
+    <exclude body1="right_shoulder_pitch_joint_1" body2="xt60e-f_1"/>
+    <exclude body1="right_shoulder_pitch_joint_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="right_shoulder_pitch_joint_1" body2="perfboard_1"/>
+    <exclude body1="right_shoulder_pitch_joint_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="right_shoulder_pitch_joint_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="right_shoulder_pitch_joint_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="right_shoulder_pitch_joint_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="right_shoulder_pitch_joint_1" body2="mg2d10_f_1"/>
+    <exclude body1="right_shoulder_pitch_rigid_bracket_1" body2="right_elbow_move_bracket_1"/>
+    <exclude body1="right_shoulder_pitch_rigid_bracket_1" body2="right_eblow_joint_1"/>
+    <exclude body1="right_shoulder_pitch_rigid_bracket_1" body2="right_elbow_rigid_bracket_1"/>
+    <exclude body1="right_shoulder_pitch_rigid_bracket_1" body2="right_shoulder_roll_rigid_bracket_up_1"/>
+    <exclude body1="right_shoulder_pitch_rigid_bracket_1" body2="left_shoulder_roll_rigid_bracket_down_1"/>
+    <exclude body1="right_shoulder_pitch_rigid_bracket_1" body2="left_shoulder_roll_joint_1"/>
+    <exclude body1="right_shoulder_pitch_rigid_bracket_1" body2="left_shoulder_roll_rigid_bracket_up_1"/>
+    <exclude body1="right_shoulder_pitch_rigid_bracket_1" body2="Battery_21700-3-3_1"/>
+    <exclude body1="right_shoulder_pitch_rigid_bracket_1" body2="left_hip_roll_rigid_bracket_up_1"/>
+    <exclude body1="right_shoulder_pitch_rigid_bracket_1" body2="left_hip_roll_joint_1"/>
+    <exclude body1="right_shoulder_pitch_rigid_bracket_1" body2="left_hip_roll_rigid_bracket_down_1"/>
+    <exclude body1="right_shoulder_pitch_rigid_bracket_1" body2="right_hip-roll-rigid-bracket_up_1"/>
+    <exclude body1="right_shoulder_pitch_rigid_bracket_1" body2="right_hip-roll-joint_1"/>
+    <exclude body1="right_shoulder_pitch_rigid_bracket_1" body2="right_hip-roll-rigid-bracket_down_1"/>
+    <exclude body1="right_shoulder_pitch_rigid_bracket_1" body2="Battery_Holder_1"/>
+    <exclude body1="right_shoulder_pitch_rigid_bracket_1" body2="Battery_21700-3-1-1_1"/>
+    <exclude body1="right_shoulder_pitch_rigid_bracket_1" body2="Battery_21700-3-1_1"/>
+    <exclude body1="right_shoulder_pitch_rigid_bracket_1" body2="BMS_HOLDER_1"/>
+    <exclude body1="right_shoulder_pitch_rigid_bracket_1" body2="Daly_Smart_BMS_H-Series_13S_60A_1"/>
+    <exclude body1="right_shoulder_pitch_rigid_bracket_1" body2="Raspberry-Pi-4-Model-B_1"/>
+    <exclude body1="right_shoulder_pitch_rigid_bracket_1" body2="fe_urt2_pcb_1"/>
+    <exclude body1="right_shoulder_pitch_rigid_bracket_1" body2="xt60e-f_1"/>
+    <exclude body1="right_shoulder_pitch_rigid_bracket_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="right_shoulder_pitch_rigid_bracket_1" body2="perfboard_1"/>
+    <exclude body1="right_shoulder_pitch_rigid_bracket_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="right_shoulder_pitch_rigid_bracket_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="right_shoulder_pitch_rigid_bracket_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="right_shoulder_pitch_rigid_bracket_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="right_shoulder_pitch_rigid_bracket_1" body2="mg2d10_f_1"/>
+    <exclude body1="right_elbow_move_bracket_1" body2="right_eblow_joint_1"/>
+    <exclude body1="right_elbow_move_bracket_1" body2="right_elbow_rigid_bracket_1"/>
+    <exclude body1="right_elbow_move_bracket_1" body2="right_shoulder_roll_rigid_bracket_up_1"/>
+    <exclude body1="right_elbow_move_bracket_1" body2="left_shoulder_roll_rigid_bracket_down_1"/>
+    <exclude body1="right_elbow_move_bracket_1" body2="left_shoulder_roll_joint_1"/>
+    <exclude body1="right_elbow_move_bracket_1" body2="left_shoulder_roll_rigid_bracket_up_1"/>
+    <exclude body1="right_elbow_move_bracket_1" body2="Battery_21700-3-3_1"/>
+    <exclude body1="right_elbow_move_bracket_1" body2="left_hip_roll_rigid_bracket_up_1"/>
+    <exclude body1="right_elbow_move_bracket_1" body2="left_hip_roll_joint_1"/>
+    <exclude body1="right_elbow_move_bracket_1" body2="left_hip_roll_rigid_bracket_down_1"/>
+    <exclude body1="right_elbow_move_bracket_1" body2="right_hip-roll-rigid-bracket_up_1"/>
+    <exclude body1="right_elbow_move_bracket_1" body2="right_hip-roll-joint_1"/>
+    <exclude body1="right_elbow_move_bracket_1" body2="right_hip-roll-rigid-bracket_down_1"/>
+    <exclude body1="right_elbow_move_bracket_1" body2="Battery_Holder_1"/>
+    <exclude body1="right_elbow_move_bracket_1" body2="Battery_21700-3-1-1_1"/>
+    <exclude body1="right_elbow_move_bracket_1" body2="Battery_21700-3-1_1"/>
+    <exclude body1="right_elbow_move_bracket_1" body2="BMS_HOLDER_1"/>
+    <exclude body1="right_elbow_move_bracket_1" body2="Daly_Smart_BMS_H-Series_13S_60A_1"/>
+    <exclude body1="right_elbow_move_bracket_1" body2="Raspberry-Pi-4-Model-B_1"/>
+    <exclude body1="right_elbow_move_bracket_1" body2="fe_urt2_pcb_1"/>
+    <exclude body1="right_elbow_move_bracket_1" body2="xt60e-f_1"/>
+    <exclude body1="right_elbow_move_bracket_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="right_elbow_move_bracket_1" body2="perfboard_1"/>
+    <exclude body1="right_elbow_move_bracket_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="right_elbow_move_bracket_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="right_elbow_move_bracket_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="right_elbow_move_bracket_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="right_elbow_move_bracket_1" body2="mg2d10_f_1"/>
+    <exclude body1="right_eblow_joint_1" body2="right_elbow_rigid_bracket_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="left_shoulder_roll_rigid_bracket_down_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="left_shoulder_roll_joint_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="left_shoulder_roll_move_bracket_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="left_shoulder_pitch_joint-1_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="left_shoulder_pitch_rigid_bracket_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="left_elbow_move_bracket_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="left_shoulder_roll_rigid_bracket_up_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="Battery_21700-3-3_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="left_hip_roll_rigid_bracket_up_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="left_hip_roll_joint_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="left_hip_yaw_rigid_bracket_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="left_hip_yaw_joint_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="left_hip_pitch_rigid_bracket_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="left_hip_pitch_joint_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="left_hip_roll_rigid_bracket_down_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="right_hip-roll-rigid-bracket_up_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="right_hip-roll-joint_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="right_hip-yaw-rigid-bracket_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="right_hip-yaw-joint_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="right_hip-pitch-rigid-bracket_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="right_hip-pitch-joint_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="right_hip-roll-rigid-bracket_down_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="Battery_Holder_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="Battery_21700-3-1-1_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="Battery_21700-3-1_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="BMS_HOLDER_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="Daly_Smart_BMS_H-Series_13S_60A_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="Raspberry-Pi-4-Model-B_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="fe_urt2_pcb_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="xt60e-f_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="perfboard_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="right_shoulder_roll_rigid_bracket_up_1" body2="mg2d10_f_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="left_shoulder_roll_joint_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="left_shoulder_roll_move_bracket_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="left_shoulder_pitch_joint-1_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="left_shoulder_pitch_rigid_bracket_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="left_elbow_move_bracket_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="left_shoulder_roll_rigid_bracket_up_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="Battery_21700-3-3_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="left_hip_roll_rigid_bracket_up_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="left_hip_roll_joint_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="left_hip_yaw_rigid_bracket_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="left_hip_yaw_joint_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="left_hip_pitch_rigid_bracket_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="left_hip_pitch_joint_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="left_hip_roll_rigid_bracket_down_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="right_hip-roll-rigid-bracket_up_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="right_hip-roll-joint_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="right_hip-yaw-rigid-bracket_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="right_hip-yaw-joint_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="right_hip-pitch-rigid-bracket_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="right_hip-pitch-joint_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="right_hip-roll-rigid-bracket_down_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="Battery_Holder_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="Battery_21700-3-1-1_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="Battery_21700-3-1_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="BMS_HOLDER_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="Daly_Smart_BMS_H-Series_13S_60A_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="Raspberry-Pi-4-Model-B_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="fe_urt2_pcb_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="xt60e-f_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="perfboard_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_down_1" body2="mg2d10_f_1"/>
+    <exclude body1="left_shoulder_roll_joint_1" body2="left_shoulder_roll_move_bracket_1"/>
+    <exclude body1="left_shoulder_roll_joint_1" body2="left_shoulder_pitch_joint-1_1"/>
+    <exclude body1="left_shoulder_roll_joint_1" body2="left_shoulder_pitch_rigid_bracket_1"/>
+    <exclude body1="left_shoulder_roll_joint_1" body2="left_elbow_move_bracket_1"/>
+    <exclude body1="left_shoulder_roll_joint_1" body2="left_shoulder_roll_rigid_bracket_up_1"/>
+    <exclude body1="left_shoulder_roll_joint_1" body2="Battery_21700-3-3_1"/>
+    <exclude body1="left_shoulder_roll_joint_1" body2="left_hip_roll_rigid_bracket_up_1"/>
+    <exclude body1="left_shoulder_roll_joint_1" body2="left_hip_roll_joint_1"/>
+    <exclude body1="left_shoulder_roll_joint_1" body2="left_hip_yaw_rigid_bracket_1"/>
+    <exclude body1="left_shoulder_roll_joint_1" body2="left_hip_yaw_joint_1"/>
+    <exclude body1="left_shoulder_roll_joint_1" body2="left_hip_pitch_rigid_bracket_1"/>
+    <exclude body1="left_shoulder_roll_joint_1" body2="left_hip_pitch_joint_1"/>
+    <exclude body1="left_shoulder_roll_joint_1" body2="left_hip_roll_rigid_bracket_down_1"/>
+    <exclude body1="left_shoulder_roll_joint_1" body2="right_hip-roll-rigid-bracket_up_1"/>
+    <exclude body1="left_shoulder_roll_joint_1" body2="right_hip-roll-joint_1"/>
+    <exclude body1="left_shoulder_roll_joint_1" body2="right_hip-yaw-rigid-bracket_1"/>
+    <exclude body1="left_shoulder_roll_joint_1" body2="right_hip-yaw-joint_1"/>
+    <exclude body1="left_shoulder_roll_joint_1" body2="right_hip-pitch-rigid-bracket_1"/>
+    <exclude body1="left_shoulder_roll_joint_1" body2="right_hip-pitch-joint_1"/>
+    <exclude body1="left_shoulder_roll_joint_1" body2="right_hip-roll-rigid-bracket_down_1"/>
+    <exclude body1="left_shoulder_roll_joint_1" body2="Battery_Holder_1"/>
+    <exclude body1="left_shoulder_roll_joint_1" body2="Battery_21700-3-1-1_1"/>
+    <exclude body1="left_shoulder_roll_joint_1" body2="Battery_21700-3-1_1"/>
+    <exclude body1="left_shoulder_roll_joint_1" body2="BMS_HOLDER_1"/>
+    <exclude body1="left_shoulder_roll_joint_1" body2="Daly_Smart_BMS_H-Series_13S_60A_1"/>
+    <exclude body1="left_shoulder_roll_joint_1" body2="Raspberry-Pi-4-Model-B_1"/>
+    <exclude body1="left_shoulder_roll_joint_1" body2="fe_urt2_pcb_1"/>
+    <exclude body1="left_shoulder_roll_joint_1" body2="xt60e-f_1"/>
+    <exclude body1="left_shoulder_roll_joint_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="left_shoulder_roll_joint_1" body2="perfboard_1"/>
+    <exclude body1="left_shoulder_roll_joint_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="left_shoulder_roll_joint_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="left_shoulder_roll_joint_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="left_shoulder_roll_joint_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="left_shoulder_roll_joint_1" body2="mg2d10_f_1"/>
+    <exclude body1="left_shoulder_roll_move_bracket_1" body2="left_shoulder_pitch_joint-1_1"/>
+    <exclude body1="left_shoulder_roll_move_bracket_1" body2="left_shoulder_pitch_rigid_bracket_1"/>
+    <exclude body1="left_shoulder_roll_move_bracket_1" body2="left_elbow_move_bracket_1"/>
+    <exclude body1="left_shoulder_roll_move_bracket_1" body2="left_eblow_joint_1"/>
+    <exclude body1="left_shoulder_roll_move_bracket_1" body2="left_elbow_rigid_bracket_1"/>
+    <exclude body1="left_shoulder_roll_move_bracket_1" body2="left_shoulder_roll_rigid_bracket_up_1"/>
+    <exclude body1="left_shoulder_roll_move_bracket_1" body2="Battery_21700-3-3_1"/>
+    <exclude body1="left_shoulder_roll_move_bracket_1" body2="left_hip_roll_rigid_bracket_up_1"/>
+    <exclude body1="left_shoulder_roll_move_bracket_1" body2="left_hip_roll_joint_1"/>
+    <exclude body1="left_shoulder_roll_move_bracket_1" body2="left_hip_roll_rigid_bracket_down_1"/>
+    <exclude body1="left_shoulder_roll_move_bracket_1" body2="right_hip-roll-rigid-bracket_up_1"/>
+    <exclude body1="left_shoulder_roll_move_bracket_1" body2="right_hip-roll-joint_1"/>
+    <exclude body1="left_shoulder_roll_move_bracket_1" body2="right_hip-roll-rigid-bracket_down_1"/>
+    <exclude body1="left_shoulder_roll_move_bracket_1" body2="Battery_Holder_1"/>
+    <exclude body1="left_shoulder_roll_move_bracket_1" body2="Battery_21700-3-1-1_1"/>
+    <exclude body1="left_shoulder_roll_move_bracket_1" body2="Battery_21700-3-1_1"/>
+    <exclude body1="left_shoulder_roll_move_bracket_1" body2="BMS_HOLDER_1"/>
+    <exclude body1="left_shoulder_roll_move_bracket_1" body2="Daly_Smart_BMS_H-Series_13S_60A_1"/>
+    <exclude body1="left_shoulder_roll_move_bracket_1" body2="Raspberry-Pi-4-Model-B_1"/>
+    <exclude body1="left_shoulder_roll_move_bracket_1" body2="fe_urt2_pcb_1"/>
+    <exclude body1="left_shoulder_roll_move_bracket_1" body2="xt60e-f_1"/>
+    <exclude body1="left_shoulder_roll_move_bracket_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="left_shoulder_roll_move_bracket_1" body2="perfboard_1"/>
+    <exclude body1="left_shoulder_roll_move_bracket_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="left_shoulder_roll_move_bracket_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="left_shoulder_roll_move_bracket_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="left_shoulder_roll_move_bracket_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="left_shoulder_roll_move_bracket_1" body2="mg2d10_f_1"/>
+    <exclude body1="left_shoulder_pitch_joint-1_1" body2="left_shoulder_pitch_rigid_bracket_1"/>
+    <exclude body1="left_shoulder_pitch_joint-1_1" body2="left_elbow_move_bracket_1"/>
+    <exclude body1="left_shoulder_pitch_joint-1_1" body2="left_eblow_joint_1"/>
+    <exclude body1="left_shoulder_pitch_joint-1_1" body2="left_elbow_rigid_bracket_1"/>
+    <exclude body1="left_shoulder_pitch_joint-1_1" body2="left_shoulder_roll_rigid_bracket_up_1"/>
+    <exclude body1="left_shoulder_pitch_joint-1_1" body2="Battery_21700-3-3_1"/>
+    <exclude body1="left_shoulder_pitch_joint-1_1" body2="left_hip_roll_rigid_bracket_up_1"/>
+    <exclude body1="left_shoulder_pitch_joint-1_1" body2="left_hip_roll_joint_1"/>
+    <exclude body1="left_shoulder_pitch_joint-1_1" body2="left_hip_roll_rigid_bracket_down_1"/>
+    <exclude body1="left_shoulder_pitch_joint-1_1" body2="right_hip-roll-rigid-bracket_up_1"/>
+    <exclude body1="left_shoulder_pitch_joint-1_1" body2="right_hip-roll-joint_1"/>
+    <exclude body1="left_shoulder_pitch_joint-1_1" body2="right_hip-roll-rigid-bracket_down_1"/>
+    <exclude body1="left_shoulder_pitch_joint-1_1" body2="Battery_Holder_1"/>
+    <exclude body1="left_shoulder_pitch_joint-1_1" body2="Battery_21700-3-1-1_1"/>
+    <exclude body1="left_shoulder_pitch_joint-1_1" body2="Battery_21700-3-1_1"/>
+    <exclude body1="left_shoulder_pitch_joint-1_1" body2="BMS_HOLDER_1"/>
+    <exclude body1="left_shoulder_pitch_joint-1_1" body2="Daly_Smart_BMS_H-Series_13S_60A_1"/>
+    <exclude body1="left_shoulder_pitch_joint-1_1" body2="Raspberry-Pi-4-Model-B_1"/>
+    <exclude body1="left_shoulder_pitch_joint-1_1" body2="fe_urt2_pcb_1"/>
+    <exclude body1="left_shoulder_pitch_joint-1_1" body2="xt60e-f_1"/>
+    <exclude body1="left_shoulder_pitch_joint-1_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="left_shoulder_pitch_joint-1_1" body2="perfboard_1"/>
+    <exclude body1="left_shoulder_pitch_joint-1_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="left_shoulder_pitch_joint-1_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="left_shoulder_pitch_joint-1_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="left_shoulder_pitch_joint-1_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="left_shoulder_pitch_joint-1_1" body2="mg2d10_f_1"/>
+    <exclude body1="left_shoulder_pitch_rigid_bracket_1" body2="left_elbow_move_bracket_1"/>
+    <exclude body1="left_shoulder_pitch_rigid_bracket_1" body2="left_eblow_joint_1"/>
+    <exclude body1="left_shoulder_pitch_rigid_bracket_1" body2="left_elbow_rigid_bracket_1"/>
+    <exclude body1="left_shoulder_pitch_rigid_bracket_1" body2="left_shoulder_roll_rigid_bracket_up_1"/>
+    <exclude body1="left_shoulder_pitch_rigid_bracket_1" body2="Battery_21700-3-3_1"/>
+    <exclude body1="left_shoulder_pitch_rigid_bracket_1" body2="left_hip_roll_rigid_bracket_up_1"/>
+    <exclude body1="left_shoulder_pitch_rigid_bracket_1" body2="left_hip_roll_joint_1"/>
+    <exclude body1="left_shoulder_pitch_rigid_bracket_1" body2="left_hip_roll_rigid_bracket_down_1"/>
+    <exclude body1="left_shoulder_pitch_rigid_bracket_1" body2="right_hip-roll-rigid-bracket_up_1"/>
+    <exclude body1="left_shoulder_pitch_rigid_bracket_1" body2="right_hip-roll-joint_1"/>
+    <exclude body1="left_shoulder_pitch_rigid_bracket_1" body2="right_hip-roll-rigid-bracket_down_1"/>
+    <exclude body1="left_shoulder_pitch_rigid_bracket_1" body2="Battery_Holder_1"/>
+    <exclude body1="left_shoulder_pitch_rigid_bracket_1" body2="Battery_21700-3-1-1_1"/>
+    <exclude body1="left_shoulder_pitch_rigid_bracket_1" body2="Battery_21700-3-1_1"/>
+    <exclude body1="left_shoulder_pitch_rigid_bracket_1" body2="BMS_HOLDER_1"/>
+    <exclude body1="left_shoulder_pitch_rigid_bracket_1" body2="Daly_Smart_BMS_H-Series_13S_60A_1"/>
+    <exclude body1="left_shoulder_pitch_rigid_bracket_1" body2="Raspberry-Pi-4-Model-B_1"/>
+    <exclude body1="left_shoulder_pitch_rigid_bracket_1" body2="fe_urt2_pcb_1"/>
+    <exclude body1="left_shoulder_pitch_rigid_bracket_1" body2="xt60e-f_1"/>
+    <exclude body1="left_shoulder_pitch_rigid_bracket_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="left_shoulder_pitch_rigid_bracket_1" body2="perfboard_1"/>
+    <exclude body1="left_shoulder_pitch_rigid_bracket_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="left_shoulder_pitch_rigid_bracket_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="left_shoulder_pitch_rigid_bracket_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="left_shoulder_pitch_rigid_bracket_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="left_shoulder_pitch_rigid_bracket_1" body2="mg2d10_f_1"/>
+    <exclude body1="left_elbow_move_bracket_1" body2="left_eblow_joint_1"/>
+    <exclude body1="left_elbow_move_bracket_1" body2="left_elbow_rigid_bracket_1"/>
+    <exclude body1="left_elbow_move_bracket_1" body2="left_shoulder_roll_rigid_bracket_up_1"/>
+    <exclude body1="left_elbow_move_bracket_1" body2="Battery_21700-3-3_1"/>
+    <exclude body1="left_elbow_move_bracket_1" body2="left_hip_roll_rigid_bracket_up_1"/>
+    <exclude body1="left_elbow_move_bracket_1" body2="left_hip_roll_joint_1"/>
+    <exclude body1="left_elbow_move_bracket_1" body2="left_hip_roll_rigid_bracket_down_1"/>
+    <exclude body1="left_elbow_move_bracket_1" body2="right_hip-roll-rigid-bracket_up_1"/>
+    <exclude body1="left_elbow_move_bracket_1" body2="right_hip-roll-joint_1"/>
+    <exclude body1="left_elbow_move_bracket_1" body2="right_hip-roll-rigid-bracket_down_1"/>
+    <exclude body1="left_elbow_move_bracket_1" body2="Battery_Holder_1"/>
+    <exclude body1="left_elbow_move_bracket_1" body2="Battery_21700-3-1-1_1"/>
+    <exclude body1="left_elbow_move_bracket_1" body2="Battery_21700-3-1_1"/>
+    <exclude body1="left_elbow_move_bracket_1" body2="BMS_HOLDER_1"/>
+    <exclude body1="left_elbow_move_bracket_1" body2="Daly_Smart_BMS_H-Series_13S_60A_1"/>
+    <exclude body1="left_elbow_move_bracket_1" body2="Raspberry-Pi-4-Model-B_1"/>
+    <exclude body1="left_elbow_move_bracket_1" body2="fe_urt2_pcb_1"/>
+    <exclude body1="left_elbow_move_bracket_1" body2="xt60e-f_1"/>
+    <exclude body1="left_elbow_move_bracket_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="left_elbow_move_bracket_1" body2="perfboard_1"/>
+    <exclude body1="left_elbow_move_bracket_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="left_elbow_move_bracket_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="left_elbow_move_bracket_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="left_elbow_move_bracket_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="left_elbow_move_bracket_1" body2="mg2d10_f_1"/>
+    <exclude body1="left_eblow_joint_1" body2="left_elbow_rigid_bracket_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_up_1" body2="Battery_21700-3-3_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_up_1" body2="left_hip_roll_rigid_bracket_up_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_up_1" body2="left_hip_roll_joint_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_up_1" body2="left_hip_yaw_rigid_bracket_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_up_1" body2="left_hip_yaw_joint_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_up_1" body2="left_hip_pitch_rigid_bracket_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_up_1" body2="left_hip_pitch_joint_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_up_1" body2="left_hip_roll_rigid_bracket_down_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_up_1" body2="right_hip-roll-rigid-bracket_up_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_up_1" body2="right_hip-roll-joint_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_up_1" body2="right_hip-yaw-rigid-bracket_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_up_1" body2="right_hip-yaw-joint_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_up_1" body2="right_hip-pitch-rigid-bracket_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_up_1" body2="right_hip-pitch-joint_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_up_1" body2="right_hip-roll-rigid-bracket_down_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_up_1" body2="Battery_Holder_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_up_1" body2="Battery_21700-3-1-1_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_up_1" body2="Battery_21700-3-1_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_up_1" body2="BMS_HOLDER_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_up_1" body2="Daly_Smart_BMS_H-Series_13S_60A_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_up_1" body2="Raspberry-Pi-4-Model-B_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_up_1" body2="fe_urt2_pcb_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_up_1" body2="xt60e-f_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_up_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_up_1" body2="perfboard_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_up_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_up_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_up_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_up_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="left_shoulder_roll_rigid_bracket_up_1" body2="mg2d10_f_1"/>
+    <exclude body1="Battery_21700-3-3_1" body2="left_hip_roll_rigid_bracket_up_1"/>
+    <exclude body1="Battery_21700-3-3_1" body2="left_hip_roll_joint_1"/>
+    <exclude body1="Battery_21700-3-3_1" body2="left_hip_yaw_rigid_bracket_1"/>
+    <exclude body1="Battery_21700-3-3_1" body2="left_hip_yaw_joint_1"/>
+    <exclude body1="Battery_21700-3-3_1" body2="left_hip_pitch_rigid_bracket_1"/>
+    <exclude body1="Battery_21700-3-3_1" body2="left_hip_pitch_joint_1"/>
+    <exclude body1="Battery_21700-3-3_1" body2="left_hip_roll_rigid_bracket_down_1"/>
+    <exclude body1="Battery_21700-3-3_1" body2="right_hip-roll-rigid-bracket_up_1"/>
+    <exclude body1="Battery_21700-3-3_1" body2="right_hip-roll-joint_1"/>
+    <exclude body1="Battery_21700-3-3_1" body2="right_hip-yaw-rigid-bracket_1"/>
+    <exclude body1="Battery_21700-3-3_1" body2="right_hip-yaw-joint_1"/>
+    <exclude body1="Battery_21700-3-3_1" body2="right_hip-pitch-rigid-bracket_1"/>
+    <exclude body1="Battery_21700-3-3_1" body2="right_hip-pitch-joint_1"/>
+    <exclude body1="Battery_21700-3-3_1" body2="right_hip-roll-rigid-bracket_down_1"/>
+    <exclude body1="Battery_21700-3-3_1" body2="Battery_Holder_1"/>
+    <exclude body1="Battery_21700-3-3_1" body2="Battery_21700-3-1-1_1"/>
+    <exclude body1="Battery_21700-3-3_1" body2="Battery_21700-3-1_1"/>
+    <exclude body1="Battery_21700-3-3_1" body2="BMS_HOLDER_1"/>
+    <exclude body1="Battery_21700-3-3_1" body2="Daly_Smart_BMS_H-Series_13S_60A_1"/>
+    <exclude body1="Battery_21700-3-3_1" body2="Raspberry-Pi-4-Model-B_1"/>
+    <exclude body1="Battery_21700-3-3_1" body2="fe_urt2_pcb_1"/>
+    <exclude body1="Battery_21700-3-3_1" body2="xt60e-f_1"/>
+    <exclude body1="Battery_21700-3-3_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="Battery_21700-3-3_1" body2="perfboard_1"/>
+    <exclude body1="Battery_21700-3-3_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="Battery_21700-3-3_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="Battery_21700-3-3_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="Battery_21700-3-3_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="Battery_21700-3-3_1" body2="mg2d10_f_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_up_1" body2="left_hip_roll_joint_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_up_1" body2="left_hip_yaw_rigid_bracket_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_up_1" body2="left_hip_yaw_joint_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_up_1" body2="left_hip_pitch_rigid_bracket_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_up_1" body2="left_hip_pitch_joint_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_up_1" body2="left_hip_roll_rigid_bracket_down_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_up_1" body2="right_hip-roll-rigid-bracket_up_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_up_1" body2="right_hip-roll-joint_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_up_1" body2="right_hip-yaw-rigid-bracket_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_up_1" body2="right_hip-yaw-joint_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_up_1" body2="right_hip-pitch-rigid-bracket_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_up_1" body2="right_hip-pitch-joint_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_up_1" body2="right_hip-roll-rigid-bracket_down_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_up_1" body2="Battery_Holder_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_up_1" body2="Battery_21700-3-1-1_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_up_1" body2="Battery_21700-3-1_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_up_1" body2="BMS_HOLDER_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_up_1" body2="Daly_Smart_BMS_H-Series_13S_60A_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_up_1" body2="Raspberry-Pi-4-Model-B_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_up_1" body2="fe_urt2_pcb_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_up_1" body2="xt60e-f_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_up_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_up_1" body2="perfboard_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_up_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_up_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_up_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_up_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_up_1" body2="mg2d10_f_1"/>
+    <exclude body1="left_hip_roll_joint_1" body2="left_hip_yaw_rigid_bracket_1"/>
+    <exclude body1="left_hip_roll_joint_1" body2="left_hip_yaw_joint_1"/>
+    <exclude body1="left_hip_roll_joint_1" body2="left_hip_pitch_rigid_bracket_1"/>
+    <exclude body1="left_hip_roll_joint_1" body2="left_hip_pitch_joint_1"/>
+    <exclude body1="left_hip_roll_joint_1" body2="left_hip_roll_rigid_bracket_down_1"/>
+    <exclude body1="left_hip_roll_joint_1" body2="right_hip-roll-rigid-bracket_up_1"/>
+    <exclude body1="left_hip_roll_joint_1" body2="right_hip-roll-joint_1"/>
+    <exclude body1="left_hip_roll_joint_1" body2="right_hip-yaw-rigid-bracket_1"/>
+    <exclude body1="left_hip_roll_joint_1" body2="right_hip-yaw-joint_1"/>
+    <exclude body1="left_hip_roll_joint_1" body2="right_hip-pitch-rigid-bracket_1"/>
+    <exclude body1="left_hip_roll_joint_1" body2="right_hip-pitch-joint_1"/>
+    <exclude body1="left_hip_roll_joint_1" body2="right_hip-roll-rigid-bracket_down_1"/>
+    <exclude body1="left_hip_roll_joint_1" body2="Battery_Holder_1"/>
+    <exclude body1="left_hip_roll_joint_1" body2="Battery_21700-3-1-1_1"/>
+    <exclude body1="left_hip_roll_joint_1" body2="Battery_21700-3-1_1"/>
+    <exclude body1="left_hip_roll_joint_1" body2="BMS_HOLDER_1"/>
+    <exclude body1="left_hip_roll_joint_1" body2="Daly_Smart_BMS_H-Series_13S_60A_1"/>
+    <exclude body1="left_hip_roll_joint_1" body2="Raspberry-Pi-4-Model-B_1"/>
+    <exclude body1="left_hip_roll_joint_1" body2="fe_urt2_pcb_1"/>
+    <exclude body1="left_hip_roll_joint_1" body2="xt60e-f_1"/>
+    <exclude body1="left_hip_roll_joint_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="left_hip_roll_joint_1" body2="perfboard_1"/>
+    <exclude body1="left_hip_roll_joint_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="left_hip_roll_joint_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="left_hip_roll_joint_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="left_hip_roll_joint_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="left_hip_roll_joint_1" body2="mg2d10_f_1"/>
+    <exclude body1="left_hip_yaw_rigid_bracket_1" body2="left_hip_yaw_joint_1"/>
+    <exclude body1="left_hip_yaw_rigid_bracket_1" body2="left_hip_pitch_rigid_bracket_1"/>
+    <exclude body1="left_hip_yaw_rigid_bracket_1" body2="left_hip_pitch_joint_1"/>
+    <exclude body1="left_hip_yaw_rigid_bracket_1" body2="left_hip_pitch_move_bracket_1"/>
+    <exclude body1="left_hip_yaw_rigid_bracket_1" body2="left_knee_rigid_bracket_1"/>
+    <exclude body1="left_hip_yaw_rigid_bracket_1" body2="left_knee_joint_1"/>
+    <exclude body1="left_hip_yaw_rigid_bracket_1" body2="left_hip_roll_rigid_bracket_down_1"/>
+    <exclude body1="left_hip_yaw_rigid_bracket_1" body2="right_hip-roll-rigid-bracket_up_1"/>
+    <exclude body1="left_hip_yaw_rigid_bracket_1" body2="right_hip-roll-joint_1"/>
+    <exclude body1="left_hip_yaw_rigid_bracket_1" body2="right_hip-roll-rigid-bracket_down_1"/>
+    <exclude body1="left_hip_yaw_rigid_bracket_1" body2="Battery_Holder_1"/>
+    <exclude body1="left_hip_yaw_rigid_bracket_1" body2="Battery_21700-3-1-1_1"/>
+    <exclude body1="left_hip_yaw_rigid_bracket_1" body2="Battery_21700-3-1_1"/>
+    <exclude body1="left_hip_yaw_rigid_bracket_1" body2="BMS_HOLDER_1"/>
+    <exclude body1="left_hip_yaw_rigid_bracket_1" body2="Daly_Smart_BMS_H-Series_13S_60A_1"/>
+    <exclude body1="left_hip_yaw_rigid_bracket_1" body2="Raspberry-Pi-4-Model-B_1"/>
+    <exclude body1="left_hip_yaw_rigid_bracket_1" body2="fe_urt2_pcb_1"/>
+    <exclude body1="left_hip_yaw_rigid_bracket_1" body2="xt60e-f_1"/>
+    <exclude body1="left_hip_yaw_rigid_bracket_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="left_hip_yaw_rigid_bracket_1" body2="perfboard_1"/>
+    <exclude body1="left_hip_yaw_rigid_bracket_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="left_hip_yaw_rigid_bracket_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="left_hip_yaw_rigid_bracket_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="left_hip_yaw_rigid_bracket_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="left_hip_yaw_rigid_bracket_1" body2="mg2d10_f_1"/>
+    <exclude body1="left_hip_yaw_joint_1" body2="left_hip_pitch_rigid_bracket_1"/>
+    <exclude body1="left_hip_yaw_joint_1" body2="left_hip_pitch_joint_1"/>
+    <exclude body1="left_hip_yaw_joint_1" body2="left_hip_pitch_move_bracket_1"/>
+    <exclude body1="left_hip_yaw_joint_1" body2="left_knee_rigid_bracket_1"/>
+    <exclude body1="left_hip_yaw_joint_1" body2="left_knee_joint_1"/>
+    <exclude body1="left_hip_yaw_joint_1" body2="left_hip_roll_rigid_bracket_down_1"/>
+    <exclude body1="left_hip_yaw_joint_1" body2="right_hip-roll-rigid-bracket_up_1"/>
+    <exclude body1="left_hip_yaw_joint_1" body2="right_hip-roll-joint_1"/>
+    <exclude body1="left_hip_yaw_joint_1" body2="right_hip-roll-rigid-bracket_down_1"/>
+    <exclude body1="left_hip_yaw_joint_1" body2="Battery_Holder_1"/>
+    <exclude body1="left_hip_yaw_joint_1" body2="Battery_21700-3-1-1_1"/>
+    <exclude body1="left_hip_yaw_joint_1" body2="Battery_21700-3-1_1"/>
+    <exclude body1="left_hip_yaw_joint_1" body2="BMS_HOLDER_1"/>
+    <exclude body1="left_hip_yaw_joint_1" body2="Daly_Smart_BMS_H-Series_13S_60A_1"/>
+    <exclude body1="left_hip_yaw_joint_1" body2="Raspberry-Pi-4-Model-B_1"/>
+    <exclude body1="left_hip_yaw_joint_1" body2="fe_urt2_pcb_1"/>
+    <exclude body1="left_hip_yaw_joint_1" body2="xt60e-f_1"/>
+    <exclude body1="left_hip_yaw_joint_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="left_hip_yaw_joint_1" body2="perfboard_1"/>
+    <exclude body1="left_hip_yaw_joint_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="left_hip_yaw_joint_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="left_hip_yaw_joint_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="left_hip_yaw_joint_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="left_hip_yaw_joint_1" body2="mg2d10_f_1"/>
+    <exclude body1="left_hip_pitch_rigid_bracket_1" body2="left_hip_pitch_joint_1"/>
+    <exclude body1="left_hip_pitch_rigid_bracket_1" body2="left_hip_pitch_move_bracket_1"/>
+    <exclude body1="left_hip_pitch_rigid_bracket_1" body2="left_knee_rigid_bracket_1"/>
+    <exclude body1="left_hip_pitch_rigid_bracket_1" body2="left_knee_joint_1"/>
+    <exclude body1="left_hip_pitch_rigid_bracket_1" body2="left_knee_move_bracket_1"/>
+    <exclude body1="left_hip_pitch_rigid_bracket_1" body2="left_ankle_pitch_rigid_bracket_1"/>
+    <exclude body1="left_hip_pitch_rigid_bracket_1" body2="left_ankle_pitch-joint_1"/>
+    <exclude body1="left_hip_pitch_rigid_bracket_1" body2="left_hip_roll_rigid_bracket_down_1"/>
+    <exclude body1="left_hip_pitch_rigid_bracket_1" body2="right_hip-roll-rigid-bracket_up_1"/>
+    <exclude body1="left_hip_pitch_rigid_bracket_1" body2="right_hip-roll-joint_1"/>
+    <exclude body1="left_hip_pitch_rigid_bracket_1" body2="right_hip-roll-rigid-bracket_down_1"/>
+    <exclude body1="left_hip_pitch_rigid_bracket_1" body2="Battery_Holder_1"/>
+    <exclude body1="left_hip_pitch_rigid_bracket_1" body2="Battery_21700-3-1-1_1"/>
+    <exclude body1="left_hip_pitch_rigid_bracket_1" body2="Battery_21700-3-1_1"/>
+    <exclude body1="left_hip_pitch_rigid_bracket_1" body2="BMS_HOLDER_1"/>
+    <exclude body1="left_hip_pitch_rigid_bracket_1" body2="Daly_Smart_BMS_H-Series_13S_60A_1"/>
+    <exclude body1="left_hip_pitch_rigid_bracket_1" body2="Raspberry-Pi-4-Model-B_1"/>
+    <exclude body1="left_hip_pitch_rigid_bracket_1" body2="fe_urt2_pcb_1"/>
+    <exclude body1="left_hip_pitch_rigid_bracket_1" body2="xt60e-f_1"/>
+    <exclude body1="left_hip_pitch_rigid_bracket_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="left_hip_pitch_rigid_bracket_1" body2="perfboard_1"/>
+    <exclude body1="left_hip_pitch_rigid_bracket_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="left_hip_pitch_rigid_bracket_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="left_hip_pitch_rigid_bracket_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="left_hip_pitch_rigid_bracket_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="left_hip_pitch_rigid_bracket_1" body2="mg2d10_f_1"/>
+    <exclude body1="left_hip_pitch_joint_1" body2="left_hip_pitch_move_bracket_1"/>
+    <exclude body1="left_hip_pitch_joint_1" body2="left_knee_rigid_bracket_1"/>
+    <exclude body1="left_hip_pitch_joint_1" body2="left_knee_joint_1"/>
+    <exclude body1="left_hip_pitch_joint_1" body2="left_knee_move_bracket_1"/>
+    <exclude body1="left_hip_pitch_joint_1" body2="left_ankle_pitch_rigid_bracket_1"/>
+    <exclude body1="left_hip_pitch_joint_1" body2="left_ankle_pitch-joint_1"/>
+    <exclude body1="left_hip_pitch_joint_1" body2="left_hip_roll_rigid_bracket_down_1"/>
+    <exclude body1="left_hip_pitch_joint_1" body2="right_hip-roll-rigid-bracket_up_1"/>
+    <exclude body1="left_hip_pitch_joint_1" body2="right_hip-roll-joint_1"/>
+    <exclude body1="left_hip_pitch_joint_1" body2="right_hip-roll-rigid-bracket_down_1"/>
+    <exclude body1="left_hip_pitch_joint_1" body2="Battery_Holder_1"/>
+    <exclude body1="left_hip_pitch_joint_1" body2="Battery_21700-3-1-1_1"/>
+    <exclude body1="left_hip_pitch_joint_1" body2="Battery_21700-3-1_1"/>
+    <exclude body1="left_hip_pitch_joint_1" body2="BMS_HOLDER_1"/>
+    <exclude body1="left_hip_pitch_joint_1" body2="Daly_Smart_BMS_H-Series_13S_60A_1"/>
+    <exclude body1="left_hip_pitch_joint_1" body2="Raspberry-Pi-4-Model-B_1"/>
+    <exclude body1="left_hip_pitch_joint_1" body2="fe_urt2_pcb_1"/>
+    <exclude body1="left_hip_pitch_joint_1" body2="xt60e-f_1"/>
+    <exclude body1="left_hip_pitch_joint_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="left_hip_pitch_joint_1" body2="perfboard_1"/>
+    <exclude body1="left_hip_pitch_joint_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="left_hip_pitch_joint_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="left_hip_pitch_joint_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="left_hip_pitch_joint_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="left_hip_pitch_joint_1" body2="mg2d10_f_1"/>
+    <exclude body1="left_hip_pitch_move_bracket_1" body2="left_knee_rigid_bracket_1"/>
+    <exclude body1="left_hip_pitch_move_bracket_1" body2="left_knee_joint_1"/>
+    <exclude body1="left_hip_pitch_move_bracket_1" body2="left_knee_move_bracket_1"/>
+    <exclude body1="left_hip_pitch_move_bracket_1" body2="left_ankle_pitch_rigid_bracket_1"/>
+    <exclude body1="left_hip_pitch_move_bracket_1" body2="left_ankle_pitch-joint_1"/>
+    <exclude body1="left_hip_pitch_move_bracket_1" body2="left_ankle-pitch-move-bracket_1"/>
+    <exclude body1="left_hip_pitch_move_bracket_1" body2="left_ankle-roll-move-bracket_1"/>
+    <exclude body1="left_knee_rigid_bracket_1" body2="left_knee_joint_1"/>
+    <exclude body1="left_knee_rigid_bracket_1" body2="left_knee_move_bracket_1"/>
+    <exclude body1="left_knee_rigid_bracket_1" body2="left_ankle_pitch_rigid_bracket_1"/>
+    <exclude body1="left_knee_rigid_bracket_1" body2="left_ankle_pitch-joint_1"/>
+    <exclude body1="left_knee_rigid_bracket_1" body2="left_ankle-pitch-move-bracket_1"/>
+    <exclude body1="left_knee_rigid_bracket_1" body2="left_ankle-roll-move-bracket_1"/>
+    <exclude body1="left_knee_joint_1" body2="left_knee_move_bracket_1"/>
+    <exclude body1="left_knee_joint_1" body2="left_ankle_pitch_rigid_bracket_1"/>
+    <exclude body1="left_knee_joint_1" body2="left_ankle_pitch-joint_1"/>
+    <exclude body1="left_knee_joint_1" body2="left_ankle-pitch-move-bracket_1"/>
+    <exclude body1="left_knee_joint_1" body2="left_ankle-roll-move-bracket_1"/>
+    <exclude body1="left_knee_move_bracket_1" body2="left_ankle_pitch_rigid_bracket_1"/>
+    <exclude body1="left_knee_move_bracket_1" body2="left_ankle_pitch-joint_1"/>
+    <exclude body1="left_knee_move_bracket_1" body2="left_ankle-pitch-move-bracket_1"/>
+    <exclude body1="left_knee_move_bracket_1" body2="left_ankle-roll-move-bracket_1"/>
+    <exclude body1="left_knee_move_bracket_1" body2="left_ankle-roll-joint_1"/>
+    <exclude body1="left_knee_move_bracket_1" body2="left_ankle-roll-rigid-bracket_1"/>
+    <exclude body1="left_knee_move_bracket_1" body2="left_foot_1"/>
+    <exclude body1="left_ankle_pitch_rigid_bracket_1" body2="left_ankle_pitch-joint_1"/>
+    <exclude body1="left_ankle_pitch_rigid_bracket_1" body2="left_ankle-pitch-move-bracket_1"/>
+    <exclude body1="left_ankle_pitch_rigid_bracket_1" body2="left_ankle-roll-move-bracket_1"/>
+    <exclude body1="left_ankle_pitch_rigid_bracket_1" body2="left_ankle-roll-joint_1"/>
+    <exclude body1="left_ankle_pitch_rigid_bracket_1" body2="left_ankle-roll-rigid-bracket_1"/>
+    <exclude body1="left_ankle_pitch_rigid_bracket_1" body2="left_foot_1"/>
+    <exclude body1="left_ankle_pitch-joint_1" body2="left_ankle-pitch-move-bracket_1"/>
+    <exclude body1="left_ankle_pitch-joint_1" body2="left_ankle-roll-move-bracket_1"/>
+    <exclude body1="left_ankle_pitch-joint_1" body2="left_ankle-roll-joint_1"/>
+    <exclude body1="left_ankle_pitch-joint_1" body2="left_ankle-roll-rigid-bracket_1"/>
+    <exclude body1="left_ankle_pitch-joint_1" body2="left_foot_1"/>
+    <exclude body1="left_ankle-pitch-move-bracket_1" body2="left_ankle-roll-move-bracket_1"/>
+    <exclude body1="left_ankle-pitch-move-bracket_1" body2="left_ankle-roll-joint_1"/>
+    <exclude body1="left_ankle-pitch-move-bracket_1" body2="left_ankle-roll-rigid-bracket_1"/>
+    <exclude body1="left_ankle-pitch-move-bracket_1" body2="left_foot_1"/>
+    <exclude body1="left_ankle-roll-move-bracket_1" body2="left_ankle-roll-joint_1"/>
+    <exclude body1="left_ankle-roll-move-bracket_1" body2="left_ankle-roll-rigid-bracket_1"/>
+    <exclude body1="left_ankle-roll-move-bracket_1" body2="left_foot_1"/>
+    <exclude body1="left_ankle-roll-joint_1" body2="left_ankle-roll-rigid-bracket_1"/>
+    <exclude body1="left_ankle-roll-joint_1" body2="left_foot_1"/>
+    <exclude body1="left_ankle-roll-rigid-bracket_1" body2="left_foot_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_down_1" body2="right_hip-roll-rigid-bracket_up_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_down_1" body2="right_hip-roll-joint_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_down_1" body2="right_hip-yaw-rigid-bracket_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_down_1" body2="right_hip-yaw-joint_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_down_1" body2="right_hip-pitch-rigid-bracket_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_down_1" body2="right_hip-pitch-joint_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_down_1" body2="right_hip-roll-rigid-bracket_down_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_down_1" body2="Battery_Holder_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_down_1" body2="Battery_21700-3-1-1_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_down_1" body2="Battery_21700-3-1_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_down_1" body2="BMS_HOLDER_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_down_1" body2="Daly_Smart_BMS_H-Series_13S_60A_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_down_1" body2="Raspberry-Pi-4-Model-B_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_down_1" body2="fe_urt2_pcb_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_down_1" body2="xt60e-f_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_down_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_down_1" body2="perfboard_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_down_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_down_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_down_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_down_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="left_hip_roll_rigid_bracket_down_1" body2="mg2d10_f_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_up_1" body2="right_hip-roll-joint_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_up_1" body2="right_hip-yaw-rigid-bracket_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_up_1" body2="right_hip-yaw-joint_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_up_1" body2="right_hip-pitch-rigid-bracket_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_up_1" body2="right_hip-pitch-joint_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_up_1" body2="right_hip-roll-rigid-bracket_down_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_up_1" body2="Battery_Holder_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_up_1" body2="Battery_21700-3-1-1_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_up_1" body2="Battery_21700-3-1_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_up_1" body2="BMS_HOLDER_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_up_1" body2="Daly_Smart_BMS_H-Series_13S_60A_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_up_1" body2="Raspberry-Pi-4-Model-B_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_up_1" body2="fe_urt2_pcb_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_up_1" body2="xt60e-f_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_up_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_up_1" body2="perfboard_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_up_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_up_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_up_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_up_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_up_1" body2="mg2d10_f_1"/>
+    <exclude body1="right_hip-roll-joint_1" body2="right_hip-yaw-rigid-bracket_1"/>
+    <exclude body1="right_hip-roll-joint_1" body2="right_hip-yaw-joint_1"/>
+    <exclude body1="right_hip-roll-joint_1" body2="right_hip-pitch-rigid-bracket_1"/>
+    <exclude body1="right_hip-roll-joint_1" body2="right_hip-pitch-joint_1"/>
+    <exclude body1="right_hip-roll-joint_1" body2="right_hip-roll-rigid-bracket_down_1"/>
+    <exclude body1="right_hip-roll-joint_1" body2="Battery_Holder_1"/>
+    <exclude body1="right_hip-roll-joint_1" body2="Battery_21700-3-1-1_1"/>
+    <exclude body1="right_hip-roll-joint_1" body2="Battery_21700-3-1_1"/>
+    <exclude body1="right_hip-roll-joint_1" body2="BMS_HOLDER_1"/>
+    <exclude body1="right_hip-roll-joint_1" body2="Daly_Smart_BMS_H-Series_13S_60A_1"/>
+    <exclude body1="right_hip-roll-joint_1" body2="Raspberry-Pi-4-Model-B_1"/>
+    <exclude body1="right_hip-roll-joint_1" body2="fe_urt2_pcb_1"/>
+    <exclude body1="right_hip-roll-joint_1" body2="xt60e-f_1"/>
+    <exclude body1="right_hip-roll-joint_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="right_hip-roll-joint_1" body2="perfboard_1"/>
+    <exclude body1="right_hip-roll-joint_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="right_hip-roll-joint_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="right_hip-roll-joint_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="right_hip-roll-joint_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="right_hip-roll-joint_1" body2="mg2d10_f_1"/>
+    <exclude body1="right_hip-yaw-rigid-bracket_1" body2="right_hip-yaw-joint_1"/>
+    <exclude body1="right_hip-yaw-rigid-bracket_1" body2="right_hip-pitch-rigid-bracket_1"/>
+    <exclude body1="right_hip-yaw-rigid-bracket_1" body2="right_hip-pitch-joint_1"/>
+    <exclude body1="right_hip-yaw-rigid-bracket_1" body2="right_hip-pitch-move-bracket_1"/>
+    <exclude body1="right_hip-yaw-rigid-bracket_1" body2="right_knee-rigid-bracket_1"/>
+    <exclude body1="right_hip-yaw-rigid-bracket_1" body2="right_knee-joint_1"/>
+    <exclude body1="right_hip-yaw-rigid-bracket_1" body2="right_hip-roll-rigid-bracket_down_1"/>
+    <exclude body1="right_hip-yaw-rigid-bracket_1" body2="Battery_Holder_1"/>
+    <exclude body1="right_hip-yaw-rigid-bracket_1" body2="Battery_21700-3-1-1_1"/>
+    <exclude body1="right_hip-yaw-rigid-bracket_1" body2="Battery_21700-3-1_1"/>
+    <exclude body1="right_hip-yaw-rigid-bracket_1" body2="BMS_HOLDER_1"/>
+    <exclude body1="right_hip-yaw-rigid-bracket_1" body2="Daly_Smart_BMS_H-Series_13S_60A_1"/>
+    <exclude body1="right_hip-yaw-rigid-bracket_1" body2="Raspberry-Pi-4-Model-B_1"/>
+    <exclude body1="right_hip-yaw-rigid-bracket_1" body2="fe_urt2_pcb_1"/>
+    <exclude body1="right_hip-yaw-rigid-bracket_1" body2="xt60e-f_1"/>
+    <exclude body1="right_hip-yaw-rigid-bracket_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="right_hip-yaw-rigid-bracket_1" body2="perfboard_1"/>
+    <exclude body1="right_hip-yaw-rigid-bracket_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="right_hip-yaw-rigid-bracket_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="right_hip-yaw-rigid-bracket_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="right_hip-yaw-rigid-bracket_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="right_hip-yaw-rigid-bracket_1" body2="mg2d10_f_1"/>
+    <exclude body1="right_hip-yaw-joint_1" body2="right_hip-pitch-rigid-bracket_1"/>
+    <exclude body1="right_hip-yaw-joint_1" body2="right_hip-pitch-joint_1"/>
+    <exclude body1="right_hip-yaw-joint_1" body2="right_hip-pitch-move-bracket_1"/>
+    <exclude body1="right_hip-yaw-joint_1" body2="right_knee-rigid-bracket_1"/>
+    <exclude body1="right_hip-yaw-joint_1" body2="right_knee-joint_1"/>
+    <exclude body1="right_hip-yaw-joint_1" body2="right_hip-roll-rigid-bracket_down_1"/>
+    <exclude body1="right_hip-yaw-joint_1" body2="Battery_Holder_1"/>
+    <exclude body1="right_hip-yaw-joint_1" body2="Battery_21700-3-1-1_1"/>
+    <exclude body1="right_hip-yaw-joint_1" body2="Battery_21700-3-1_1"/>
+    <exclude body1="right_hip-yaw-joint_1" body2="BMS_HOLDER_1"/>
+    <exclude body1="right_hip-yaw-joint_1" body2="Daly_Smart_BMS_H-Series_13S_60A_1"/>
+    <exclude body1="right_hip-yaw-joint_1" body2="Raspberry-Pi-4-Model-B_1"/>
+    <exclude body1="right_hip-yaw-joint_1" body2="fe_urt2_pcb_1"/>
+    <exclude body1="right_hip-yaw-joint_1" body2="xt60e-f_1"/>
+    <exclude body1="right_hip-yaw-joint_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="right_hip-yaw-joint_1" body2="perfboard_1"/>
+    <exclude body1="right_hip-yaw-joint_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="right_hip-yaw-joint_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="right_hip-yaw-joint_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="right_hip-yaw-joint_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="right_hip-yaw-joint_1" body2="mg2d10_f_1"/>
+    <exclude body1="right_hip-pitch-rigid-bracket_1" body2="right_hip-pitch-joint_1"/>
+    <exclude body1="right_hip-pitch-rigid-bracket_1" body2="right_hip-pitch-move-bracket_1"/>
+    <exclude body1="right_hip-pitch-rigid-bracket_1" body2="right_knee-rigid-bracket_1"/>
+    <exclude body1="right_hip-pitch-rigid-bracket_1" body2="right_knee-joint_1"/>
+    <exclude body1="right_hip-pitch-rigid-bracket_1" body2="right_knee-move-bracket_1"/>
+    <exclude body1="right_hip-pitch-rigid-bracket_1" body2="right_ankle-pitch-rigid-bracket_1"/>
+    <exclude body1="right_hip-pitch-rigid-bracket_1" body2="right_ankle-pitch-joint_1"/>
+    <exclude body1="right_hip-pitch-rigid-bracket_1" body2="right_hip-roll-rigid-bracket_down_1"/>
+    <exclude body1="right_hip-pitch-rigid-bracket_1" body2="Battery_Holder_1"/>
+    <exclude body1="right_hip-pitch-rigid-bracket_1" body2="Battery_21700-3-1-1_1"/>
+    <exclude body1="right_hip-pitch-rigid-bracket_1" body2="Battery_21700-3-1_1"/>
+    <exclude body1="right_hip-pitch-rigid-bracket_1" body2="BMS_HOLDER_1"/>
+    <exclude body1="right_hip-pitch-rigid-bracket_1" body2="Daly_Smart_BMS_H-Series_13S_60A_1"/>
+    <exclude body1="right_hip-pitch-rigid-bracket_1" body2="Raspberry-Pi-4-Model-B_1"/>
+    <exclude body1="right_hip-pitch-rigid-bracket_1" body2="fe_urt2_pcb_1"/>
+    <exclude body1="right_hip-pitch-rigid-bracket_1" body2="xt60e-f_1"/>
+    <exclude body1="right_hip-pitch-rigid-bracket_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="right_hip-pitch-rigid-bracket_1" body2="perfboard_1"/>
+    <exclude body1="right_hip-pitch-rigid-bracket_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="right_hip-pitch-rigid-bracket_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="right_hip-pitch-rigid-bracket_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="right_hip-pitch-rigid-bracket_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="right_hip-pitch-rigid-bracket_1" body2="mg2d10_f_1"/>
+    <exclude body1="right_hip-pitch-joint_1" body2="right_hip-pitch-move-bracket_1"/>
+    <exclude body1="right_hip-pitch-joint_1" body2="right_knee-rigid-bracket_1"/>
+    <exclude body1="right_hip-pitch-joint_1" body2="right_knee-joint_1"/>
+    <exclude body1="right_hip-pitch-joint_1" body2="right_knee-move-bracket_1"/>
+    <exclude body1="right_hip-pitch-joint_1" body2="right_ankle-pitch-rigid-bracket_1"/>
+    <exclude body1="right_hip-pitch-joint_1" body2="right_ankle-pitch-joint_1"/>
+    <exclude body1="right_hip-pitch-joint_1" body2="right_hip-roll-rigid-bracket_down_1"/>
+    <exclude body1="right_hip-pitch-joint_1" body2="Battery_Holder_1"/>
+    <exclude body1="right_hip-pitch-joint_1" body2="Battery_21700-3-1-1_1"/>
+    <exclude body1="right_hip-pitch-joint_1" body2="Battery_21700-3-1_1"/>
+    <exclude body1="right_hip-pitch-joint_1" body2="BMS_HOLDER_1"/>
+    <exclude body1="right_hip-pitch-joint_1" body2="Daly_Smart_BMS_H-Series_13S_60A_1"/>
+    <exclude body1="right_hip-pitch-joint_1" body2="Raspberry-Pi-4-Model-B_1"/>
+    <exclude body1="right_hip-pitch-joint_1" body2="fe_urt2_pcb_1"/>
+    <exclude body1="right_hip-pitch-joint_1" body2="xt60e-f_1"/>
+    <exclude body1="right_hip-pitch-joint_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="right_hip-pitch-joint_1" body2="perfboard_1"/>
+    <exclude body1="right_hip-pitch-joint_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="right_hip-pitch-joint_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="right_hip-pitch-joint_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="right_hip-pitch-joint_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="right_hip-pitch-joint_1" body2="mg2d10_f_1"/>
+    <exclude body1="right_hip-pitch-move-bracket_1" body2="right_knee-rigid-bracket_1"/>
+    <exclude body1="right_hip-pitch-move-bracket_1" body2="right_knee-joint_1"/>
+    <exclude body1="right_hip-pitch-move-bracket_1" body2="right_knee-move-bracket_1"/>
+    <exclude body1="right_hip-pitch-move-bracket_1" body2="right_ankle-pitch-rigid-bracket_1"/>
+    <exclude body1="right_hip-pitch-move-bracket_1" body2="right_ankle-pitch-joint_1"/>
+    <exclude body1="right_hip-pitch-move-bracket_1" body2="right-ankle-pitch-move-bracket_1"/>
+    <exclude body1="right_hip-pitch-move-bracket_1" body2="right_ankle-roll-move-bracket-_1"/>
+    <exclude body1="right_knee-rigid-bracket_1" body2="right_knee-joint_1"/>
+    <exclude body1="right_knee-rigid-bracket_1" body2="right_knee-move-bracket_1"/>
+    <exclude body1="right_knee-rigid-bracket_1" body2="right_ankle-pitch-rigid-bracket_1"/>
+    <exclude body1="right_knee-rigid-bracket_1" body2="right_ankle-pitch-joint_1"/>
+    <exclude body1="right_knee-rigid-bracket_1" body2="right-ankle-pitch-move-bracket_1"/>
+    <exclude body1="right_knee-rigid-bracket_1" body2="right_ankle-roll-move-bracket-_1"/>
+    <exclude body1="right_knee-joint_1" body2="right_knee-move-bracket_1"/>
+    <exclude body1="right_knee-joint_1" body2="right_ankle-pitch-rigid-bracket_1"/>
+    <exclude body1="right_knee-joint_1" body2="right_ankle-pitch-joint_1"/>
+    <exclude body1="right_knee-joint_1" body2="right-ankle-pitch-move-bracket_1"/>
+    <exclude body1="right_knee-joint_1" body2="right_ankle-roll-move-bracket-_1"/>
+    <exclude body1="right_knee-move-bracket_1" body2="right_ankle-pitch-rigid-bracket_1"/>
+    <exclude body1="right_knee-move-bracket_1" body2="right_ankle-pitch-joint_1"/>
+    <exclude body1="right_knee-move-bracket_1" body2="right-ankle-pitch-move-bracket_1"/>
+    <exclude body1="right_knee-move-bracket_1" body2="right_ankle-roll-move-bracket-_1"/>
+    <exclude body1="right_knee-move-bracket_1" body2="right_ankle-roll-joint_1"/>
+    <exclude body1="right_knee-move-bracket_1" body2="right_ankle-roll-rigid-bracket_1"/>
+    <exclude body1="right_knee-move-bracket_1" body2="right_foot_1"/>
+    <exclude body1="right_ankle-pitch-rigid-bracket_1" body2="right_ankle-pitch-joint_1"/>
+    <exclude body1="right_ankle-pitch-rigid-bracket_1" body2="right-ankle-pitch-move-bracket_1"/>
+    <exclude body1="right_ankle-pitch-rigid-bracket_1" body2="right_ankle-roll-move-bracket-_1"/>
+    <exclude body1="right_ankle-pitch-rigid-bracket_1" body2="right_ankle-roll-joint_1"/>
+    <exclude body1="right_ankle-pitch-rigid-bracket_1" body2="right_ankle-roll-rigid-bracket_1"/>
+    <exclude body1="right_ankle-pitch-rigid-bracket_1" body2="right_foot_1"/>
+    <exclude body1="right_ankle-pitch-joint_1" body2="right-ankle-pitch-move-bracket_1"/>
+    <exclude body1="right_ankle-pitch-joint_1" body2="right_ankle-roll-move-bracket-_1"/>
+    <exclude body1="right_ankle-pitch-joint_1" body2="right_ankle-roll-joint_1"/>
+    <exclude body1="right_ankle-pitch-joint_1" body2="right_ankle-roll-rigid-bracket_1"/>
+    <exclude body1="right_ankle-pitch-joint_1" body2="right_foot_1"/>
+    <exclude body1="right-ankle-pitch-move-bracket_1" body2="right_ankle-roll-move-bracket-_1"/>
+    <exclude body1="right-ankle-pitch-move-bracket_1" body2="right_ankle-roll-joint_1"/>
+    <exclude body1="right-ankle-pitch-move-bracket_1" body2="right_ankle-roll-rigid-bracket_1"/>
+    <exclude body1="right-ankle-pitch-move-bracket_1" body2="right_foot_1"/>
+    <exclude body1="right_ankle-roll-move-bracket-_1" body2="right_ankle-roll-joint_1"/>
+    <exclude body1="right_ankle-roll-move-bracket-_1" body2="right_ankle-roll-rigid-bracket_1"/>
+    <exclude body1="right_ankle-roll-move-bracket-_1" body2="right_foot_1"/>
+    <exclude body1="right_ankle-roll-joint_1" body2="right_ankle-roll-rigid-bracket_1"/>
+    <exclude body1="right_ankle-roll-joint_1" body2="right_foot_1"/>
+    <exclude body1="right_ankle-roll-rigid-bracket_1" body2="right_foot_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_down_1" body2="Battery_Holder_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_down_1" body2="Battery_21700-3-1-1_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_down_1" body2="Battery_21700-3-1_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_down_1" body2="BMS_HOLDER_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_down_1" body2="Daly_Smart_BMS_H-Series_13S_60A_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_down_1" body2="Raspberry-Pi-4-Model-B_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_down_1" body2="fe_urt2_pcb_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_down_1" body2="xt60e-f_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_down_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_down_1" body2="perfboard_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_down_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_down_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_down_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_down_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="right_hip-roll-rigid-bracket_down_1" body2="mg2d10_f_1"/>
+    <exclude body1="Battery_Holder_1" body2="Battery_21700-3-1-1_1"/>
+    <exclude body1="Battery_Holder_1" body2="Battery_21700-3-1_1"/>
+    <exclude body1="Battery_Holder_1" body2="BMS_HOLDER_1"/>
+    <exclude body1="Battery_Holder_1" body2="Daly_Smart_BMS_H-Series_13S_60A_1"/>
+    <exclude body1="Battery_Holder_1" body2="Raspberry-Pi-4-Model-B_1"/>
+    <exclude body1="Battery_Holder_1" body2="fe_urt2_pcb_1"/>
+    <exclude body1="Battery_Holder_1" body2="xt60e-f_1"/>
+    <exclude body1="Battery_Holder_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="Battery_Holder_1" body2="perfboard_1"/>
+    <exclude body1="Battery_Holder_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="Battery_Holder_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="Battery_Holder_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="Battery_Holder_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="Battery_Holder_1" body2="mg2d10_f_1"/>
+    <exclude body1="Battery_21700-3-1-1_1" body2="Battery_21700-3-1_1"/>
+    <exclude body1="Battery_21700-3-1-1_1" body2="BMS_HOLDER_1"/>
+    <exclude body1="Battery_21700-3-1-1_1" body2="Daly_Smart_BMS_H-Series_13S_60A_1"/>
+    <exclude body1="Battery_21700-3-1-1_1" body2="Raspberry-Pi-4-Model-B_1"/>
+    <exclude body1="Battery_21700-3-1-1_1" body2="fe_urt2_pcb_1"/>
+    <exclude body1="Battery_21700-3-1-1_1" body2="xt60e-f_1"/>
+    <exclude body1="Battery_21700-3-1-1_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="Battery_21700-3-1-1_1" body2="perfboard_1"/>
+    <exclude body1="Battery_21700-3-1-1_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="Battery_21700-3-1-1_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="Battery_21700-3-1-1_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="Battery_21700-3-1-1_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="Battery_21700-3-1-1_1" body2="mg2d10_f_1"/>
+    <exclude body1="Battery_21700-3-1_1" body2="BMS_HOLDER_1"/>
+    <exclude body1="Battery_21700-3-1_1" body2="Daly_Smart_BMS_H-Series_13S_60A_1"/>
+    <exclude body1="Battery_21700-3-1_1" body2="Raspberry-Pi-4-Model-B_1"/>
+    <exclude body1="Battery_21700-3-1_1" body2="fe_urt2_pcb_1"/>
+    <exclude body1="Battery_21700-3-1_1" body2="xt60e-f_1"/>
+    <exclude body1="Battery_21700-3-1_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="Battery_21700-3-1_1" body2="perfboard_1"/>
+    <exclude body1="Battery_21700-3-1_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="Battery_21700-3-1_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="Battery_21700-3-1_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="Battery_21700-3-1_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="Battery_21700-3-1_1" body2="mg2d10_f_1"/>
+    <exclude body1="BMS_HOLDER_1" body2="Daly_Smart_BMS_H-Series_13S_60A_1"/>
+    <exclude body1="BMS_HOLDER_1" body2="Raspberry-Pi-4-Model-B_1"/>
+    <exclude body1="BMS_HOLDER_1" body2="fe_urt2_pcb_1"/>
+    <exclude body1="BMS_HOLDER_1" body2="xt60e-f_1"/>
+    <exclude body1="BMS_HOLDER_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="BMS_HOLDER_1" body2="perfboard_1"/>
+    <exclude body1="BMS_HOLDER_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="BMS_HOLDER_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="BMS_HOLDER_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="BMS_HOLDER_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="BMS_HOLDER_1" body2="mg2d10_f_1"/>
+    <exclude body1="Daly_Smart_BMS_H-Series_13S_60A_1" body2="Raspberry-Pi-4-Model-B_1"/>
+    <exclude body1="Daly_Smart_BMS_H-Series_13S_60A_1" body2="fe_urt2_pcb_1"/>
+    <exclude body1="Daly_Smart_BMS_H-Series_13S_60A_1" body2="xt60e-f_1"/>
+    <exclude body1="Daly_Smart_BMS_H-Series_13S_60A_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="Daly_Smart_BMS_H-Series_13S_60A_1" body2="perfboard_1"/>
+    <exclude body1="Daly_Smart_BMS_H-Series_13S_60A_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="Daly_Smart_BMS_H-Series_13S_60A_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="Daly_Smart_BMS_H-Series_13S_60A_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="Daly_Smart_BMS_H-Series_13S_60A_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="Daly_Smart_BMS_H-Series_13S_60A_1" body2="mg2d10_f_1"/>
+    <exclude body1="Raspberry-Pi-4-Model-B_1" body2="fe_urt2_pcb_1"/>
+    <exclude body1="Raspberry-Pi-4-Model-B_1" body2="xt60e-f_1"/>
+    <exclude body1="Raspberry-Pi-4-Model-B_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="Raspberry-Pi-4-Model-B_1" body2="perfboard_1"/>
+    <exclude body1="Raspberry-Pi-4-Model-B_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="Raspberry-Pi-4-Model-B_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="Raspberry-Pi-4-Model-B_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="Raspberry-Pi-4-Model-B_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="Raspberry-Pi-4-Model-B_1" body2="mg2d10_f_1"/>
+    <exclude body1="fe_urt2_pcb_1" body2="xt60e-f_1"/>
+    <exclude body1="fe_urt2_pcb_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="fe_urt2_pcb_1" body2="perfboard_1"/>
+    <exclude body1="fe_urt2_pcb_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="fe_urt2_pcb_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="fe_urt2_pcb_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="fe_urt2_pcb_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="fe_urt2_pcb_1" body2="mg2d10_f_1"/>
+    <exclude body1="xt60e-f_1" body2="XT60E-M_V1.1_1"/>
+    <exclude body1="xt60e-f_1" body2="perfboard_1"/>
+    <exclude body1="xt60e-f_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="xt60e-f_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="xt60e-f_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="xt60e-f_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="xt60e-f_1" body2="mg2d10_f_1"/>
+    <exclude body1="XT60E-M_V1.1_1" body2="perfboard_1"/>
+    <exclude body1="XT60E-M_V1.1_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="XT60E-M_V1.1_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="XT60E-M_V1.1_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="XT60E-M_V1.1_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="XT60E-M_V1.1_1" body2="mg2d10_f_1"/>
+    <exclude body1="perfboard_1" body2="johnny_servo_hub_with_standoffs-right_1"/>
+    <exclude body1="perfboard_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="perfboard_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="perfboard_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="perfboard_1" body2="mg2d10_f_1"/>
+    <exclude body1="johnny_servo_hub_with_standoffs-right_1" body2="johnny_servo_hub_with_standoffs---left_1"/>
+    <exclude body1="johnny_servo_hub_with_standoffs-right_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="johnny_servo_hub_with_standoffs-right_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="johnny_servo_hub_with_standoffs-right_1" body2="mg2d10_f_1"/>
+    <exclude body1="johnny_servo_hub_with_standoffs---left_1" body2="xt60_to_xt30x4_pdb-1_1"/>
+    <exclude body1="johnny_servo_hub_with_standoffs---left_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="johnny_servo_hub_with_standoffs---left_1" body2="mg2d10_f_1"/>
+    <exclude body1="xt60_to_xt30x4_pdb-1_1" body2="IMU-ICM-45686_1"/>
+    <exclude body1="xt60_to_xt30x4_pdb-1_1" body2="mg2d10_f_1"/>
+    <exclude body1="IMU-ICM-45686_1" body2="mg2d10_f_1"/>
+  </contact>
+
+  <actuator>
+    <general name="act_rev19" joint="right-arm-roll" ctrlrange="-3.14159 3.14159" forcerange="-3 3" damping="0.1" biastype="affine" gainprm="17" biasprm="0 -17"/>
+    <general name="act_rev20" joint="right-arm-pitch" ctrlrange="-2.0944 2.0944" forcerange="-3 3" damping="0.1" biastype="affine" gainprm="17" biasprm="0 -17"/>
+    <general name="act_rev23" joint="right-arm-elbow" ctrlrange="-2.0944 2.0944" forcerange="-3 3" damping="0.1" biastype="affine" gainprm="17" biasprm="0 -17"/>
+    <general name="act_rev12" joint="left-arm-roll" ctrlrange="-3.14159 3.14159" forcerange="-3 3" damping="0.1" biastype="affine" gainprm="17" biasprm="0 -17"/>
+    <general name="act_rev13" joint="left-arm-pitch" ctrlrange="-2.0944 2.0944" forcerange="-3 3" damping="0.1" biastype="affine" gainprm="17" biasprm="0 -17"/>
+    <general name="act_rev16" joint="left-arm-elbow" ctrlrange="-2.0944 2.0944" forcerange="-3 3" damping="0.1" biastype="affine" gainprm="17" biasprm="0 -17"/>
+    <general name="act_rev30" joint="left-hip-yaw" ctrlrange="-1.5708 0.785398" forcerange="-3 3" damping="0.1" biastype="affine" gainprm="17" biasprm="0 -17"/>
+    <general name="act_rev35" joint="left-hip-roll" ctrlrange="-3.14159 3.14159" forcerange="-3 3" damping="0.1" biastype="affine" gainprm="17" biasprm="0 -17"/>
+    <general name="act_rev38" joint="left-hip-pitch" ctrlrange="-2.0944 0.645772" forcerange="-3 3" damping="0.1" biastype="affine" gainprm="17" biasprm="0 -17"/>
+    <general name="act_rev41" joint="left-knee" ctrlrange="-1.5708 1.5708" forcerange="-3 3" damping="0.1" biastype="affine" gainprm="17" biasprm="0 -17"/>
+    <general name="act_rev44" joint="left-ankle-pitch" ctrlrange="-1.5708 1.5708" forcerange="-3 3" damping="0.1" biastype="affine" gainprm="17" biasprm="0 -17"/>
+    <general name="act_rev46" joint="left-ankle-roll" ctrlrange="-0.523599 1.0472" forcerange="-3 3" damping="0.1" biastype="affine" gainprm="17" biasprm="0 -17"/>
+    <general name="act_rev33" joint="right-hip-yaw" ctrlrange="-0.785398 1.5708" forcerange="-3 3" damping="0.1" biastype="affine" gainprm="17" biasprm="0 -17"/>
+    <general name="act_rev36" joint="right-hip-roll" ctrlrange="-3.14159 3.14159" forcerange="-3 3" damping="0.1" biastype="affine" gainprm="17" biasprm="0 -17"/>
+    <general name="act_rev50" joint="right-hip-pitch" ctrlrange="-2.0944 0.645772" forcerange="-3 3" damping="0.1" biastype="affine" gainprm="17" biasprm="0 -17"/>
+    <general name="act_rev53" joint="right-knee" ctrlrange="-1.5708 1.5708" forcerange="-3 3" damping="0.1" biastype="affine" gainprm="17" biasprm="0 -17"/>
+    <general name="act_rev56" joint="right-ankle-pitch" ctrlrange="-1.5708 1.5708" forcerange="-3 3" damping="0.1" biastype="affine" gainprm="17" biasprm="0 -17"/>
+    <general name="act_rev58" joint="right-ankle-roll" ctrlrange="-1.0472 0.523599" forcerange="-3 3" damping="0.1" biastype="affine" gainprm="17" biasprm="0 -17"/>
+  </actuator>
+
+  <sensor>
+    <accelerometer site="imu_site" name="imu_accel" cutoff="50" noise="0.005"/>
+    <gyro site="imu_site" name="imu_gyro" cutoff="50" noise="0.001"/>
+  </sensor>
+</mujoco>

@@ -1,0 +1,24 @@
+{
+  "_comment": [
+    "Electronics added to the torso (base_link) by add_electronics.py -> descriptor3.xml.",
+    "Coordinates are in the MJCF/CAD frame (metres): base_link sits at the CAD origin, x = left(+)/right(-) across the",
+    "torso, y = BACK(+)/FRONT(-) (forward is -y), z = up. Torso shell spans x -0.477..-0.324, y 0.131..0.247, z 0.231..0.355.",
+    "The battery is 3 cells, 3S1P (3x 21700 Li-ion; owner correction 2026-12-20, was noted as 6 cells 3S2P). It is already in the MJCF at the front of the chest (y 0.135..0.179).",
+    "Masses/sizes are ESTIMATES and positions are PLACEHOLDERS - weigh the real parts and take positions from CAD.",
+    "collide=true: the part's box touches the floor (matters for get-up when lying on the back); false = inside the shell."
+  ],
+  "parts": [
+    {"name": "rpi4b",        "mass": 0.060, "size": [0.085, 0.020, 0.056], "pos": [-0.4005, 0.257, 0.300], "collide": true,
+     "note": "Pi 4B 46 g + heatsink/fan ~14 g, mounted upright on the back (backpack)"},
+    {"name": "buck_5v",      "mass": 0.015, "size": [0.045, 0.015, 0.025], "pos": [-0.4005, 0.256, 0.343], "collide": true,
+     "note": "12 V -> 5.1 V 5 A buck for the Pi, above the Pi on the back"},
+    {"name": "fe_urt1_left", "mass": 0.012, "size": [0.045, 0.012, 0.028], "pos": [-0.355, 0.255, 0.252], "collide": true,
+     "note": "FE-URT-1, bus A: left leg + left arm"},
+    {"name": "fe_urt1_right","mass": 0.012, "size": [0.045, 0.012, 0.028], "pos": [-0.446, 0.255, 0.252], "collide": true,
+     "note": "FE-URT-1, bus B: right leg + right arm"},
+    {"name": "wiring",       "mass": 0.030, "size": [0.060, 0.040, 0.040], "pos": [-0.4005, 0.200, 0.290], "collide": false,
+     "note": "cables, connectors, fuse, switch, capacitor, screws (inside the shell)"}
+  ],
+  "imu": {"name": "imu_bno085", "mass": 0.003, "size": [0.025, 0.020, 0.004], "pos": [-0.400, 0.196, 0.315],
+          "note": "IMU breakout; the gyro site moves here. Gyro is the same anywhere on the rigid torso, but the real IMU's axes must be rotated into the base_link frame in the deploy code"}
+}

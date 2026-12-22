@@ -1,0 +1,134 @@
+{
+ "name": "sit",
+ "source": "stance/keyframes/sit_script_sitc_e1.json (task sitc, human-style crouch-sit)",
+ "postures": [
+  "Standing"
+ ],
+ "result_posture": "Sitting",
+ "fall_detection": false,
+ "interruptible": "never",
+ "notes": [
+  "start from a standing policy pose (walk stopped >= 0.5 s, arms down); min-jerk from the CURRENT pose to frame 1",
+  "the last ~12 cm is a drop onto the battery holder (sit is geometrically blocked lower); fall detection must be off",
+  "hold the last frame after the script (sim held 2 s)",
+  "the sit moves the back 16-18 cm BACKWARD: leave >= 20 cm free behind Johnny",
+  "elbows touch the torso by ~0.4 mm in the seated pose (self-collision alert expected)"
+ ],
+ "keyframes": [
+  {
+   "t": 0.9351,
+   "q": {
+    "right-arm-roll": -0.699008,
+    "right-arm-pitch": -1.527453,
+    "right-arm-elbow": -0.089463,
+    "left-arm-roll": -0.699008,
+    "left-arm-pitch": 1.527453,
+    "left-arm-elbow": 0.089463,
+    "left-hip-yaw": 0.0,
+    "left-hip-roll": 0.0,
+    "left-hip-pitch": -0.331807,
+    "left-knee": 1.243295,
+    "left-ankle-pitch": -0.821874,
+    "left-ankle-roll": 0.0,
+    "right-hip-yaw": 0.0,
+    "right-hip-roll": 0.0,
+    "right-hip-pitch": -0.331807,
+    "right-knee": 1.243295,
+    "right-ankle-pitch": -0.821874,
+    "right-ankle-roll": 0.0
+   }
+  },
+  {
+   "t": 2.1564,
+   "q": {
+    "right-arm-roll": 0.770334,
+    "right-arm-pitch": -1.535682,
+    "right-arm-elbow": 0.371602,
+    "left-arm-roll": 0.770334,
+    "left-arm-pitch": 1.535682,
+    "left-arm-elbow": -0.371602,
+    "left-hip-yaw": 0.0,
+    "left-hip-roll": 0.0,
+    "left-hip-pitch": -1.04989,
+    "left-knee": 1.291286,
+    "left-ankle-pitch": -0.713318,
+    "left-ankle-roll": 0.0,
+    "right-hip-yaw": 0.0,
+    "right-hip-roll": 0.0,
+    "right-hip-pitch": -1.04989,
+    "right-knee": 1.291286,
+    "right-ankle-pitch": -0.713318,
+    "right-ankle-roll": 0.0
+   }
+  },
+  {
+   "t": 3.3607,
+   "q": {
+    "right-arm-roll": 1.317572,
+    "right-arm-pitch": -1.761781,
+    "right-arm-elbow": -0.442614,
+    "left-arm-roll": 1.317572,
+    "left-arm-pitch": 1.761781,
+    "left-arm-elbow": 0.442614,
+    "left-hip-yaw": 0.0,
+    "left-hip-roll": 0.0,
+    "left-hip-pitch": -0.917254,
+    "left-knee": 1.384229,
+    "left-ankle-pitch": -0.7702,
+    "left-ankle-roll": 0.0,
+    "right-hip-yaw": 0.0,
+    "right-hip-roll": 0.0,
+    "right-hip-pitch": -0.917254,
+    "right-knee": 1.384229,
+    "right-ankle-pitch": -0.7702,
+    "right-ankle-roll": 0.0
+   }
+  },
+  {
+   "t": 4.2385,
+   "q": {
+    "right-arm-roll": -0.235981,
+    "right-arm-pitch": -1.378405,
+    "right-arm-elbow": 0.178561,
+    "left-arm-roll": -0.235981,
+    "left-arm-pitch": 1.378405,
+    "left-arm-elbow": -0.178561,
+    "left-hip-yaw": 0.0,
+    "left-hip-roll": 0.0,
+    "left-hip-pitch": -2.094395,
+    "left-knee": 0.624757,
+    "left-ankle-pitch": 1.243326,
+    "left-ankle-roll": 0.0,
+    "right-hip-yaw": 0.0,
+    "right-hip-roll": 0.0,
+    "right-hip-pitch": -2.094395,
+    "right-knee": 0.624757,
+    "right-ankle-pitch": 1.243326,
+    "right-ankle-roll": 0.0
+   }
+  },
+  {
+   "t": 5.2648,
+   "q": {
+    "right-arm-roll": 0.018591,
+    "right-arm-pitch": -1.728654,
+    "right-arm-elbow": -0.318759,
+    "left-arm-roll": 0.018591,
+    "left-arm-pitch": 1.728654,
+    "left-arm-elbow": 0.318759,
+    "left-hip-yaw": 0.0,
+    "left-hip-roll": 0.0,
+    "left-hip-pitch": -1.721878,
+    "left-knee": 0.0,
+    "left-ankle-pitch": 0.204241,
+    "left-ankle-roll": 0.0,
+    "right-hip-yaw": 0.0,
+    "right-hip-roll": 0.0,
+    "right-hip-pitch": -1.721878,
+    "right-knee": 0.0,
+    "right-ankle-pitch": 0.204241,
+    "right-ankle-roll": 0.0
+   }
+  }
+ ]
+}

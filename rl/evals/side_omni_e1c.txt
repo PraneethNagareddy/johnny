@@ -1,0 +1,4 @@
+omni_e1c side vy +0.05: falls 5/5 | measured vy +0.148 vx -0.159 yaw -0.00 | min foot gap 0.0 cm
+omni_e1c side vy -0.05: falls 0/5 | measured vy +0.021 vx -0.010 yaw +0.04 | min foot gap 6.1 cm
+omni_e1c side vy +0.08: falls 5/5 | measured vy +0.192 vx -0.076 yaw -0.01 | min foot gap 0.0 cm
+omni_e1c side vy -0.08: falls 0/5 | measured vy +0.016 vx -0.009 yaw +0.04 | min foot gap 6.1 cm

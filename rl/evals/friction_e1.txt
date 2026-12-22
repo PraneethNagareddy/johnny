@@ -1,0 +1,85 @@
+mu values [0.8, 0.5, 0.4, 0.3, 0.25, 0.2, 0.15], 5 seeds each. walkers: vx / yaw rate / planted-foot slip; squat: knee deg; oneleg: min clearance cm; getup: seconds, tries
+omni_e1t fwd         mu 0.80  falls 0/5  vx +0.156 (cmd +0.15/+0.00)  yaw +0.00 (cmd +0.0)  slip  11.5 mm/s
+omni_e1t fwd         mu 0.50  falls 0/5  vx +0.158 (cmd +0.15/+0.00)  yaw +0.01 (cmd +0.0)  slip  13.9 mm/s
+omni_e1t fwd         mu 0.40  falls 0/5  vx +0.159 (cmd +0.15/+0.00)  yaw +0.01 (cmd +0.0)  slip  15.4 mm/s
+omni_e1t fwd         mu 0.30  falls 0/5  vx +0.163 (cmd +0.15/+0.00)  yaw +0.01 (cmd +0.0)  slip  17.8 mm/s
+omni_e1t fwd         mu 0.25  falls 0/5  vx +0.166 (cmd +0.15/+0.00)  yaw +0.00 (cmd +0.0)  slip  19.9 mm/s
+omni_e1t fwd         mu 0.20  falls 0/5  vx +0.169 (cmd +0.15/+0.00)  yaw +0.00 (cmd +0.0)  slip  23.2 mm/s
+omni_e1t fwd         mu 0.15  falls 0/5  vx +0.173 (cmd +0.15/+0.00)  yaw +0.01 (cmd +0.0)  slip  28.2 mm/s
+omni_e1t back        mu 0.80  falls 1/5  vx -0.199 (cmd -0.15/+0.00)  yaw +0.04 (cmd +0.0)  slip  22.5 mm/s
+omni_e1t back        mu 0.50  falls 0/5  vx -0.118 (cmd -0.15/+0.00)  yaw +0.02 (cmd +0.0)  slip  11.9 mm/s
+omni_e1t back        mu 0.40  falls 0/5  vx -0.117 (cmd -0.15/+0.00)  yaw +0.02 (cmd +0.0)  slip  11.4 mm/s
+omni_e1t back        mu 0.30  falls 0/5  vx -0.116 (cmd -0.15/+0.00)  yaw +0.02 (cmd +0.0)  slip  11.7 mm/s
+omni_e1t back        mu 0.25  falls 0/5  vx -0.115 (cmd -0.15/+0.00)  yaw +0.02 (cmd +0.0)  slip  12.7 mm/s
+omni_e1t back        mu 0.20  falls 0/5  vx -0.114 (cmd -0.15/+0.00)  yaw +0.02 (cmd +0.0)  slip  16.2 mm/s
+omni_e1t back        mu 0.15  falls 0/5  vx -0.114 (cmd -0.15/+0.00)  yaw +0.03 (cmd +0.0)  slip  22.0 mm/s
+omni_e1t spin        mu 0.80  falls 0/5  vx +0.005 (cmd +0.00/+0.00)  yaw +0.61 (cmd +0.6)  slip   8.0 mm/s
+omni_e1t spin        mu 0.50  falls 0/5  vx +0.006 (cmd +0.00/+0.00)  yaw +0.61 (cmd +0.6)  slip   8.1 mm/s
+omni_e1t spin        mu 0.40  falls 0/5  vx +0.007 (cmd +0.00/+0.00)  yaw +0.61 (cmd +0.6)  slip   9.0 mm/s
+omni_e1t spin        mu 0.30  falls 0/5  vx +0.009 (cmd +0.00/+0.00)  yaw +0.62 (cmd +0.6)  slip  11.4 mm/s
+omni_e1t spin        mu 0.25  falls 0/5  vx +0.010 (cmd +0.00/+0.00)  yaw +0.62 (cmd +0.6)  slip  13.6 mm/s
+omni_e1t spin        mu 0.20  falls 0/5  vx +0.011 (cmd +0.00/+0.00)  yaw +0.62 (cmd +0.6)  slip  17.4 mm/s
+omni_e1t spin        mu 0.15  falls 0/5  vx +0.012 (cmd +0.00/+0.00)  yaw +0.62 (cmd +0.6)  slip  22.8 mm/s
+omni_e1t arc         mu 0.80  falls 0/5  vx +0.149 (cmd +0.15/+0.00)  yaw +0.40 (cmd +0.4)  slip  12.6 mm/s
+omni_e1t arc         mu 0.50  falls 0/5  vx +0.150 (cmd +0.15/+0.00)  yaw +0.40 (cmd +0.4)  slip  14.5 mm/s
+omni_e1t arc         mu 0.40  falls 0/5  vx +0.151 (cmd +0.15/+0.00)  yaw +0.40 (cmd +0.4)  slip  15.4 mm/s
+omni_e1t arc         mu 0.30  falls 0/5  vx +0.155 (cmd +0.15/+0.00)  yaw +0.40 (cmd +0.4)  slip  14.2 mm/s
+omni_e1t arc         mu 0.25  falls 0/5  vx +0.158 (cmd +0.15/+0.00)  yaw +0.40 (cmd +0.4)  slip  16.0 mm/s
+omni_e1t arc         mu 0.20  falls 0/5  vx +0.162 (cmd +0.15/+0.00)  yaw +0.40 (cmd +0.4)  slip  18.9 mm/s
+omni_e1t arc         mu 0.15  falls 0/5  vx +0.164 (cmd +0.15/+0.00)  yaw +0.40 (cmd +0.4)  slip  25.2 mm/s
+omni_e1t side        mu 0.80  falls 0/5  vx +0.005 (cmd +0.00/+0.08)  yaw +0.00 (cmd +0.0)  slip  10.5 mm/s
+omni_e1t side        mu 0.50  falls 0/5  vx +0.006 (cmd +0.00/+0.08)  yaw +0.00 (cmd +0.0)  slip  12.4 mm/s
+omni_e1t side        mu 0.40  falls 0/5  vx +0.007 (cmd +0.00/+0.08)  yaw +0.00 (cmd +0.0)  slip  13.5 mm/s
+omni_e1t side        mu 0.30  falls 0/5  vx +0.011 (cmd +0.00/+0.08)  yaw +0.01 (cmd +0.0)  slip  16.8 mm/s
+omni_e1t side        mu 0.25  falls 0/5  vx +0.011 (cmd +0.00/+0.08)  yaw +0.01 (cmd +0.0)  slip  18.6 mm/s
+omni_e1t side        mu 0.20  falls 0/5  vx +0.010 (cmd +0.00/+0.08)  yaw +0.01 (cmd +0.0)  slip  22.2 mm/s
+omni_e1t side        mu 0.15  falls 0/5  vx +0.011 (cmd +0.00/+0.08)  yaw +0.00 (cmd +0.0)  slip  29.7 mm/s
+omni_e1t stand       mu 0.80  falls 0/5  vx +0.000 (cmd +0.00/+0.00)  yaw +0.00 (cmd +0.0)  slip   0.1 mm/s
+omni_e1t stand       mu 0.50  falls 0/5  vx +0.000 (cmd +0.00/+0.00)  yaw +0.00 (cmd +0.0)  slip   0.1 mm/s
+omni_e1t stand       mu 0.40  falls 0/5  vx +0.000 (cmd +0.00/+0.00)  yaw +0.00 (cmd +0.0)  slip   0.1 mm/s
+omni_e1t stand       mu 0.30  falls 0/5  vx +0.000 (cmd +0.00/+0.00)  yaw +0.00 (cmd +0.0)  slip   0.1 mm/s
+omni_e1t stand       mu 0.25  falls 0/5  vx +0.000 (cmd +0.00/+0.00)  yaw +0.00 (cmd +0.0)  slip   0.1 mm/s
+omni_e1t stand       mu 0.20  falls 0/5  vx +0.000 (cmd +0.00/+0.00)  yaw +0.00 (cmd +0.0)  slip   0.1 mm/s
+omni_e1t stand       mu 0.15  falls 0/5  vx +0.000 (cmd +0.00/+0.00)  yaw -0.00 (cmd +0.0)  slip   0.1 mm/s
+run_e1b              mu 0.80  falls 0/5  vx +0.328 (cmd +0.35/+0.00)  yaw -0.04 (cmd +0.0)  slip  40.5 mm/s
+run_e1b              mu 0.50  falls 0/5  vx +0.338 (cmd +0.35/+0.00)  yaw -0.03 (cmd +0.0)  slip  45.6 mm/s
+run_e1b              mu 0.40  falls 0/5  vx +0.341 (cmd +0.35/+0.00)  yaw -0.03 (cmd +0.0)  slip  48.3 mm/s
+run_e1b              mu 0.30  falls 0/5  vx +0.347 (cmd +0.35/+0.00)  yaw -0.03 (cmd +0.0)  slip  54.0 mm/s
+run_e1b              mu 0.25  falls 0/5  vx +0.349 (cmd +0.35/+0.00)  yaw -0.03 (cmd +0.0)  slip  59.7 mm/s
+run_e1b              mu 0.20  falls 2/5  vx +0.197 (cmd +0.35/+0.00)  yaw +0.01 (cmd +0.0)  slip 115.0 mm/s
+run_e1b              mu 0.15  falls 5/5  vx +0.005 (cmd +0.35/+0.00)  yaw +0.27 (cmd +0.0)  slip 360.7 mm/s
+squat_e1             mu 0.80  falls 0/5  knee max 83 deg
+squat_e1             mu 0.50  falls 0/5  knee max 83 deg
+squat_e1             mu 0.40  falls 0/5  knee max 83 deg
+squat_e1             mu 0.30  falls 0/5  knee max 83 deg
+squat_e1             mu 0.25  falls 0/5  knee max 83 deg
+squat_e1             mu 0.20  falls 0/5  knee max 83 deg
+squat_e1             mu 0.15  falls 0/5  knee max 83 deg
+oneleg_e1 left       mu 0.80  falls 0/5  min clearance 3.8 cm
+oneleg_e1 left       mu 0.50  falls 0/5  min clearance 3.8 cm
+oneleg_e1 left       mu 0.40  falls 0/5  min clearance 3.8 cm
+oneleg_e1 left       mu 0.30  falls 0/5  min clearance 3.8 cm
+oneleg_e1 left       mu 0.25  falls 0/5  min clearance 3.8 cm
+oneleg_e1 left       mu 0.20  falls 0/5  min clearance 3.8 cm
+oneleg_e1 left       mu 0.15  falls 0/5  min clearance 3.8 cm
+oneleg_e1 right      mu 0.80  falls 0/5  min clearance 3.9 cm
+oneleg_e1 right      mu 0.50  falls 0/5  min clearance 3.9 cm
+oneleg_e1 right      mu 0.40  falls 0/5  min clearance 3.8 cm
+oneleg_e1 right      mu 0.30  falls 0/5  min clearance 3.8 cm
+oneleg_e1 right      mu 0.25  falls 0/5  min clearance 3.8 cm
+oneleg_e1 right      mu 0.20  falls 0/5  min clearance 3.8 cm
+oneleg_e1 right      mu 0.15  falls 0/5  min clearance 3.8 cm
+getup3_e1 face-up    mu 0.80  falls 0/5  10.6 s, tries 0.0
+getup3_e1 face-up    mu 0.50  falls 0/5  10.6 s, tries 0.0
+getup3_e1 face-up    mu 0.40  falls 1/5  15.8 s, tries 0.6
+getup3_e1 face-up    mu 0.30  falls 4/5  24.5 s, tries 1.6
+getup3_e1 face-up    mu 0.25  falls 1/5  17.5 s, tries 0.8
+getup3_e1 face-up    mu 0.20  falls 2/5  17.5 s, tries 0.8
+getup3_e1 face-up    mu 0.15  falls 4/5  26.2 s, tries 1.8
+getup3_e1 face-down  mu 0.80  falls 0/5  7.9 s, tries 0.0
+getup3_e1 face-down  mu 0.50  falls 0/5  7.9 s, tries 0.0
+getup3_e1 face-down  mu 0.40  falls 0/5  7.9 s, tries 0.0
+getup3_e1 face-down  mu 0.30  falls 0/5  7.9 s, tries 0.0
+getup3_e1 face-down  mu 0.25  falls 0/5  7.9 s, tries 0.0
+getup3_e1 face-down  mu 0.20  falls 0/5  7.9 s, tries 0.0
+getup3_e1 face-down  mu 0.15  falls 0/5  7.9 s, tries 0.0

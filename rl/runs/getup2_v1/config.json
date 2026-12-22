@@ -1,0 +1,20 @@
+{
+  "xml_path": "/Users/nagareddy/CLionProjects/johnny-sim/descriptor2-com-adjusted/descriptor2.xml",
+  "prone_script": "/Users/nagareddy/PycharmProjects/johnny-rl/stance/keyframes/getup_script_prone_t22.json",
+  "rollover_script": "/Users/nagareddy/PycharmProjects/johnny-rl/stance/keyframes/getup_script_rollover.json",
+  "supine_p": 0.5,
+  "pose_w": 2.0,
+  "rise_w": 1.0,
+  "stand_w": 3.0,
+  "energy_w": 0.01,
+  "res_scale": 0.3,
+  "res_scale_arm": 0.5,
+  "servo_speed": 4.7,
+  "joint_damping": 0.64,
+  "armature": 0.01,
+  "frictionloss": 0.05,
+  "knee_min": 0.0,
+  "action_filter": 0.6,
+  "action_rate_w": 1.0,
+  "action_accel_w": 0.5
+}

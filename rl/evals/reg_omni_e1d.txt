@@ -1,0 +1,6 @@
+omni_e1d cmd (0.15, 0, 0): falls 0/5 | measured vx +0.139 vy -0.014 yaw -0.02
+omni_e1d cmd (-0.12, 0, 0): falls 0/5 | measured vx -0.112 vy -0.002 yaw +0.01
+omni_e1d cmd (0, 0, 0.6): falls 0/5 | measured vx +0.010 vy +0.014 yaw +0.60
+omni_e1d cmd (0, 0, -0.6): falls 0/5 | measured vx +0.003 vy -0.010 yaw -0.62
+omni_e1d cmd (0.15, 0, 0.4): falls 0/5 | measured vx +0.141 vy -0.012 yaw +0.40
+omni_e1d cmd (0, 0, 0): falls 0/5 | measured vx +0.000 vy -0.000 yaw -0.00
