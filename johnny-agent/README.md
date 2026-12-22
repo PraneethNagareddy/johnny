@@ -36,12 +36,21 @@ them at a time.
 ./deploy_pi.sh pi@<pi-host>                  # from johnny-agent/ on the Mac: copies it to ~/johnny-agent (keeps the Pi's robot_config.json)
 ssh pi@<pi-host> 'bash ~/johnny-agent/install_pi.sh && sudo reboot'   # first time only
 ```
-`install_pi.sh`: venv + deps (`websockets pyserial smbus2`), I2C on, UART on with the serial console off
+`install_pi.sh`: venv + deps (`websockets pyserial smbus2 dbus-fast cryptography`), I2C on, UART on with the serial console off
 (PL011 on GPIO14/15 for the dock), hostname `johnny` (→ `ws://johnny.local:8765`), systemd service
 `johnny-agent@<user>` (auto-start, auto-restart). Logs: `journalctl -u johnny-agent@$USER -f`.
 It prints `/dev/serial/by-id/...` for the two FE-URT-1s and an `i2cdetect` scan — put those into `robot_config.json`.
 
 Run by hand: `python3 johnny_agent.py` (real hardware) · `python3 johnny_agent.py --mock` (no hardware).
+
+**Wi-Fi setup over Bluetooth** (`ble_setup.py`): a Johnny that has had no Wi-Fi for 30 s (first setup, or
+its known networks are out of range) advertises a Bluetooth LE service. **Scan network** in the studio lists it as *needs Wi-Fi (Bluetooth)*;
+pick it, type the SSID + password, and Johnny joins that network (NetworkManager keeps it for next boot) and the
+studio connects to its new IP. The password is encrypted (X25519 + AES-GCM) so a Bluetooth sniffer cannot read it.
+On Wi-Fi Johnny does not advertise and refuses networks (it is reachable over the network then).
+`robot_config.json` → `"ble_setup": {"enabled": true, "offline_s": 30, "dry_run": false}` (all optional;
+`dry_run` or `JOHNNY_BLE_DRY_RUN=1` never touches Wi-Fi). Needs the NetworkManager polkit rule `install_pi.sh` adds,
+and a Johnny Studio.app built with `johnny-studio/scripts/build_app.sh` after this change (macOS Bluetooth permission).
 
 ### First power-up: bring-up checklist (on the Pi)
 ```bash
@@ -82,6 +91,8 @@ sensors.py              INA226 battery monitor and ICM-45686 IMU drivers (and mo
 bringup.py              first power-up checklist (bus, every servo, voltage, temperature, limits, sensors)
 robot_config.json       servo IDs, signs, zero ticks, limits, bus port, sensor settings (the Pi keeps its own calibrated copy)
 install_pi.sh           one-time Pi setup: venv, I2C/UART, hostname, systemd service, sudo rule for power-off/reboot
+ble_setup.py            Wi-Fi setup over Bluetooth LE when Johnny has no network
+uart_test.py            dock UART check: loopback (TX jumpered to RX), echo + ping across the cable, selftest
 johnny-agent.service    the systemd unit
 requirements-pi.txt     websockets, pyserial, smbus2
 deploy_pi.sh            run on the Mac: copy this folder to the Pi and restart the service

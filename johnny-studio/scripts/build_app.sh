@@ -34,6 +34,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
  <key>CFBundleShortVersionString</key><string>0.2</string>
  <key>LSMinimumSystemVersion</key><string>11.0</string>
  <key>NSHighResolutionCapable</key><true/>
+ <key>NSBluetoothAlwaysUsageDescription</key><string>Johnny Studio finds Johnny over Bluetooth to give it your Wi-Fi network.</string>
  <key>JohnnyStudioProject</key><string>$ROOT</string>
 </dict></plist>
 PLIST

@@ -127,3 +127,18 @@ cd ~/PycharmProjects/johnny-studio
   backup robot_config.before_square_fix.json; limits reset to the MJCF ranges; zero_ticks = 2048 − sign·square·4096/360
   (L/R hip-pitch 1991/2105, knees 2389, ankles 1764). set_zero no longer shifts limits (test updated). Verified in
   telemetry: joints still at 2048 ticks read their square angle (R knee −30.1°, ankles 25.0°/24.9°).
+
+## 2026-12-22 — Wi-Fi setup over Bluetooth
+- `agent/ble_setup.py`: BlueZ GATT service (dbus-fast) in the agent: INFO (host, X25519 key, current Wi-Fi), WIFI
+  (sealed SSID + password, 1-byte-header chunks so no long writes are needed), STATUS (notify). Joins with
+  `nmcli device wifi connect`. Setup mode = no Wi-Fi for offline_s (30 s); owner decision 2026-12-22: Bluetooth is
+  ONLY for first setup / no Wi-Fi (no window after boot). On Wi-Fi it does not advertise and refuses writes. Never logs the password. `--no-ble`; skipped with `--mock`.
+- Studio: `studio/ble_client.py` (bleak). Scan network searches LAN + Bluetooth together; a Bluetooth Johnny opens a
+  Wi-Fi form; on success the studio connects to `ws://<new ip>:8765`. Slow studio commands (discover, ble_wifi) now
+  run as tasks so they do not block the UI's other commands.
+- install_pi.sh: polkit rule so the agent user may add/activate NetworkManager connections; bluez + network-manager;
+  service no longer waits for network-online (no Wi-Fi is exactly when Bluetooth setup is needed).
+  deploy_pi.sh now pip-installs requirements-pi.txt. build_app.sh: NSBluetoothAlwaysUsageDescription (without it
+  macOS kills the app on the first Bluetooth call; the studio refuses to scan instead of crashing).
+- Tests: seal/unseal, tamper + wrong-key rejection, chunking, setup-mode refusal, dry-run join (tests/test_agent.py).
+

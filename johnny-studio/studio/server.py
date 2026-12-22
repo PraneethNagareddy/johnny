@@ -33,6 +33,7 @@ WEB = ROOT / "studio" / "web"
 GESTURES = ROOT / "gestures"
 SETTINGS = ROOT / "studio" / "cache" / "settings.json"
 MOCK_PORT = 8766
+SLOW_CMDS = {"studio.discover", "studio.ble_wifi"}
 
 
 # ------------------------------------------------------------------ find Johnny agents on the local network
@@ -219,7 +220,18 @@ class Studio:
         self.uis: set[web.WebSocketResponse] = set()
         self.link = RobotLink(self.broadcast)
         self.mock_proc: subprocess.Popen | None = None
+        self.tasks: set[asyncio.Task] = set()
         GESTURES.mkdir(exist_ok=True)
+
+    @staticmethod
+    async def _ble_scan():
+        """Bluetooth half of Scan network. Never fails the LAN scan: a Bluetooth problem comes back as ble_error."""
+        try:
+            import ble_client
+            return {"ble": await ble_client.scan()}
+        except Exception as e:
+            log.info("Bluetooth scan: %s: %s", type(e).__name__, e)
+            return {"ble": [], "ble_error": str(e) or type(e).__name__}
 
     async def broadcast(self, msg):
         text = msg if isinstance(msg, str) else json.dumps(msg)
@@ -266,8 +278,15 @@ class Studio:
             target = f"ws://127.0.0.1:{MOCK_PORT}"
             self.save_settings(autoconnect=False)
             await self.link.connect(target); return {"target": target}
-        if c == "discover":
-            return await discover(port=int(msg.get("port", 8765)))
+        if c == "discover":  # the LAN and Bluetooth (Johnnys waiting for Wi-Fi setup) at the same time
+            lan, ble = await asyncio.gather(discover(port=int(msg.get("port", 8765))), self._ble_scan())
+            return {**lan, **ble}
+        if c == "ble_wifi":  # send an SSID + password to a Johnny in Bluetooth setup mode, wait until it joined
+            import ble_client
+
+            async def progress(st):
+                await self.broadcast(dict(type="ble_wifi", address=msg["address"], **st))
+            return await ble_client.provision(msg["address"], msg["ssid"], msg.get("psk", ""), on_status=progress)
         if c == "ports":
             from serial.tools import list_ports
             return [dict(device=p.device, desc=p.description) for p in list_ports.comports()
@@ -341,6 +360,14 @@ class Studio:
         return p
 
     # ------------------------------------------------------------- http
+    async def _reply(self, ws, msg):
+        try:
+            res = dict(type="reply", rid=msg.get("rid"), ok=True, result=await self.studio_cmd(msg))
+        except Exception as e:
+            res = dict(type="reply", rid=msg.get("rid"), ok=False, error=f"{type(e).__name__}: {e}")
+        if not ws.closed:
+            await ws.send_json(res)
+
     async def ws_handler(self, request):
         ws = web.WebSocketResponse(heartbeat=10, max_msg_size=16 * 2**20)
         await ws.prepare(request)
@@ -354,11 +381,11 @@ class Studio:
                     continue
                 msg = json.loads(m.data)
                 if str(msg.get("cmd", "")).startswith("studio."):
-                    try:
-                        res = dict(type="reply", rid=msg.get("rid"), ok=True, result=await self.studio_cmd(msg))
-                    except Exception as e:
-                        res = dict(type="reply", rid=msg.get("rid"), ok=False, error=f"{type(e).__name__}: {e}")
-                    await ws.send_json(res)
+                    if msg["cmd"] in SLOW_CMDS:  # seconds to a minute: do not hold up this UI's other commands
+                        task = asyncio.create_task(self._reply(ws, msg)); self.tasks.add(task)
+                        task.add_done_callback(self.tasks.discard)
+                    else:
+                        await self._reply(ws, msg)
                 else:
                     try:
                         await self.link.send(m.data)

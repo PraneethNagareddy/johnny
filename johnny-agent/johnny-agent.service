@@ -1,7 +1,7 @@
 [Unit]
 Description=Johnny agent (servo buses, INA226, ICM-45686 -> WebSocket :8765 + dock UART)
-After=network-online.target
-Wants=network-online.target
+After=network.target bluetooth.target
+Wants=bluetooth.target
 
 [Service]
 User=%i

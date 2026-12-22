@@ -76,3 +76,50 @@ robot.write_targets({"right-arm-pitch": math.radians(30)})
 assert b.read_reg(sid, 46) == 0 and b.read(sid, 41, 1)[0] == 0, (b.read_reg(sid, 46), b.read(sid, 41, 1))
 assert abs(math.degrees(sts.ticks_to_rad(b.read_reg(sid, 42), ap["zero_ticks"], ap["sign"])) - 30) < 0.2
 print("gesture speed-reset test passed")
+
+# ---- Wi-Fi setup over Bluetooth (ble_setup.py): protocol + setup-mode rules, no Bluetooth needed
+import asyncio, base64, time as _time
+import ble_setup as bs
+priv, pub = bs.new_keypair()
+blob = bs.seal(pub, "Home Net: 5G", "correct horse battery")
+assert b"correct horse" not in blob and bs.unseal(priv, pub, blob) == {"ssid": "Home Net: 5G", "psk": "correct horse battery"}
+for bad in (blob[:-1] + bytes([blob[-1] ^ 1]), bs.seal(bs.new_keypair()[1], "x", "")):  # tampered / sealed for another Johnny
+    try: bs.unseal(priv, pub, bad); raise AssertionError("bad blob accepted")
+    except AssertionError: raise
+    except Exception: pass
+for ssid, psk in (("", "12345678"), ("x" * 33, "12345678"), ("ok", "short")):
+    try: bs.check_network(ssid, psk); raise AssertionError((ssid, psk))
+    except ValueError: pass
+r = bs.Reassembler(); parts = bs.chunks(blob, 19)
+assert len(parts) > 3 and all(len(p) <= 20 for p in parts) and parts[-1][0] & bs.LAST
+assert [r.feed(p) for p in parts][-1] == blob and all(x is None for x in [r.feed(p) for p in parts[:-1]])
+r = bs.Reassembler(); r.feed(parts[0])
+try: r.feed(parts[2]); raise AssertionError("out-of-order chunk accepted")
+except ValueError: pass
+assert r.feed(parts[0]) is None  # chunk 0 restarts cleanly
+assert bs._nm_fields(r"yes:Home Net\: 5G") == ["yes", "Home Net: 5G"]
+
+async def _ble_flow():
+    assert bs.BleSetup({"dry_run": True}).setup_mode()   # dry run: always (safe, never touches Wi-Fi)
+    joined = []
+    async def fake_connect(ssid, psk, dry_run=False):   # never the real nmcli in a test
+        joined.append((ssid, psk)); return {"state": "connected", "ssid": ssid, "ip": "10.0.0.9"}
+    bs.wifi_connect = fake_connect
+    s = bs.BleSetup({})                                 # the real setup-mode rules
+    assert not s.setup_mode()                       # just started: give NetworkManager offline_s to rejoin first
+    s.offline_since -= 31; assert s.setup_mode()    # no Wi-Fi for 31 s -> setup mode
+    info = json.loads(s.info()); assert info["setup"] and info["host"] and len(base64.b64decode(info["pub"])) == 32
+    seen = []
+    for p in bs.chunks(bs.seal(base64.b64decode(info["pub"]), "New", "password1"), 100):
+        s.on_write(p, seen.append)
+    for _ in range(50):
+        if len(seen) == 2: break
+        await asyncio.sleep(0.05)
+    assert [x["state"] for x in seen] == ["connecting", "connected"] and seen[1]["ssid"] == "New", seen
+    assert joined == [("New", "password1")] and s.wifi == {"ssid": "New", "ip": "10.0.0.9"}
+    assert not s.setup_mode()                           # joined -> on Wi-Fi -> setup mode over
+    # on Wi-Fi: no setup mode, writes are refused and nothing is joined
+    try: s.on_write(bs.chunks(b"x" * 80, 100)[0], seen.append); raise AssertionError("write accepted on Wi-Fi")
+    except PermissionError: pass
+asyncio.run(_ble_flow())
+print("ble wifi setup tests passed")

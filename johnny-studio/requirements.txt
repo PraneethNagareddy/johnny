@@ -5,3 +5,5 @@ playwright==1.66.1
 pyserial==3.5
 pywebview==6.2.1
 websockets==17.4
+bleak==3.1.0
+cryptography==51.0.1

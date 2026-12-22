@@ -232,6 +232,23 @@
   </div>
 </div>
 
+<!-- Wi-Fi setup over Bluetooth: send a network to a Johnny that has none (agent/ble_setup.py) -->
+<div id="wifi-pop" class="hidden">
+  <div class="pop-head">
+    <div><b>Wi-Fi setup</b> <small id="wf-dev"></small></div>
+    <button id="wf-close" class="ghost small">✕</button>
+  </div>
+  <form id="wf-form" autocomplete="off">
+    <label for="wf-ssid">network (SSID)</label>
+    <input id="wf-ssid" spellcheck="false" maxlength="32" required>
+    <label for="wf-psk">password</label>
+    <div class="set-row"><input id="wf-psk" type="password" maxlength="63">
+      <label class="inline"><input type="checkbox" id="wf-show"> show</label></div>
+    <p class="hint">Sent over Bluetooth, encrypted. Johnny joins this network and keeps it for next time. Leave the password empty for an open network.</p>
+    <div class="row-btns"><button id="wf-send" class="accent" type="submit">Send to Johnny</button><span id="wf-msg" class="hint"></span></div>
+  </form>
+</div>
+
 <div id="toast"></div>
 <script type="module" src="/web/main.js"></script>
 </body>

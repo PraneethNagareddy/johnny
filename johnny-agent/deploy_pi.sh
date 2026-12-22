@@ -9,6 +9,8 @@ EXCL=(--exclude .venv --exclude __pycache__ --exclude '*.tmp' --exclude tests --
 ssh "$HOST" 'mkdir -p ~/johnny-agent'
 ssh "$HOST" 'test -f ~/johnny-agent/robot_config.json' || scp robot_config.json "$HOST:johnny-agent/"
 rsync -av "${EXCL[@]}" ./ "$HOST:johnny-agent/"
+# new Python deps (quick no-op when nothing changed)
+ssh "$HOST" '~/johnny-agent/.venv/bin/pip install -q -r ~/johnny-agent/requirements-pi.txt'
 # add square_deg (MJCF angle of each joint's square pose = servo zero) where the Pi's config has none; nothing else changes
 python3 -c 'import json,sys; print(json.dumps({j["name"]: j.get("square_deg", 0.0) for j in json.load(open("robot_config.json"))["joints"]}))' \
   | ssh "$HOST" 'python3 -c "

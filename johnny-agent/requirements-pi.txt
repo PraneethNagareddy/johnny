@@ -1,3 +1,5 @@
 websockets>=12
 pyserial>=3.5
 smbus2>=0.4
+dbus-fast>=2.21
+cryptography>=42

@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 sudo apt-get update -qq
-sudo apt-get install -y -qq python3-venv python3-pip avahi-daemon i2c-tools
+sudo apt-get install -y -qq python3-venv python3-pip avahi-daemon i2c-tools bluez network-manager
 python3 -m venv .venv
 .venv/bin/pip install -q -r requirements-pi.txt
 sudo usermod -aG dialout,i2c "$USER"
@@ -24,6 +24,18 @@ fi
 # let the agent shut down / reboot the Pi from the studio (and nothing else as root)
 echo "$USER ALL=(root) NOPASSWD: /usr/bin/systemctl poweroff, /usr/bin/systemctl reboot" | sudo tee /etc/sudoers.d/johnny-agent >/dev/null
 sudo chmod 440 /etc/sudoers.d/johnny-agent && sudo visudo -cf /etc/sudoers.d/johnny-agent >/dev/null
+# Wi-Fi setup over Bluetooth (ble_setup.py): the agent may add/activate NetworkManager Wi-Fi profiles (nothing else)
+sudo tee /etc/polkit-1/rules.d/50-johnny-agent-wifi.rules >/dev/null <<RULES
+// johnny-agent ($USER) joins the Wi-Fi network the studio sends over Bluetooth
+polkit.addRule(function(action, subject) {
+  if (subject.user == "$USER" && (action.id == "org.freedesktop.NetworkManager.network-control" ||
+      action.id == "org.freedesktop.NetworkManager.settings.modify.system" ||
+      action.id == "org.freedesktop.NetworkManager.wifi.scan")) {
+    return polkit.Result.YES;
+  }
+});
+RULES
+sudo systemctl enable --now bluetooth 2>/dev/null || true
 sudo cp johnny-agent.service /etc/systemd/system/johnny-agent@.service
 sudo systemctl daemon-reload
 sudo systemctl enable --now "johnny-agent@$USER"

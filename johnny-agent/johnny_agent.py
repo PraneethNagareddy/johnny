@@ -584,6 +584,7 @@ async def main():
     ap.add_argument("--port", type=int)
     ap.add_argument("--uart", help="also serve on this serial port (dock), e.g. /dev/serial0")
     ap.add_argument("--no-uart", action="store_true")
+    ap.add_argument("--no-ble", action="store_true", help="no Bluetooth Wi-Fi setup service")
     a = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     import websockets
@@ -614,6 +615,11 @@ async def main():
             log.info("UART link on %s", uart_port)
         except Exception as e:
             log.error("UART %s: %s", uart_port, e)
+
+    ble_task = None
+    if not a.mock and not a.no_ble:  # Wi-Fi setup over Bluetooth (ble_setup.py); logs and gives up without BlueZ
+        import ble_setup
+        ble_task = asyncio.create_task(ble_setup.BleSetup(cfg.get("ble_setup"), port).run())
 
     async with websockets.serve(ws_handler, a.host, port, max_size=8 * 2**20):
         log.info("johnny-agent %s on ws://%s:%d  (%d Hz telemetry)", "MOCK" if a.mock else "", a.host, port, hz)

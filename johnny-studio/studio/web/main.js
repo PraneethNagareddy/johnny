@@ -37,7 +37,7 @@ function rpc(cmd, args = {}) {
     if (!ws || ws.readyState !== 1) return rej(new Error('studio not connected'));
     const id = rid++; pending.set(id, { res, rej });
     ws.send(JSON.stringify({ cmd, rid: id, ...args }));
-    setTimeout(() => { if (pending.has(id)) { pending.delete(id); rej(new Error(`${cmd}: timeout`)); } }, (cmd === 'scan' || cmd === 'studio.discover') ? 20000 : 6000);
+    setTimeout(() => { if (pending.has(id)) { pending.delete(id); rej(new Error(`${cmd}: timeout`)); } }, cmd === 'studio.ble_wifi' ? 120000 : (cmd === 'scan' || cmd === 'studio.discover') ? 20000 : 6000);
   });
 }
 async function call(cmd, args, okMsg) {
@@ -52,6 +52,7 @@ function onMsg(m) {
   else if (m.type === 'hello') { S.robotCfg = m.config; S.registers = m.registers; S.statusBits = m.status_bits; S.mock = m.mock; buildTable(); setLink(S.link); }
   else if (m.type === 'link') setLink(m.state, m.detail, m.target);
   else if (m.type === 'event') onEvent(m);
+  else if (m.type === 'ble_wifi' && m.address === S.wifiAddr && m.state === 'connecting') wifiMsg(`Johnny is joining ${m.ssid}…`);
 }
 function setLink(state, detail = '', target) {
   S.link = state; if (target !== undefined) S.target = target;
@@ -786,25 +787,65 @@ async function connectTo(url, msg = '') {
   await call('studio.connect', { target: url }, `${msg}${msg ? ', ' : ''}connecting to ${url}`);
 }
 $('#btn-discover').onclick = async () => {
+  // LAN (agents already on Wi-Fi) + Bluetooth (Johnnys waiting for Wi-Fi setup), searched at the same time
   const b = $('#btn-discover'), sel = $('#found');
   b.disabled = true; b.textContent = 'Scanning…';
   try {
     const r = await rpc('studio.discover');
-    const f = r.found.filter(x => !x.mock), label = x => x.host ? `${x.host} (${x.ip})` : x.ip;
+    const f = r.found.filter(x => !x.mock), bl = r.ble || [], label = x => x.host ? `${x.host} (${x.ip})` : x.ip;
     for (const x of f) if (![...$('#targets').options].some(o => o.value === x.url))
       $('#targets').insertAdjacentHTML('afterbegin', `<option value="${x.url}">`);
-    if (!f.length) {
+    const bleNote = r.ble_error ? ` Bluetooth: ${r.ble_error}` : '';
+    if (!f.length && !bl.length) {
       sel.classList.add('hidden');
-      return toast(`No Johnny found on ${r.networks.join(', ') || 'this network'} (${r.scanned} addresses, ${r.seconds} s). Is the Pi on, on this WiFi, and the agent running?`, true, 7000);
+      return toast(`No Johnny found on ${r.networks.join(', ') || 'this network'} (${r.scanned} addresses, ${r.seconds} s) or over Bluetooth. Is the Pi on and the agent running?${bleNote}`, true, 8000);
     }
-    if (f.length === 1) { sel.classList.add('hidden'); return connectTo(f[0].url, `Found ${label(f[0])}`); }
-    sel.innerHTML = `<option value="">${f.length} found: pick one…</option>` + f.map(x => `<option value="${x.url}">${label(x)}</option>`).join('');
+    if (f.length === 1 && !bl.length) { sel.classList.add('hidden'); return connectTo(f[0].url, `Found ${label(f[0])}`); }
+    S.bleFound = Object.fromEntries(bl.map(x => [x.address, x]));
+    const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    sel.innerHTML = `<option value="">${f.length + bl.length} found: pick one…</option>`
+      + f.map(x => `<option value="${esc(x.url)}">${esc(label(x))}</option>`).join('')
+      + bl.map(x => `<option value="ble:${esc(x.address)}">${esc(x.name)}: needs Wi-Fi (Bluetooth)</option>`).join('');
     sel.classList.remove('hidden'); sel.focus();
-    toast(`${f.length} Johnny agents found: pick one from the list`);
+    toast(`${f.length} on the network${bl.length ? `, ${bl.length} waiting for Wi-Fi setup over Bluetooth` : ''}: pick one from the list${bleNote}`);
   } catch (e) { toast(e.message, true); }
   finally { b.disabled = false; b.textContent = 'Scan network'; }
 };
-$('#found').onchange = e => { const url = e.target.value; if (url) { e.target.classList.add('hidden'); connectTo(url); } };
+$('#found').onchange = e => {
+  const v = e.target.value; if (!v) return;
+  e.target.classList.add('hidden');
+  v.startsWith('ble:') ? openWifiSetup(v.slice(4)) : connectTo(v);
+};
+
+// ---- Wi-Fi setup over Bluetooth: the studio sends SSID + password (encrypted) to a Johnny in setup mode
+function openWifiSetup(address) {
+  S.wifiAddr = address;
+  $('#wf-dev').textContent = S.bleFound?.[address]?.name || 'Johnny';
+  $('#wf-msg').textContent = ''; $('#wf-msg').className = 'hint'; $('#wf-psk').value = '';
+  $('#wf-send').disabled = false;
+  $('#wifi-pop').classList.remove('hidden'); $('#wf-ssid').focus();
+}
+const wifiMsg = (t, cls = '') => { $('#wf-msg').textContent = t; $('#wf-msg').className = 'hint ' + cls; };
+$('#wf-close').onclick = () => { $('#wifi-pop').classList.add('hidden'); $('#wf-psk').value = ''; };
+$('#wf-show').onchange = e => { $('#wf-psk').type = e.target.checked ? 'text' : 'password'; };
+$('#wf-form').onsubmit = async e => {
+  e.preventDefault();
+  const ssid = $('#wf-ssid').value, psk = $('#wf-psk').value;
+  if (psk && (psk.length < 8 || psk.length > 63)) return wifiMsg('a Wi-Fi password is 8-63 characters', 'err');
+  $('#wf-send').disabled = true; wifiMsg('connecting over Bluetooth…');
+  try {
+    const r = await rpc('studio.ble_wifi', { address: S.wifiAddr, ssid, psk });
+    if (r.state !== 'connected') return wifiMsg(`Johnny could not join ${ssid}: ${r.error || r.state}`, 'err');
+    $('#wf-psk').value = '';
+    wifiMsg(`${r.host || 'Johnny'} joined ${r.ssid}${r.ip ? ` at ${r.ip}` : ''}`, 'ok');
+    if (r.dry_run) return toast('dry run: Johnny did not change its Wi-Fi');
+    if (r.ip) {
+      setTimeout(() => $('#wifi-pop').classList.add('hidden'), 1500);
+      await connectTo(`ws://${r.ip}:${r.port || 8765}`, `${r.host || 'Johnny'} is on ${r.ssid}`);
+    }
+  } catch (err) { wifiMsg(err.message, 'err'); }
+  finally { $('#wf-send').disabled = false; }
+};
 
 // ---- Pi power: clean shutdown / reboot (protects the SD card)
 $('#btn-power').onclick = e => { e.stopPropagation(); $('#power-menu').classList.toggle('hidden'); };

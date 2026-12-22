@@ -180,3 +180,13 @@ button.rec { border-color: var(--bad); color: #ff8b88; }
 .set-row input[type=number] { width: 84px; }
 .set-row .hint { font-size: 11px; }
 .set-row input.dirty { border-color: var(--warn); }
+
+/* Wi-Fi setup over Bluetooth */
+#wifi-pop { position: fixed; top: 64px; right: 16px; width: 360px; background: var(--bg2); border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 16px 50px rgba(0,0,0,.55); z-index: 30; }
+#wifi-pop .pop-head { cursor: default; }
+#wf-form { display: grid; gap: 6px; padding: 12px; }
+#wf-form > label { font-size: 12px; color: var(--fg2); }
+#wf-form .set-row { display: flex; gap: 8px; align-items: center; }
+#wf-ssid, #wf-psk { flex: 1; width: 100%; box-sizing: border-box; }
+#wf-msg.err { color: var(--bad); } #wf-msg.ok { color: var(--ok); }
