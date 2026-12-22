@@ -11,5 +11,5 @@
  <key>LSMinimumSystemVersion</key><string>11.0</string>
  <key>NSHighResolutionCapable</key><true/>
  <key>NSBluetoothAlwaysUsageDescription</key><string>Johnny Studio finds Johnny over Bluetooth to give it your Wi-Fi network.</string>
- <key>JohnnyStudioProject</key><string>/Users/nagareddy/PycharmProjects/johnny-studio</string>
+ <key>JohnnyStudioProject</key><string>/Users/nagareddy/johnny/johnny-studio</string>
 </dict></plist>
