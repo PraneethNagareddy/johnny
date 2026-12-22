@@ -1,5 +1,11 @@
 # johnny-core
 
+> **Part of the [johnny](../README.md) monorepo.** This module is the **C++ runtime that runs on Johnny's Raspberry Pi**:
+> it talks to the 18 servos and the sensors, estimates the robot's state, runs the RL policies and keyframe skills
+> exported by [johnny-rl](../johnny-rl/), enforces safety (self-collision, battery, servo temperature/overload, falls),
+> and takes goals from a local LLM planner over a WebSocket. Paths below that start with `~/PycharmProjects/johnny-rl`
+> are `../johnny-rl` in this repo.
+
 On-robot C++20 runtime for Johnny, the 18-DOF humanoid (Raspberry Pi 4B, 18× STS3215, ICM-45686, INA226).
 
 ## START HERE

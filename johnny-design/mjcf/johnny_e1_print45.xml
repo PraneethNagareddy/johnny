@@ -1,0 +1,416 @@
+<mujoco model="johnny_e1">
+    <default>
+        <geom contype="1" conaffinity="1" condim="3" friction="0.8 0.1 0.1" />
+    </default>
+    <compiler angle="radian" eulerseq="XYZ" inertiafromgeom="false" />
+    <option timestep="0.005" gravity="0 0 -9.81" />
+    <visual>
+        <headlight diffuse=".5 .5 .5" ambient=".3 .3 .3" specular="1 1 1" />
+    </visual>
+    <asset>
+        <mesh name="base_link" file="meshes/base_link.stl" scale="0.001 0.001 0.001" />
+        <mesh name="left_shoulder_roll_rigid_bracket_down_1" file="meshes/left_shoulder_roll_rigid_bracket_down_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="left_shoulder_roll_rigid_bracket_up_1" file="meshes/left_shoulder_roll_rigid_bracket_up_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="right_shoulder_roll_rigid_bracket_down_1" file="meshes/right_shoulder_roll_rigid_bracket_down_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="right_shoulder_roll_rigid_bracket_up_1" file="meshes/right_shoulder_roll_rigid_bracket_up_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="Battery_21700-3-1-1_1" file="meshes/Battery_21700-3-1-1_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="Battery_21700-3-3_1" file="meshes/Battery_21700-3-3_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="Battery_21700-3-1_1" file="meshes/Battery_21700-3-1_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="left_shoulder_roll_joint_1" file="meshes/left_shoulder_roll_joint_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="left_shoulder_pitch_joint-1_1" file="meshes/left_shoulder_pitch_joint-1_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="left_eblow_joint_1" file="meshes/left_eblow_joint_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="left_shoulder_roll_move_bracket_1" file="meshes/left_shoulder_roll_move_bracket_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="left_shoulder_pitch_rigid_bracket_1" file="meshes/left_shoulder_pitch_rigid_bracket_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="left_elbow_move_bracket_1" file="meshes/left_elbow_move_bracket_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="left_elbow_rigid_bracket_1" file="meshes/left_elbow_rigid_bracket_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="right_shoulder_roll_joint_1" file="meshes/right_shoulder_roll_joint_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="right_shoulder_roll_move_bracket_1" file="meshes/right_shoulder_roll_move_bracket_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="right_shoulder_pitch_joint_1" file="meshes/right_shoulder_pitch_joint_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="right_shoulder_pitch_rigid_bracket_1" file="meshes/right_shoulder_pitch_rigid_bracket_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="right_elbow_move_bracket_1" file="meshes/right_elbow_move_bracket_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="right_eblow_joint_1" file="meshes/right_eblow_joint_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="right_elbow_rigid_bracket_1" file="meshes/right_elbow_rigid_bracket_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="left_hip_roll_rigid_bracket_up_1" file="meshes/left_hip_roll_rigid_bracket_up_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="left_hip_roll_rigid_bracket_down_1" file="meshes/left_hip_roll_rigid_bracket_down_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="right_hip-roll-rigid-bracket_up_1" file="meshes/right_hip-roll-rigid-bracket_up_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="right_hip-roll-rigid-bracket_down_1" file="meshes/right_hip-roll-rigid-bracket_down_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="left_hip_roll_joint_1" file="meshes/left_hip_roll_joint_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="left_hip_yaw_rigid_bracket_1" file="meshes/left_hip_yaw_rigid_bracket_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="left_hip_yaw_joint_1" file="meshes/left_hip_yaw_joint_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="right_hip-roll-joint_1" file="meshes/right_hip-roll-joint_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="right_hip-yaw-rigid-bracket_1" file="meshes/right_hip-yaw-rigid-bracket_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="right_hip-yaw-joint_1" file="meshes/right_hip-yaw-joint_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="left_hip_pitch_rigid_bracket_1" file="meshes/left_hip_pitch_rigid_bracket_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="right_hip-pitch-rigid-bracket_1" file="meshes/right_hip-pitch-rigid-bracket_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="left_hip_pitch_joint_1" file="meshes/left_hip_pitch_joint_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="left_hip_pitch_move_bracket_1" file="meshes/left_hip_pitch_move_bracket_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="left_knee_rigid_bracket_1" file="meshes/left_knee_rigid_bracket_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="left_knee_joint_1" file="meshes/left_knee_joint_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="left_knee_move_bracket_1" file="meshes/left_knee_move_bracket_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="left_ankle_pitch_rigid_bracket_1" file="meshes/left_ankle_pitch_rigid_bracket_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="left_ankle_pitch-joint_1" file="meshes/left_ankle_pitch-joint_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="left_ankle-pitch-move-bracket_1" file="meshes/left_ankle-pitch-move-bracket_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="left_ankle-roll-move-bracket_1" file="meshes/left_ankle-roll-move-bracket_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="left_ankle-roll-joint_1" file="meshes/left_ankle-roll-joint_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="left_ankle-roll-rigid-bracket_1" file="meshes/left_ankle-roll-rigid-bracket_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="left_foot_1" file="meshes/left_foot_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="right_hip-pitch-joint_1" file="meshes/right_hip-pitch-joint_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="right_hip-pitch-move-bracket_1" file="meshes/right_hip-pitch-move-bracket_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="right_knee-rigid-bracket_1" file="meshes/right_knee-rigid-bracket_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="right_knee-joint_1" file="meshes/right_knee-joint_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="right_knee-move-bracket_1" file="meshes/right_knee-move-bracket_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="right_ankle-pitch-rigid-bracket_1" file="meshes/right_ankle-pitch-rigid-bracket_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="right_ankle-pitch-joint_1" file="meshes/right_ankle-pitch-joint_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="right-ankle-pitch-move-bracket_1" file="meshes/right-ankle-pitch-move-bracket_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="right_ankle-roll-move-bracket-_1" file="meshes/right_ankle-roll-move-bracket-_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="right_ankle-roll-joint_1" file="meshes/right_ankle-roll-joint_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="right_ankle-roll-rigid-bracket_1" file="meshes/right_ankle-roll-rigid-bracket_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="right_foot_1" file="meshes/right_foot_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="Battery_Holder_1" file="meshes/Battery_Holder_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="BMS_HOLDER_1" file="meshes/BMS_HOLDER_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="Daly_Smart_BMS_H-Series_13S_60A_1" file="meshes/Daly_Smart_BMS_H-Series_13S_60A_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="Raspberry-Pi-4-Model-B_1" file="meshes/Raspberry-Pi-4-Model-B_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="fe_urt2_pcb_1" file="meshes/fe_urt2_pcb_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="xt60e-f_1" file="meshes/xt60e-f_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="XT60E-M_V1.1_1" file="meshes/XT60E-M_V1.1_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="perfboard_1" file="meshes/perfboard_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="johnny_servo_hub_with_standoffs-right_1" file="meshes/johnny_servo_hub_with_standoffs-right_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="johnny_servo_hub_with_standoffs---left_1" file="meshes/johnny_servo_hub_with_standoffs---left_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="xt60_to_xt30x4_pdb-1_1" file="meshes/xt60_to_xt30x4_pdb-1_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="IMU-ICM-45686_1" file="meshes/IMU-ICM-45686_1.stl" scale="0.001 0.001 0.001" />
+        <mesh name="mg2d10_f_1" file="meshes/mg2d10_f_1.stl" scale="0.001 0.001 0.001" />
+    </asset>
+    <worldbody>
+        <light directional="true" pos="-0.5 0.5 3" dir="0 0 -1" />
+        <geom name="floor" type="plane" size="5 5 0.1" pos="0 0 0" condim="3" />
+        <light directional="true" pos="-0.5 0.5 3" dir="0 0 -1" />
+        <body name="base_link" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+            <joint type="free" />
+            <geom name="base_link_geom" type="mesh" mesh="base_link" pos="0 0 0" euler="0 0 0" group="2" />
+            <inertial mass="0.104411" pos="-0.39970065505567953 0.21213116659654574 0.2862944023039949" fullinertia="0.000186491 0.000327333 0.00028788 3.03049e-06 -1.3705e-07 2.63147e-05" />
+            <site name="imu_site" pos="-0.40048874013237645 0.2195493884951955 0.23973089218139648" size="0.005" />
+            <body name="right_shoulder_roll_rigid_bracket_down_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                <geom name="right_shoulder_roll_rigid_bracket_down_1_geom" type="mesh" mesh="right_shoulder_roll_rigid_bracket_down_1" pos="0 0 0" euler="0 0 0" group="2" />
+                <inertial mass="0.007309651669272382" pos="-0.4614214966641513 0.1958057612831681 0.34688115709263073" fullinertia="6.767207740285882e-07 1.266825836299286e-06 1.8301170033067568e-06 3.2431905858804067e-10 3.1104201608008614e-08 1.6531526733469526e-10" />
+                <body name="right_shoulder_roll_joint_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                    <geom name="right_shoulder_roll_joint_1_geom" type="mesh" mesh="right_shoulder_roll_joint_1" pos="0 0 0" euler="0 0 0" group="2" />
+                    <inertial mass="0.05593379159764331" pos="-0.46315793295765695 0.18751855506185056 0.3296939480127801" fullinertia="1.2117082154417674e-05 7.523678753697943e-06 1.4315174040619577e-05 1.4887010522674632e-07 -1.5635339793707015e-09 -8.306868951382662e-10" />
+                    <body name="right_shoulder_roll_move_bracket_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                        <joint name="right-arm-roll" type="hinge" axis="1.0 0.0 0.0" pos="-0.481328 0.175289 0.32969" />
+                        <geom name="right_shoulder_roll_move_bracket_1_geom" type="mesh" mesh="right_shoulder_roll_move_bracket_1" pos="0 0 0" euler="0 0 0" group="2" />
+                        <inertial mass="0.009334237562777216" pos="-0.4901547357555326 0.17529598323523632 0.329678099761019" fullinertia="3.0390149668403036e-06 1.070470786136788e-06 3.3623003763217155e-06 2.8629013222591926e-12 -1.3669527749310406e-12 2.525616434739808e-14" />
+                        <body name="right_shoulder_pitch_joint_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                            <joint name="right-arm-pitch" type="hinge" axis="0.0 1.0 0.0" pos="-0.507479 0.156818 0.329642" range="-2.094395 2.094395" limited="true" />
+                            <geom name="right_shoulder_pitch_joint_1_geom" type="mesh" mesh="right_shoulder_pitch_joint_1" pos="0 0 0" euler="0 0 0" group="2" />
+                            <inertial mass="0.05593382645164117" pos="-0.5196995323499847 0.17499253434190037 0.3296454631304186" fullinertia="7.523679603740202e-06 1.2117090153911103e-05 1.4315178193429617e-05 -1.488656583411782e-07 8.30760330319813e-10 -1.5635430636838643e-09" />
+                            <body name="right_shoulder_pitch_rigid_bracket_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                                <geom name="right_shoulder_pitch_rigid_bracket_1_geom" type="mesh" mesh="right_shoulder_pitch_rigid_bracket_1" pos="0 0 0" euler="0 0 0" group="2" />
+                                <inertial mass="0.006080950009475156" pos="-0.5469124220826921 0.1753570066377372 0.32963017898306474" fullinertia="1.4023650114824765e-06 4.4326037563612725e-07 1.097746687473821e-06 5.38275487403303e-08 -4.476872908845686e-11 5.5532472012769646e-11" />
+                                <body name="right_elbow_move_bracket_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                                    <geom name="right_elbow_move_bracket_1_geom" type="mesh" mesh="right_elbow_move_bracket_1" pos="0 0 0" euler="0 0 0" group="2" />
+                                    <inertial mass="0.009334237562777216" pos="-0.5586547204967436 0.1761335763138496 0.32963819802762057" fullinertia="3.0390149668403036e-06 1.0704707861363544e-06 3.3623003763204144e-06 2.8629013222591926e-12 -1.3669529917714751e-12 2.525616434739808e-14" />
+                                    <body name="right_eblow_joint_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                                        <joint name="right-arm-elbow" type="hinge" axis="0.0 1.0 0.0" pos="-0.575977 0.156823 0.329663" range="-2.094395 2.094395" limited="true" />
+                                        <geom name="right_eblow_joint_1_geom" type="mesh" mesh="right_eblow_joint_1" pos="0 0 0" euler="0 0 0" group="2" />
+                                        <inertial mass="0.055933826939591334" pos="-0.5882062308131417 0.17499253432598838 0.3296671688201434" fullinertia="7.523679705626583e-06 1.2117090359670124e-05 1.4315178386924143e-05 -1.4886564160630084e-07 8.30736859511183e-10 -1.5635272317300608e-09" />
+                                        <body name="right_elbow_rigid_bracket_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                                            <geom name="right_elbow_rigid_bracket_1_geom" type="mesh" mesh="right_elbow_rigid_bracket_1" pos="0 0 0" euler="0 0 0" group="2" />
+                                            <inertial mass="0.006080949725208891" pos="-0.6154035949059957 0.17525700351514453 0.32966351953471495" fullinertia="1.402364890645217e-06 4.4326035301923625e-07 1.0977465758144414e-06 5.382754331183844e-08 -4.477650281803358e-11 5.554200301722753e-11" />
+                                        </body>
+                                    </body>
+                                </body>
+                            </body>
+                        </body>
+                    </body>
+                </body>
+            </body>
+            <body name="right_shoulder_roll_rigid_bracket_up_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                <geom name="right_shoulder_roll_rigid_bracket_up_1_geom" type="mesh" mesh="right_shoulder_roll_rigid_bracket_up_1" pos="0 0 0" euler="0 0 0" group="2" />
+                <inertial mass="0.007309714873441566" pos="-0.461321464454287 0.1957878732378131 0.3124668043334722" fullinertia="6.767258590629783e-07 1.2668274272133184e-06 1.830123835004074e-06 -3.2431842302872715e-10 -3.1105010371004424e-08 1.6525245814759046e-10" />
+            </body>
+            <body name="left_shoulder_roll_rigid_bracket_down_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                <geom name="left_shoulder_roll_rigid_bracket_down_1_geom" type="mesh" mesh="left_shoulder_roll_rigid_bracket_down_1" pos="0 0 0" euler="0 0 0" group="2" />
+                <inertial mass="0.0073096096227506235" pos="-0.33765235759097795 0.19589502665273745 0.34695878087901194" fullinertia="6.767160711960638e-07 1.2668121215407904e-06 1.8301005448623404e-06 3.238055996837401e-10 3.110442474559775e-08 1.6543959941144742e-10" />
+                <body name="left_shoulder_roll_joint_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                    <geom name="left_shoulder_roll_joint_1_geom" type="mesh" mesh="left_shoulder_roll_joint_1" pos="0 0 0" euler="0 0 0" group="2" />
+                    <inertial mass="0.05593379594121516" pos="-0.3371956506925256 0.18760783555964808 0.32976387137030677" fullinertia="1.2117085575311451e-05 7.523678722769558e-06 1.431517705336241e-05 -1.4887057797228695e-07 -1.562034094085285e-09 8.315929295003854e-10" />
+                    <body name="left_shoulder_roll_move_bracket_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                        <joint name="left-arm-roll" type="hinge" axis="1.0 0.0 0.0" pos="-0.319021 0.175387 0.329768" />
+                        <geom name="left_shoulder_roll_move_bracket_1_geom" type="mesh" mesh="left_shoulder_roll_move_bracket_1" pos="0 0 0" euler="0 0 0" group="2" />
+                        <inertial mass="0.009334221787093587" pos="-0.30995254794023647 0.17538743337388432 0.32975671488850866" fullinertia="3.0390126706521074e-06 1.070470781417256e-06 3.362297282715832e-06 -3.54144946874968e-12 -7.412411613325065e-13 -7.495168765150884e-13" />
+                        <body name="left_shoulder_pitch_joint-1_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                            <joint name="left-arm-pitch" type="hinge" axis="0.0 1.0 0.0" pos="-0.292637 0.156914 0.329793" range="-2.094395 2.094395" limited="true" />
+                            <geom name="left_shoulder_pitch_joint-1_1_geom" type="mesh" mesh="left_shoulder_pitch_joint-1_1" pos="0 0 0" euler="0 0 0" group="2" />
+                            <inertial mass="0.05593382559318996" pos="-0.2804077573314475 0.17508397138190618 0.3297893535998083" fullinertia="7.5236792201399325e-06 1.2117092307695199e-05 1.4315180012965459e-05 1.48866166126832e-07 8.316433973767912e-10 1.5620148004907852e-09" />
+                            <body name="left_shoulder_pitch_rigid_bracket_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                                <geom name="left_shoulder_pitch_rigid_bracket_1_geom" type="mesh" mesh="left_shoulder_pitch_rigid_bracket_1" pos="0 0 0" euler="0 0 0" group="2" />
+                                <inertial mass="0.0060809523263473325" pos="-0.2531948702010916 0.17544842130159988 0.3298046173164579" fullinertia="1.4023657536864093e-06 4.432607539882078e-07 1.0977475131575265e-06 -5.382769806787499e-08 -4.488127935704106e-11 -5.565241410071531e-11" />
+                                <body name="left_elbow_move_bracket_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                                    <geom name="left_elbow_move_bracket_1_geom" type="mesh" mesh="left_elbow_move_bracket_1" pos="0 0 0" euler="0 0 0" group="2" />
+                                    <inertial mass="0.00933420838080892" pos="-0.2414525479297156 0.17622503085270322 0.3297965945619754" fullinertia="3.0390069346798634e-06 1.0704682395670621e-06 3.362291784101681e-06 -3.261850370969016e-12 -1.1238265092833322e-12 -8.13118344357433e-13" />
+                                    <body name="left_eblow_joint_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                                        <joint name="left-arm-elbow" type="hinge" axis="0.0 1.0 0.0" pos="-0.22413 0.156914 0.329772" range="-2.094395 2.094395" limited="true" />
+                                        <geom name="left_eblow_joint_1_geom" type="mesh" mesh="left_eblow_joint_1" pos="0 0 0" euler="0 0 0" group="2" />
+                                        <inertial mass="0.055933826231807836" pos="-0.21190103750554312 0.17508397222450878 0.3297676479605153" fullinertia="7.523679718555477e-06 1.2117089772190406e-05 1.4315177879626814e-05 1.4886571415894181e-07 8.315466735325794e-10 1.5620180942969852e-09" />
+                                        <body name="left_elbow_rigid_bracket_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                                            <geom name="left_elbow_rigid_bracket_1_geom" type="mesh" mesh="left_elbow_rigid_bracket_1" pos="0 0 0" euler="0 0 0" group="2" />
+                                            <inertial mass="0.006080952694771244" pos="-0.18470367828312337 0.17534841957412414 0.32977131499573326" fullinertia="1.4023658988810295e-06 4.432607772082405e-07 1.0977476370016039e-06 -5.382770235719562e-08 -4.4882376894900267e-11 -5.565376442031103e-11" />
+                                        </body>
+                                    </body>
+                                </body>
+                            </body>
+                        </body>
+                    </body>
+                </body>
+            </body>
+            <body name="left_shoulder_roll_rigid_bracket_up_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                <geom name="left_shoulder_roll_rigid_bracket_up_1_geom" type="mesh" mesh="left_shoulder_roll_rigid_bracket_up_1" pos="0 0 0" euler="0 0 0" group="2" />
+                <inertial mass="0.0073096786597035505" pos="-0.33765236378613117 0.19589575291177933 0.3126002314298619" fullinertia="6.767215979480799e-07 1.2668161480620943e-06 1.8301099757491845e-06 -3.243120784944542e-10 -3.1104469275190436e-08 1.652496800421538e-10" />
+            </body>
+            <body name="Battery_21700-3-3_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                <geom name="Battery_21700-3-3_1_geom" type="mesh" mesh="Battery_21700-3-3_1" pos="0 0 0" euler="0 0 0" group="2" />
+                <inertial mass="0.06804181259957029" pos="-0.4372524936628613 0.2106333779715809 0.21776287882679132" fullinertia="3.826767690875456e-06 2.9808621808895264e-05 2.980916728444541e-05 -2.335989048030118e-09 1.356969051014012e-11 3.20483743709854e-12" />
+            </body>
+            <body name="left_hip_roll_rigid_bracket_up_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                <geom name="left_hip_roll_rigid_bracket_up_1_geom" type="mesh" mesh="left_hip_roll_rigid_bracket_up_1" pos="0 0 0" euler="0 0 0" group="2" />
+                <inertial mass="0.007309714289284811" pos="-0.35272730344642617 0.21723504239278815 0.272790667998628" fullinertia="1.2668272550587101e-06 6.767256859922192e-07 1.8301235996916534e-06 -3.2432212850649206e-10 1.6525421753666586e-10 -3.1104945418186994e-08" />
+                <body name="left_hip_roll_joint_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                    <geom name="left_hip_roll_joint_1_geom" type="mesh" mesh="left_hip_roll_joint_1" pos="0 0 0" euler="0 0 0" group="2" />
+                    <inertial mass="0.0559338398415218" pos="-0.361025910037972 0.21676589449576183 0.2555934097377637" fullinertia="7.523683998298704e-06 1.21170925044458e-05 1.4315182449977856e-05 1.488646514816519e-07 8.30965620965407e-10 1.562716300546746e-09" />
+                    <body name="left_hip_yaw_rigid_bracket_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                        <joint name="left-hip-yaw" type="hinge" axis="0.0 1.0 0.0" pos="-0.373255 0.198596 0.255597" range="-1.570796 0.785398" limited="true" />
+                        <geom name="left_hip_yaw_rigid_bracket_1_geom" type="mesh" mesh="left_hip_yaw_rigid_bracket_1" pos="0 0 0" euler="0 0 0" group="2" />
+                        <inertial mass="0.007309714823589847" pos="-0.37325547698194345 0.19602757144616254 0.2549627803075808" fullinertia="1.2668273806467267e-06 1.830123787089277e-06 6.767258239359121e-07 -1.65252468393301e-10 3.2431848265984664e-10 -3.110495089069746e-08" />
+                        <body name="left_hip_yaw_joint_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                            <geom name="left_hip_yaw_joint_1_geom" type="mesh" mesh="left_hip_yaw_joint_1" pos="0 0 0" euler="0 0 0" group="2" />
+                            <inertial mass="0.055933827465247145" pos="-0.3649543162772581 0.17880521312254144 0.25451607895033573" fullinertia="7.523680364570837e-06 1.431517824943343e-05 1.2117090199088507e-05 -8.309659891604648e-10 -1.4886294795631028e-07 1.5627092749166682e-09" />
+                            <body name="left_hip_pitch_rigid_bracket_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                                <joint name="left-hip-roll" type="hinge" axis="0.0 0.0 1.0" pos="-0.352725 0.178809 0.236346" />
+                                <geom name="left_hip_pitch_rigid_bracket_1_geom" type="mesh" mesh="left_hip_pitch_rigid_bracket_1" pos="0 0 0" euler="0 0 0" group="2" />
+                                <inertial mass="0.007309688742627081" pos="-0.35335846068903953 0.17879388462038395 0.23355577958581528" fullinertia="6.767231771318038e-07 1.266818157248965e-06 1.8301132683378254e-06 3.245313633169593e-10 -3.1104764729389736e-08 -1.6519698071504677e-10" />
+                                <body name="left_hip_pitch_joint_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                                    <geom name="left_hip_pitch_joint_1_geom" type="mesh" mesh="left_hip_pitch_joint_1" pos="0 0 0" euler="0 0 0" group="2" />
+                                    <inertial mass="0.05593378969140282" pos="-0.35381547341559183 0.17052539546267306 0.21634964451110936" fullinertia="1.2117084253335936e-05 7.523677352426483e-06 1.4315173188880759e-05 1.48871133890012e-07 -1.5627156634695494e-09 -8.310343390001418e-10" />
+                                    <body name="left_hip_pitch_move_bracket_1" pos="0.0 -0.01825341371322992 0.014619665950345652" euler="-0.0872664625997176 -0.0 0.0">
+                                        <joint name="left-hip-pitch" type="hinge" axis="1.0 0.0 0.0" pos="-0.333811 0.15829598141646561 0.21634599972959026" range="-2.094395 0.645772" limited="true" />
+                                        <geom name="left_hip_pitch_move_bracket_1_geom" type="mesh" mesh="left_hip_pitch_move_bracket_1" pos="0 0 0" euler="0 0 0" group="2" />
+                                        <inertial mass="0.009334201816318229" pos="-0.3527052613277503 0.15831058438648668 0.19899544496524119" fullinertia="1.0704666948570642e-06 3.3622856736206558e-06 3.0390014884374226e-06 -4.489480897777389e-13 4.275860384156491e-12 6.69115635341346e-13" />
+                                        <body name="left_knee_rigid_bracket_1" pos="0.0 -4.440892098500626e-18 2.220446049250313e-18" euler="4.163336342344335e-17 -0.0 0.0">
+                                            <geom name="left_knee_rigid_bracket_1_geom" type="mesh" mesh="left_knee_rigid_bracket_1" pos="0 0 0" euler="0 0 0" group="2" />
+                                            <inertial mass="0.006080932767987841" pos="-0.35357692475443286 0.15832318303633924 0.1872575902384931" fullinertia="4.432590095497925e-07 1.0977403910219377e-06 1.4023582741477447e-06 -5.563246733150685e-11 -5.382736607957907e-08 -4.48653446179864e-11" />
+                                            <body name="left_knee_joint_1" pos="0.0 0.0 0.0" euler="2.7755575615628926e-17 -0.0 0.0">
+                                                <geom name="left_knee_joint_1_geom" type="mesh" mesh="left_knee_joint_1" pos="0 0 0" euler="0 0 0" group="2" />
+                                                <inertial mass="0.05593378509546504" pos="-0.3538154724801653 0.15832159327603812 0.1600747755461632" fullinertia="1.2117084299194218e-05 1.4315173371994449e-05 7.523675616945164e-06 1.5627969196783822e-09 1.4887109518755275e-07 8.311467283239957e-10" />
+                                                <body name="left_knee_move_bracket_1" pos="0.0 0.09513427518698092 -0.059355202231678346" euler="0.5235987755982987 -0.0 0.0">
+                                                    <joint name="left-knee" type="hinge" axis="1.0 0.0 0.0" pos="-0.333811 0.1583251305229825 0.1478450044198795" range="-1.570796 1.570796" limited="true" />
+                                                    <geom name="left_knee_move_bracket_1_geom" type="mesh" mesh="left_knee_move_bracket_1" pos="0 0 0" euler="0 0 0" group="2" />
+                                                    <inertial mass="0.009334233809223201" pos="-0.3527550907088351 0.1582967336927564 0.13049547613512835" fullinertia="1.070472125846056e-06 3.3623025190174293e-06 3.039015794260477e-06 -4.254690408699206e-12 -1.2922729198774756e-12 9.806563895028037e-13" />
+                                                    <body name="left_ankle_pitch_rigid_bracket_1" pos="0.0 8.881784197001253e-18 -1.7763568394002505e-17" euler="-1.6653345369377319e-16 -0.0 0.0">
+                                                        <geom name="left_ankle_pitch_rigid_bracket_1_geom" type="mesh" mesh="left_ankle_pitch_rigid_bracket_1" pos="0 0 0" euler="0 0 0" group="2" />
+                                                        <inertial mass="0.006080913260915" pos="-0.3535769274746548 0.15831379892670988 0.11891014547367382" fullinertia="4.4325778782909695e-07 1.097738048706004e-06 1.4023549757277544e-06 -5.5627761589435915e-11 -5.3827322512343693e-08 -4.486144424341958e-11" />
+                                                        <body name="left_ankle_pitch-joint_1" pos="0.0 -8.881784197001253e-18 1.7763568394002505e-17" euler="-1.6653345369377373e-16 -0.0 0.0">
+                                                            <geom name="left_ankle_pitch-joint_1_geom" type="mesh" mesh="left_ankle_pitch-joint_1" pos="0 0 0" euler="0 0 0" group="2" />
+                                                            <inertial mass="0.05593378490868779" pos="-0.3538154715574822 0.1583016804917499 0.09173493880883907" fullinertia="1.211708137809726e-05 1.4315170598350355e-05 7.523675673981037e-06 1.5627705930148057e-09 1.488714761828664e-07 8.311840770822168e-10" />
+                                                            <body name="left_ankle-pitch-move-bracket_1" pos="0.0 -0.018768496290855276 0.07435186206074934" euler="-0.436332312998579 -0.0 0.0">
+                                                                <joint name="left-ankle-pitch" type="hinge" axis="1.0 0.0 0.0" pos="-0.333811 0.1583057889422666 0.07950540794329282" range="-4.363323 1.570796" limited="true" />
+                                                                <geom name="left_ankle-pitch-move-bracket_1_geom" type="mesh" mesh="left_ankle-pitch-move-bracket_1" pos="0 0 0" euler="0 0 0" group="2" />
+                                                                <inertial mass="0.009334233468299898" pos="-0.35326923694366996 0.1582967330890534 0.062195486894112674" fullinertia="1.0704720675382053e-06 3.362302379013778e-06 3.039015703265111e-06 -4.256647985478868e-12 -1.376475783397895e-12 8.854330429704816e-13" />
+                                                                <body name="left_ankle-roll-move-bracket_1" pos="0.0 -4.440892098500626e-18 1.1102230246251566e-18" euler="0.0 -0.0 0.0">
+                                                                    <geom name="left_ankle-roll-move-bracket_1_geom" type="mesh" mesh="left_ankle-roll-move-bracket_1" pos="0 0 0" euler="0 0 0" group="2" />
+                                                                    <inertial mass="0.009334234002445523" pos="-0.3532550179994716 0.15830548082425838 0.04460755160742612" fullinertia="3.3623009661672707e-06 1.0704723061103873e-06 3.039016563390667e-06 -9.026958867897954e-15 -4.4895641024278434e-13 -1.332249993778415e-12" />
+                                                                    <body name="left_ankle-roll-joint_1" pos="0.0 -4.440892098500626e-18 1.1102230246251566e-18" euler="0.0 -0.0 0.0">
+                                                                        <joint name="left-ankle-roll" type="hinge" axis="0.0 0.9999999999999996 -1.9984014443252818e-15" pos="-0.353245 0.13957078894226652 0.027281407943292892" range="-0.523599 1.047198" limited="true" />
+                                                                        <geom name="left_ankle-roll-joint_1_geom" type="mesh" mesh="left_ankle-roll-joint_1" pos="0 0 0" euler="0 0 0" group="2" />
+                                                                        <inertial mass="0.055933834863259924" pos="-0.34101598783189496 0.15774022149709246 0.027277276742205855" fullinertia="7.523680350873026e-06 1.2117091710945109e-05 1.4315179483796723e-05 1.488677594143998e-07 8.310297075050035e-10 1.5628264345667598e-09" />
+                                                                        <body name="left_ankle-roll-rigid-bracket_1" pos="0.0 -4.440892098500626e-18 1.1102230246251566e-18" euler="0.0 -0.0 0.0">
+                                                                            <geom name="left_ankle-roll-rigid-bracket_1_geom" type="mesh" mesh="left_ankle-roll-rigid-bracket_1" pos="0 0 0" euler="0 0 0" group="2" />
+                                                                            <inertial mass="0.007309694335097248" pos="-0.33272202974950793 0.15820732664221637 0.010075426959412352" fullinertia="1.2668245123633706e-06 6.76723940898349e-07 1.8301192233559864e-06 3.2432165980589305e-10 1.6525422240879865e-10 3.1104569559211275e-08" />
+                                                                            <body name="left_foot_1" pos="0.0 -4.440892098500626e-18 1.1102230246251566e-18" euler="0.0 -0.0 0.0">
+                                                                                <geom name="left_foot_1_geom" type="mesh" mesh="left_foot_1" pos="0 0 0" euler="0 0 0" group="2" />
+                                                                                <inertial mass="0.0195804" pos="-0.3400027933477018 0.15542772252014078 0.004606346908447785" fullinertia="1.44582e-05 6.9083e-06 2.08886e-05 6.27724e-09 5.89549e-09 7.60016e-08" />
+                                                                            </body>
+                                                                        </body>
+                                                                    </body>
+                                                                </body>
+                                                            </body>
+                                                        </body>
+                                                    </body>
+                                                </body>
+                                            </body>
+                                        </body>
+                                    </body>
+                                </body>
+                            </body>
+                        </body>
+                    </body>
+                </body>
+            </body>
+            <body name="left_hip_roll_rigid_bracket_down_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                <geom name="left_hip_roll_rigid_bracket_down_1_geom" type="mesh" mesh="left_hip_roll_rigid_bracket_down_1" pos="0 0 0" euler="0 0 0" group="2" />
+                <inertial mass="0.00730971428928481" pos="-0.3527085638631439 0.21723504239278824 0.2384386181952197" fullinertia="1.2668272550583849e-06 6.767256859917855e-07 1.8301235996912198e-06 3.243221287233325e-10 1.6525421742824564e-10 3.1104945418186994e-08" />
+            </body>
+            <body name="right_hip-roll-rigid-bracket_up_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                <geom name="right_hip-roll-rigid-bracket_up_1_geom" type="mesh" mesh="right_hip-roll-rigid-bracket_up_1" pos="0 0 0" euler="0 0 0" group="2" />
+                <inertial mass="0.007309714813742442" pos="-0.4476333093339926 0.21713462060098215 0.272839667165229" fullinertia="1.2668274492321635e-06 6.767258314533363e-07 1.8301238610153852e-06 -3.243184900324214e-10 1.6525246991118403e-10 -3.110493781429769e-08" />
+                <body name="right_hip-roll-joint_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                    <geom name="right_hip-roll-joint_1_geom" type="mesh" mesh="right_hip-roll-joint_1" pos="0 0 0" euler="0 0 0" group="2" />
+                    <inertial mass="0.055933830413712596" pos="-0.4393420187856455 0.21666546883275772 0.2556122635718303" fullinertia="7.523680693863853e-06 1.2117091918263656e-05 1.431517898943177e-05 -1.4886490941334873e-07 8.310682706250128e-10 -1.5627428183971614e-09" />
+                    <body name="right_hip-yaw-rigid-bracket_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                        <joint name="right-hip-yaw" type="hinge" axis="0.0 1.0 0.0" pos="-0.427113 0.198496 0.255608" range="-0.785398 1.570796" limited="true" />
+                        <geom name="right_hip-yaw-rigid-bracket_1_geom" type="mesh" mesh="right_hip-yaw-rigid-bracket_1" pos="0 0 0" euler="0 0 0" group="2" />
+                        <inertial mass="0.007309714823589847" pos="-0.42711343291456055 0.1955624072615922 0.2549671290624636" fullinertia="1.2668273806466183e-06 1.8301237870894937e-06 6.767258239365626e-07 -1.6525246817646055e-10 3.2431848276826686e-10 -3.110495089080588e-08" />
+                        <body name="right_hip-yaw-joint_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                            <geom name="right_hip-yaw-joint_1_geom" type="mesh" mesh="right_hip-yaw-joint_1" pos="0 0 0" euler="0 0 0" group="2" />
+                            <inertial mass="0.055933825479436414" pos="-0.43542795448786975 0.17832849971012996 0.25452042547371895" fullinertia="7.523679304981788e-06 1.4315178001086948e-05 1.2117090821436166e-05 -8.310704841321681e-10 1.4886461657467875e-07 -1.5627386992962677e-09" />
+                            <body name="right_hip-pitch-rigid-bracket_1" pos="-0.0007895034997951214 -0.001969308888249094 -1.018932021759013e-15" euler="1.0958956766038322e-20 5.578652204021947e-19 -0.004403018912976047">
+                                <joint name="right-hip-roll" type="hinge" axis="-5.578652204021957e-19 1.0958956766038366e-20 1.000000000000004" pos="-0.4476570015789319 0.1783250015651567 0.23635100000000198" />
+                                <geom name="right_hip-pitch-rigid-bracket_1_geom" type="mesh" mesh="right_hip-pitch-rigid-bracket_1" pos="0 0 0" euler="0 0 0" group="2" />
+                                <inertial mass="0.007309688742627081" pos="-0.4483201611284944 0.1783309329602287 0.23356012834069995" fullinertia="6.767231771296612e-07 1.2668181572504666e-06 1.8301132683443455e-06 3.2453136311459037e-10 -3.1104764729331675e-08 -1.6519698072334388e-10" />
+                                <body name="right_hip-pitch-joint_1" pos="1.3877787807814457e-19 -2.7755575615628914e-19 0.0" euler="1.504632769052528e-36 -0.0 -5.8215603397601736e-39">
+                                    <geom name="right_hip-pitch-joint_1_geom" type="mesh" mesh="right_hip-pitch-joint_1" pos="0 0 0" euler="0 0 0" group="2" />
+                                    <inertial mass="0.05593379937182067" pos="-0.4487344878429787 0.17003961186987426 0.21634964454016933" fullinertia="1.211708495797466e-05 7.523680393339457e-06 1.4315176483727908e-05 1.4886991830729022e-07 -1.5627356658962131e-09 -8.310398595626452e-10" />
+                                    <body name="right_hip-pitch-move-bracket_1" pos="-4.878042414446781e-16 -0.018255228948175946 0.014578090229834409" euler="-0.08726646259870048 1.478733809007098e-15 3.9811903773667797e-16">
+                                        <joint name="right-hip-pitch" type="hinge" axis="0.999999693254453 3.323149194191244e-09 2.90739365688044e-10" pos="-0.46690890033296023 0.15781901776589005 0.21634600535008175" range="-2.094395 0.645772" limited="true" />
+                                        <geom name="right_hip-pitch-move-bracket_1_geom" type="mesh" mesh="right_hip-pitch-move-bracket_1" pos="0 0 0" euler="0 0 0" group="2" />
+                                        <inertial mass="0.00933423461703912" pos="-0.4476241703517224 0.15782477927805086 0.19899547987616212" fullinertia="1.0704722346124985e-06 3.362302761776716e-06 3.0390159808213695e-06 -4.258470337865717e-12 -1.297170698137163e-12 9.641270907850628e-13" />
+                                        <body name="right_knee-rigid-bracket_1" pos="-1.3877787807814457e-19 8.881784197001253e-18 4.440892098500626e-18" euler="-2.7755575615628904e-16 -1.4288509510498366e-19 -3.2194138181966225e-19">
+                                            <geom name="right_knee-rigid-bracket_1_geom" type="mesh" mesh="right_knee-rigid-bracket_1" pos="0 0 0" euler="0 0 0" group="2" />
+                                            <inertial mass="0.006080932848878584" pos="-0.4484959768677313 0.15783740052156234 0.18725759024991961" fullinertia="4.432590158564819e-07 1.0977403956686148e-06 1.4023582836863397e-06 -5.5632978553251784e-11 -5.3827366345146226e-08 -4.486569696207988e-11" />
+                                            <body name="right_knee-joint_1" pos="0.0 1.7763568394002505e-17 -8.881784197001253e-18" euler="-2.359223927328458e-16 1.5088980644590671e-18 -1.869146206625247e-19">
+                                                <geom name="right_knee-joint_1_geom" type="mesh" mesh="right_knee-joint_1" pos="0 0 0" euler="0 0 0" group="2" />
+                                                <inertial mass="0.055933790567351475" pos="-0.44873448773741476 0.1578358110000179 0.16007477504717152" fullinertia="1.2117085481304128e-05 1.431517662680272e-05 7.523678283613708e-06 1.562582603997216e-09 1.4886961366630987e-07 8.308917009964114e-10" />
+                                                <body name="right_knee-move-bracket_1" pos="-2.453592884421596e-16 0.09507357002128916 -0.059111138008585806" euler="0.5235987755982973 6.64428466471645e-17 -3.806780527049573e-16">
+                                                    <joint name="right-knee" type="hinge" axis="0.9999996932544516 3.0233017252884187e-09 -1.4097870557581993e-09" pos="-0.46690870660605477 0.1578395350295681 0.14785424074660172" range="-1.570796 1.570796" limited="true" />
+                                                    <geom name="right_knee-move-bracket_1_geom" type="mesh" mesh="right_knee-move-bracket_1" pos="0 0 0" euler="0 0 0" group="2" />
+                                                    <inertial mass="0.009334233809223201" pos="-0.4476741428328573 0.15781097014295148 0.13049547613512918" fullinertia="1.0704721258443387e-06 3.362302519017333e-06 3.0390157942791634e-06 -4.254690637002432e-12 -1.2922728612204293e-12 9.806558817065518e-13" />
+                                                    <body name="right_ankle-pitch-rigid-bracket_1" pos="0.0 0.0 -8.881784197001253e-18" euler="-1.1102230246251565e-16 -2.266209219415664e-19 5.692266868189777e-19">
+                                                        <geom name="right_ankle-pitch-rigid-bracket_1_geom" type="mesh" mesh="right_ankle-pitch-rigid-bracket_1" pos="0 0 0" euler="0 0 0" group="2" />
+                                                        <inertial mass="0.006080913341798186" pos="-0.4484959795879467 0.15782801641192 0.11891014548511022" fullinertia="4.432577941341197e-07 1.0977380533591866e-06 1.4023549852727162e-06 -5.562827278318327e-11 -5.382732277750708e-08 -4.4861797092993206e-11" />
+                                                        <body name="right_ankle-pitch-joint_1" pos="0.0 0.0 0.0" euler="-1.665334536937734e-16 -6.970474485869023e-19 6.237656775975231e-18">
+                                                            <geom name="right_ankle-pitch-joint_1_geom" type="mesh" mesh="right_ankle-pitch-joint_1" pos="0 0 0" euler="0 0 0" group="2" />
+                                                            <inertial mass="0.05593379037698689" pos="-0.448734486811136 0.1578158982156041 0.09173493831023956" fullinertia="1.2117082558797133e-05 1.4315173851447431e-05 7.523678340169302e-06 1.5625559126823608e-09 1.4886999691527479e-07 8.309289998127228e-10" />
+                                                            <body name="right-ankle-pitch-move-bracket_1" pos="4.299338662860919e-16 -0.01881401033984977 0.07414656145291057" euler="-0.4363323129985776 -7.383240292819987e-19 1.1950867128100179e-17">
+                                                                <joint name="right-ankle-pitch" type="hinge" axis="0.9999996932544547 3.3358440480399376e-09 1.4269310926050324e-15" pos="-0.4669038094218511 0.15781957385676448 0.07950585798259796" range="-4.363323 1.570796" limited="true" />
+                                                                <geom name="right-ankle-pitch-move-bracket_1_geom" type="mesh" mesh="right-ankle-pitch-move-bracket_1" pos="0 0 0" euler="0 0 0" group="2" />
+                                                                <inertial mass="0.0093342006675764" pos="-0.448188355873802 0.15781097295090313 0.06219545198324243" fullinertia="1.0704665277859862e-06 3.362285290819809e-06 3.0390012109044804e-06 -4.4712460369665046e-13 4.196554373856922e-12 5.90422610065863e-13" />
+                                                                <body name="right_ankle-roll-move-bracket-_1" pos="0.0 -4.440892098500626e-18 0.0" euler="0.0 -0.0 8.67361736457957e-19">
+                                                                    <geom name="right_ankle-roll-move-bracket-_1_geom" type="mesh" mesh="right_ankle-roll-move-bracket-_1" pos="0 0 0" euler="0 0 0" group="2" />
+                                                                    <inertial mass="0.009334222345313177" pos="-0.44632704376811017 0.15869622394678695 0.044607560202865236" fullinertia="3.3622971545061924e-06 1.0704707895596416e-06 3.0390133342948796e-06 -9.025514363591043e-15 4.4895522839295897e-13 -9.555712112532089e-14" />
+                                                                    <body name="right_ankle-roll-joint_1" pos="0.0 -4.440892098500626e-18 0.0" euler="0.0 -0.0 8.67361736457957e-19">
+                                                                        <joint name="right-ankle-roll" type="hinge" axis="-3.3358435978791956e-09 0.9999996932544499 -1.0170230650589983e-12" pos="-0.4463449826089607 0.177436284617631 0.027280857982577872" range="-1.047198 0.523599" limited="true" />
+                                                                        <geom name="right_ankle-roll-joint_1_geom" type="mesh" mesh="right_ankle-roll-joint_1" pos="0 0 0" euler="0 0 0" group="2" />
+                                                                        <inertial mass="0.055933839071511775" pos="-0.4585660732297289 0.15926151768322833 0.027277276771182572" fullinertia="7.523682402678049e-06 1.2117093089270141e-05 1.4315181673321438e-05 1.4886212005982248e-07 -8.309983711395872e-10 -1.562804444014336e-09" />
+                                                                        <body name="right_ankle-roll-rigid-bracket_1" pos="0.0 -4.440892098500626e-18 0.0" euler="0.0 -0.0 8.67361736457957e-19">
+                                                                            <geom name="right_ankle-roll-rigid-bracket_1_geom" type="mesh" mesh="right_ankle-roll-rigid-bracket_1" pos="0 0 0" euler="0 0 0" group="2" />
+                                                                            <inertial mass="0.007309700167270191" pos="-0.46685999387307303 0.15879443036134802 0.010075430006064352" fullinertia="1.2668264053122067e-06 6.767245943951706e-07 1.8301214998727123e-06 3.2432190981859914e-10 -1.652541667573799e-10 -3.110496285954967e-08" />
+                                                                            <body name="right_foot_1" pos="0.0 -4.440892098500626e-18 0.0" euler="0.0 -0.0 8.67361736457957e-19">
+                                                                                <geom name="right_foot_1_geom" type="mesh" mesh="right_foot_1" pos="0 0 0" euler="0 0 0" group="2" />
+                                                                                <inertial mass="0.0195804" pos="-0.4599218300875946 0.15494194056729602 0.00460634753812261" fullinertia="1.44582e-05 6.90831e-06 2.08886e-05 6.27684e-09 5.89512e-09 7.60016e-08" />
+                                                                            </body>
+                                                                        </body>
+                                                                    </body>
+                                                                </body>
+                                                            </body>
+                                                        </body>
+                                                    </body>
+                                                </body>
+                                            </body>
+                                        </body>
+                                    </body>
+                                </body>
+                            </body>
+                        </body>
+                    </body>
+                </body>
+            </body>
+            <body name="right_hip-roll-rigid-bracket_down_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                <geom name="right_hip-roll-rigid-bracket_down_1_geom" type="mesh" mesh="right_hip-roll-rigid-bracket_down_1" pos="0 0 0" euler="0 0 0" group="2" />
+                <inertial mass="0.0073097140116894724" pos="-0.4476094169982284 0.2171346180407701 0.23842482809856372" fullinertia="1.2668271838390957e-06 6.767257513156169e-07 1.8301235719987447e-06 3.2414144068501627e-10 1.6516806292891234e-10 3.110505511944332e-08" />
+            </body>
+            <body name="Battery_Holder_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                <geom name="Battery_Holder_1_geom" type="mesh" mesh="Battery_Holder_1" pos="0 0 0" euler="0 0 0" group="2" />
+                <inertial mass="0.0361304" pos="-0.3999649797747339 0.2277378319977501 0.21249967908817155" fullinertia="1.08925e-05 9.79964e-05 0.000103738 8.02185e-08 -1.08897e-07 -1.1607e-06" />
+                <body name="Battery_21700-3-1-1_1" pos="-0.004112210178410081 0.057887981523217995 -0.29612426827059085" euler="0.0 -0.0 0.0">
+                    <geom name="Battery_21700-3-1-1_1_geom" type="mesh" mesh="Battery_21700-3-1-1_1" pos="0 0 0" euler="0 0 0" group="2" />
+                    <inertial mass="0.06804181259957032" pos="-0.39574356902626734 0.17525204029820846 0.514152290741788" fullinertia="3.826767690882395e-06 2.9808621808898733e-05 2.9809167284447144e-05 -2.3359890462953947e-09 1.356969397942558e-11 3.204837437824407e-12" />
+                </body>
+                <body name="Battery_21700-3-1_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                    <geom name="Battery_21700-3-1_1_geom" type="mesh" mesh="Battery_21700-3-1_1" pos="0 0 0" euler="0 0 0" group="2" />
+                    <inertial mass="0.06802893305275354" pos="-0.36225177016183124 0.21107851800942665 0.21790354644244952" fullinertia="3.825439366855234e-06 2.9792795523706644e-05 2.9792181940560547e-05 -2.072863901358968e-09 -8.555656183517613e-15 5.854691731421724e-17" />
+                </body>
+            </body>
+            <body name="BMS_HOLDER_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                <geom name="BMS_HOLDER_1_geom" type="mesh" mesh="BMS_HOLDER_1" pos="0 0 0" euler="0 0 0" contype="0" conaffinity="0" group="2" />
+                <inertial mass="0.00589629" pos="-0.4007738591630217 0.14689868544286752 0.26450684314472767" fullinertia="2.3468e-06 3.64667e-06 1.62517e-06 -1.15538e-08 3.45584e-09 1.02746e-07" />
+            </body>
+            <body name="Daly_Smart_BMS_H-Series_13S_60A_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                <geom name="Daly_Smart_BMS_H-Series_13S_60A_1_geom" type="mesh" mesh="Daly_Smart_BMS_H-Series_13S_60A_1" pos="0 0 0" euler="0 0 0" contype="0" conaffinity="0" group="2" />
+                <inertial mass="0.050023405933854535" pos="-0.39962499788215783 0.15380484987523654 0.2603030065154999" fullinertia="1.0101406015634515e-05 3.205004929506851e-05 2.3569495860895073e-05 -2.433277849480872e-07 -8.630486247190872e-08 1.1273447247332063e-08" />
+            </body>
+            <body name="Raspberry-Pi-4-Model-B_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                <geom name="Raspberry-Pi-4-Model-B_1_geom" type="mesh" mesh="Raspberry-Pi-4-Model-B_1" pos="0 0 0" euler="0 0 0" contype="0" conaffinity="0" group="2" />
+                <inertial mass="0.045995356192995024" pos="-0.3989455327502757 0.18875698106124814 0.31986661675484473" fullinertia="3.11079989999399e-05 1.3467957818143889e-05 4.233492104756091e-05 -2.8736309631849366e-07 7.166056574439e-08 3.2166236073691984e-06" />
+            </body>
+            <body name="fe_urt2_pcb_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                <geom name="fe_urt2_pcb_1_geom" type="mesh" mesh="fe_urt2_pcb_1" pos="0 0 0" euler="0 0 0" contype="0" conaffinity="0" group="2" />
+                <inertial mass="0.012501081720813281" pos="-0.3996378133981909 0.22796424871358958 0.33079999923706055" fullinertia="1.3801309247441808e-06 3.1846308029804225e-06 4.5594279430303045e-06 -4.163336342344337e-17 -2.168404344971009e-19 0.0" />
+            </body>
+            <body name="xt60e-f_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                <geom name="xt60e-f_1_geom" type="mesh" mesh="xt60e-f_1" pos="0 0 0" euler="0 0 0" contype="0" conaffinity="0" group="2" />
+                <inertial mass="0.0049995027976719834" pos="-0.4509283770355833 0.15088574978543734 0.287545121765684" fullinertia="2.0373454154580441e-07 3.9750544986931306e-07 3.4955443153233436e-07 1.2748506352140698e-11 -9.72218405716381e-10 1.975533700385515e-10" />
+            </body>
+            <body name="XT60E-M_V1.1_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                <geom name="XT60E-M_V1.1_1_geom" type="mesh" mesh="XT60E-M_V1.1_1" pos="0 0 0" euler="0 0 0" contype="0" conaffinity="0" group="2" />
+                <inertial mass="0.0034995564080729175" pos="-0.45062746229293477 0.15092620969898715 0.2978677694740081" fullinertia="6.161078962621785e-08 2.1907864064378037e-07 2.0293578658356695e-07 3.2135219832363227e-11 2.2081713721530845e-09 8.31851829986071e-11" />
+            </body>
+            <body name="perfboard_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                <geom name="perfboard_1_geom" type="mesh" mesh="perfboard_1" pos="0 0 0" euler="0 0 0" contype="0" conaffinity="0" group="2" />
+                <inertial mass="0.012000000000000002" pos="-0.35325844010224144 0.16465388560400585 0.29546853844185417" fullinertia="1.7000000000000955e-06 1.7000000000003124e-06 3.2000000000000778e-06 0.0 0.0 -1.0842021724855044e-19" />
+            </body>
+            <body name="johnny_servo_hub_with_standoffs-right_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                <geom name="johnny_servo_hub_with_standoffs-right_1_geom" type="mesh" mesh="johnny_servo_hub_with_standoffs-right_1" pos="0 0 0" euler="0 0 0" contype="0" conaffinity="0" group="2" />
+                <inertial mass="0.011999972265844965" pos="-0.44077759545701334 0.23107553512249518 0.29173716393608023" fullinertia="6.379280105767507e-07 2.1392614126636116e-06 2.161619821259512e-06 2.3739083765796434e-07 5.487679727300687e-08 1.3036571456463003e-08" />
+            </body>
+            <body name="johnny_servo_hub_with_standoffs---left_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                <geom name="johnny_servo_hub_with_standoffs---left_1_geom" type="mesh" mesh="johnny_servo_hub_with_standoffs---left_1" pos="0 0 0" euler="0 0 0" contype="0" conaffinity="0" group="2" />
+                <inertial mass="0.018658595394949094" pos="-0.3609375404753745 0.23115251546910326 0.29231333831550793" fullinertia="9.91906047073405e-07 3.3263090337644005e-06 3.361074432796634e-06 -3.691161523382454e-07 8.532738800335476e-08 -2.027040232779713e-08" />
+            </body>
+            <body name="xt60_to_xt30x4_pdb-1_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                <geom name="xt60_to_xt30x4_pdb-1_1_geom" type="mesh" mesh="xt60_to_xt30x4_pdb-1_1" pos="0 0 0" euler="0 0 0" contype="0" conaffinity="0" group="2" />
+                <inertial mass="0.011521645595842265" pos="-0.4000588090909672 0.21745228979611742 0.2905693953535761" fullinertia="1.7949679420826634e-06 3.3043970808091863e-07 1.8755133949261045e-06 1.3869964091096573e-08 -1.3121693829155207e-09 4.145108518048817e-08" />
+            </body>
+            <body name="IMU-ICM-45686_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                <geom name="IMU-ICM-45686_1_geom" type="mesh" mesh="IMU-ICM-45686_1" pos="0 0 0" euler="0 0 0" contype="0" conaffinity="0" group="2" />
+                <inertial mass="0.0010000070613081246" pos="-0.40048874013237645 0.2195493884951955 0.23973089218139648" fullinertia="2.6363846902777675e-08 1.789644395386856e-08 4.3833621990880525e-08 -1.1693527006070847e-15 1.3552527156068805e-20 -1.3552527156068805e-20" />
+            </body>
+            <body name="mg2d10_f_1" pos="0.0 0.0 0.0" euler="0.0 -0.0 0.0">
+                <geom name="mg2d10_f_1_geom" type="mesh" mesh="mg2d10_f_1" pos="0 0 0" euler="0 0 0" contype="0" conaffinity="0" group="2" />
+                <inertial mass="0.0030003848602921635" pos="-0.4 0.24435360854178922 0.2606715965270995" fullinertia="3.004460801441845e-07 3.079227155723067e-07 1.6417782767075458e-08 -5.421010862427522e-20 1.0842021724855044e-19 -1.0842021724855044e-19" />
+            </body>
+        </body>
+    </worldbody>
+    <sensor>
+        <accelerometer name="imu_accel" site="imu_site" noise="0.005" cutoff="50" />
+        <gyro name="imu_gyro" site="imu_site" noise="0.001" cutoff="50" />
+    </sensor>
+    <actuator>
+        <position name="act_rev19" joint="right-arm-roll" kp="17" damping="0.1" ctrlrange="-3.14159 3.14159" forcerange="-3.0 3.0" />
+        <position name="act_rev20" joint="right-arm-pitch" kp="17" damping="0.1" ctrlrange="-2.094395 2.094395" forcerange="-3.0 3.0" />
+        <position name="act_rev23" joint="right-arm-elbow" kp="17" damping="0.1" ctrlrange="-2.094395 2.094395" forcerange="-3.0 3.0" />
+        <position name="act_rev12" joint="left-arm-roll" kp="17" damping="0.1" ctrlrange="-3.14159 3.14159" forcerange="-3.0 3.0" />
+        <position name="act_rev13" joint="left-arm-pitch" kp="17" damping="0.1" ctrlrange="-2.094395 2.094395" forcerange="-3.0 3.0" />
+        <position name="act_rev16" joint="left-arm-elbow" kp="17" damping="0.1" ctrlrange="-2.094395 2.094395" forcerange="-3.0 3.0" />
+        <position name="act_rev30" joint="left-hip-yaw" kp="17" damping="0.1" ctrlrange="-1.570796 0.785398" forcerange="-3.0 3.0" />
+        <position name="act_rev35" joint="left-hip-roll" kp="17" damping="0.1" ctrlrange="-3.14159 3.14159" forcerange="-3.0 3.0" />
+        <position name="act_rev38" joint="left-hip-pitch" kp="17" damping="0.1" ctrlrange="-2.094395 0.645772" forcerange="-3.0 3.0" />
+        <position name="act_rev41" joint="left-knee" kp="17" damping="0.1" ctrlrange="-1.570796 1.570796" forcerange="-3.0 3.0" />
+        <position name="act_rev44" joint="left-ankle-pitch" kp="17" damping="0.1" ctrlrange="-1.570796 1.570796" forcerange="-3.0 3.0" />
+        <position name="act_rev46" joint="left-ankle-roll" kp="17" damping="0.1" ctrlrange="-0.523599 1.047198" forcerange="-3.0 3.0" />
+        <position name="act_rev33" joint="right-hip-yaw" kp="17" damping="0.1" ctrlrange="-0.785398 1.570796" forcerange="-3.0 3.0" />
+        <position name="act_rev36" joint="right-hip-roll" kp="17" damping="0.1" ctrlrange="-3.14159 3.14159" forcerange="-3.0 3.0" />
+        <position name="act_rev50" joint="right-hip-pitch" kp="17" damping="0.1" ctrlrange="-2.094395 0.645772" forcerange="-3.0 3.0" />
+        <position name="act_rev53" joint="right-knee" kp="17" damping="0.1" ctrlrange="-1.570796 1.570796" forcerange="-3.0 3.0" />
+        <position name="act_rev56" joint="right-ankle-pitch" kp="17" damping="0.1" ctrlrange="-1.570796 1.570796" forcerange="-3.0 3.0" />
+        <position name="act_rev58" joint="right-ankle-roll" kp="17" damping="0.1" ctrlrange="-1.047198 0.523599" forcerange="-3.0 3.0" />
+    </actuator>
+</mujoco>

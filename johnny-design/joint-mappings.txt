@@ -1,0 +1,20 @@
+Revolute-19 -> right-arm-roll
+Revolute-20 -> right-arm-pitch
+Revolute-23 -> right-arm-elbow
+Revolute-12 -> left-arm-roll
+Revolute-13 -> left-arm-pitch
+Revolute-16 -> left-arm-elbow
+
+Revolute-30 -> left-hip-yaw
+Revolute-35 -> left-hip-roll
+Revolute-38 -> left-hip-pitch
+Revolute-41 -> left-knee
+Revolute-44 -> left-ankle-pitch
+Revolute-46 -> left-ankle-roll
+
+Revolute-33 -> right-hip-yaw
+Revolute-36 -> right-hip-roll
+Revolute-50 -> right-hip-pitch
+Revolute-53 -> right-knee
+Revolute-56 -> right-ankle-pitch
+Revolute-58 -> right-ankle-roll

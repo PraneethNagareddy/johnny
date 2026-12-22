@@ -1,5 +1,10 @@
 # Johnny Studio
 
+> **Part of the [johnny](../README.md) monorepo.** This module is the **operator's desktop app and the Pi agent**:
+> a 3D view of Johnny with live telemetry, per-servo control and setup (IDs, direction, zero, limits), poses, and
+> gesture recording and replay. The robot model it shows is [johnny-design](../johnny-design/)
+> (`~/urdf/with-electronics/...` below is `../johnny-design/mjcf` in this repo).
+
 Desktop app for Johnny (18× STS3215, INA226, ICM-45686, Raspberry Pi 4B): live telemetry on the 3D model,
 per-servo control, and gesture authoring that replays on the real robot — **over WiFi**, with the dock UART as fallback.
 
