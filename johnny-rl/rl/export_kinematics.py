@@ -14,8 +14,9 @@ import argparse, json, os
 import numpy as np
 import mujoco
 from humanoid_env import PushRecoveryEnv, FOOT_BODIES, BASE_BODY
+from repo_paths import E1_XML
 
-XML = "/Users/nagareddy/urdf/with-electronics/johnny_with_electronics/johnny_e1.xml"
+XML = E1_XML
 
 
 def hull2d(pts):

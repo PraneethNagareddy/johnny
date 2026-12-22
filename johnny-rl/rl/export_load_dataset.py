@@ -25,8 +25,9 @@ from walk_env import WalkEnv
 from squat_env import SquatEnv, _minjerk
 from oneleg_env import OneLegEnv
 from getup2_env import GetUp2Env
+from repo_paths import E1_XML
 
-XML = "/Users/nagareddy/urdf/with-electronics/johnny_with_electronics/johnny_e1.xml"
+XML = E1_XML
 os.environ.setdefault("JOHNNY_XML", XML)
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "stance"))
 TORQUE_LIMIT = 3.0

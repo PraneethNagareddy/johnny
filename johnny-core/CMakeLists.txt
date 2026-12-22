@@ -9,7 +9,7 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
 endif()
 
 option(JOHNNY_BUILD_TESTS "Build unit tests (GoogleTest)" ON)
-set(JOHNNY_RL_EXPORTS "$ENV{HOME}/PycharmProjects/johnny-rl/rl/exports" CACHE PATH
+set(JOHNNY_RL_EXPORTS "${CMAKE_CURRENT_SOURCE_DIR}/../johnny-rl/rl/exports" CACHE PATH
     "johnny-rl policy exports (golden tests are skipped if missing)")
 
 include(FetchContent)
@@ -23,7 +23,7 @@ find_package(Threads REQUIRED)
 
 # ---- optional MuJoCo (exact mesh self-collision). Pi: the official aarch64 Linux release (include/, lib/).
 # Mac dev: the pip wheel of johnny-rl's venv ships include/ and libmujoco.<ver>.dylib.
-set(MUJOCO_ROOT "$ENV{HOME}/PycharmProjects/johnny-rl/.venv2/lib/python3.12/site-packages/mujoco" CACHE PATH
+set(MUJOCO_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../johnny-rl/.mjvenv/lib/python3.12/site-packages/mujoco" CACHE PATH
     "MuJoCo root (contains include/mujoco/mujoco.h and libmujoco)")
 option(JOHNNY_MUJOCO "Build the MuJoCo self-collision checker" ON)
 if(JOHNNY_MUJOCO)

@@ -14,6 +14,7 @@ from stable_baselines3.common.vec_env import SubprocVecEnv, VecNormalize
 
 from humanoid_env import DEFAULT_XML
 from getup2_env import GetUp2Env
+from repo_paths import KEYFRAMES
 
 
 def make_env(rank, seed, kw):
@@ -30,8 +31,8 @@ def main():
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--run-name", default="getup2-" + time.strftime("%Y%m%d-%H%M%S"))
     # reference scripts + reward weights (see getup2_env.py)
-    p.add_argument("--prone-script", default="/Users/nagareddy/PycharmProjects/johnny-rl/stance/keyframes/getup_script_prone_t22.json")
-    p.add_argument("--rollover-script", default="/Users/nagareddy/PycharmProjects/johnny-rl/stance/keyframes/getup_script_rollover.json")
+    p.add_argument("--prone-script", default=str(KEYFRAMES / "getup_script_prone_t22.json"))
+    p.add_argument("--rollover-script", default=str(KEYFRAMES / "getup_script_rollover.json"))
     p.add_argument("--supine-p", type=float, default=0.5, help="fraction of face-up starts")
     p.add_argument("--pose-w", type=float, default=2.0); p.add_argument("--rise-w", type=float, default=1.0)
     p.add_argument("--stand-w", type=float, default=3.0); p.add_argument("--energy-w", type=float, default=0.01)

@@ -8,7 +8,8 @@ SIM2REAL_POLICIES.md) - only the robot changed.
     python launch_e1.py            # launch all;  python launch_e1.py --dry  to print the commands
 """
 import json, subprocess, sys
-XML = "/Users/nagareddy/urdf/with-electronics/johnny_with_electronics/johnny_e1.xml"
+from repo_paths import E1_XML
+XML = E1_XML
 PY = "../.mjvenv/bin/python"
 # name, trainer, parent run, parent zip, parent pkl, envs, steps
 JOBS = [

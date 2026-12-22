@@ -16,8 +16,9 @@ CSV columns used: t_s, goal_rad, pos_rad (johnny-sysid/1). pose.json: {"joint-na
 import argparse, csv, json, os
 import numpy as np
 import mujoco
+from repo_paths import E1_XML
 
-XML = "/Users/nagareddy/urdf/with-electronics/johnny_with_electronics/johnny_e1.xml"
+XML = E1_XML
 SIM = dict(kp=17.0, damping=0.64, armature=0.01, frictionloss=0.05, stall=3.0, speed=4.7, latency=0.0)
 KEYS = ["kp", "damping", "armature", "frictionloss", "stall", "speed", "latency"]
 LO = dict(kp=3, damping=0.02, armature=0.0005, frictionloss=0.002, stall=0.5, speed=1.0, latency=0.0)

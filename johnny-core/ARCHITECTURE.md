@@ -670,7 +670,7 @@ The safety-critical reactions happen in the RT safety layer within one tick. Ale
 
 - **Studio protocol v2 [planned, needs Praneeth's OK to replace the Pi agent]**: the same transports (WS :8765 and
   newline-JSON on /dev/serial0 at 921600) and the same `{"type": ..., ...}` message forms as `johnny_agent.py`.
-  The acceptance test is Studio's own `tests/test_agent.py` passing against `johnny-core --mock`.
+  The acceptance test is `johnny-agent/tests/test_agent.py` passing against `johnny-core --mock`.
   - **v1, kept unchanged:** ping, get_config, torque, set_position, set_joints, read_reg, read_all_regs,
     write_reg, set_zero, update_joint, play_gesture, stop, scan, wiggle, go_pose, power.
     - Motion commands (`set_position`, `set_joints`, `go_pose`, `play_gesture`) become a scripted TargetSource,

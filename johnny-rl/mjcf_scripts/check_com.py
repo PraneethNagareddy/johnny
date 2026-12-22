@@ -1,8 +1,10 @@
 import mujoco
 import numpy as np
+import sys as _sys, os as _os; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'rl'))
+from repo_paths import D2_XML
 
 # Load model
-model_path = "/Users/nagareddy/CLionProjects/johnny-sim/descriptor2-com-adjusted/descriptor2.xml"
+model_path = D2_XML
 model = mujoco.MjModel.from_xml_path(model_path)
 data = mujoco.MjData(model)
 

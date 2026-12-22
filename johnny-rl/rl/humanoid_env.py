@@ -11,6 +11,8 @@ import mujoco
 import numpy as np
 from gymnasium import spaces
 
+from repo_paths import resolve_xml
+
 DEFAULT_XML = str(Path(__file__).with_name("descriptor2.xml"))
 BASE_BODY = "base_link"
 FOOT_BODIES = ("left_foot_1", "right_foot_1")
@@ -66,6 +68,7 @@ class PushRecoveryEnv(gym.Env):
         knee_min=None,            # lowest knee command in rad (0 = knees cannot bend backwards)
     ):
         super().__init__()
+        xml_path = resolve_xml(xml_path)          # old absolute paths in saved run configs -> the repo
         m = self.model = mujoco.MjModel.from_xml_path(str(xml_path))
         d = self.data = mujoco.MjData(m)
 

@@ -20,9 +20,11 @@ modified. Prints mass/COM so the change vs descriptor2 is visible.
 import argparse, copy, xml.etree.ElementTree as ET
 from pathlib import Path
 import numpy as np, mujoco
+import sys as _sys, os as _os; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'rl'))
+from repo_paths import CAD_XML, D2_XML
 
-CAD = "/Users/nagareddy/urdf/with-electronics/johnny_with_electronics/johnny_with_electronics.xml"
-TEMPLATE = "/Users/nagareddy/CLionProjects/johnny-sim/descriptor2-com-adjusted/descriptor2.xml"
+CAD = CAD_XML
+TEMPLATE = D2_XML
 IMU_BODY = "IMU-ICM-45686_1"
 # electronics welded inside the torso shell -> visual only
 NO_COLLIDE = ("BMS_HOLDER", "Daly_Smart_BMS", "Raspberry-Pi", "fe_urt", "xt60", "XT60", "perfboard",

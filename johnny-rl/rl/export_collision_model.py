@@ -4,7 +4,7 @@ hang within millimetres of the hip brackets and the feet pass 1.5 mm apart, so c
 flagged most normal walking poses.
 
 Writes <out>/:
-  johnny_collision.xml : johnny_e1 with the floor removed, absolute meshdir, and <exclude> body pairs for
+  johnny_collision.xml : johnny_e1 with the floor removed, meshdir relative to the file (-> johnny-design), and <exclude> body pairs for
                          (a) bodies on the same link (welded brackets/electronics), (b) links within 2 joints of each
                          other, (c) pairs already touching in the rest or the square pose.
   collision_golden.json: link names per body, and poses q -> colliding link pairs + MuJoCo contact depth, and
@@ -16,8 +16,9 @@ import argparse, csv, json, os, time
 import numpy as np
 import mujoco
 from humanoid_env import PushRecoveryEnv, BASE_BODY
+from repo_paths import E1_XML
 
-XML = "/Users/nagareddy/urdf/with-electronics/johnny_with_electronics/johnny_e1.xml"
+XML = E1_XML
 
 
 def main():
@@ -78,6 +79,8 @@ def main():
         e = spec.add_exclude(); e.bodyname1 = m.body(b1).name; e.bodyname2 = m.body(b2).name
     m = spec.compile(); d = mujoco.MjData(m)
     xml_out = os.path.join(os.path.abspath(a.out), "johnny_collision.xml")
+    # meshdir relative to the output file, so the repo works wherever it is checked out
+    spec.meshdir = os.path.relpath(spec.meshdir, os.path.dirname(xml_out)) + "/"
     open(xml_out, "w").write(spec.to_xml())
     m = mujoco.MjModel.from_xml_path(xml_out); d = mujoco.MjData(m)
     qadr2 = np.array([m.jnt_qposadr[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, n)] for n in names])

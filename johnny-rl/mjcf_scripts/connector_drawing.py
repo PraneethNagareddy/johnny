@@ -8,8 +8,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Polygon
 from matplotlib.collections import PatchCollection
+import sys as _sys, os as _os; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'rl'))
+from repo_paths import DESIGN
 
-STL = "/Users/nagareddy/urdf/with-electronics/johnny_with_electronics/meshes/mg2d10_f_1.stl"
+STL = str(DESIGN / "meshes" / "mg2d10_f_1.stl")
 
 
 def load(p):

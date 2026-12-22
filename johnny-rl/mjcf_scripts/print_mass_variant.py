@@ -6,7 +6,9 @@ The file is written next to johnny_e1.xml so the mesh paths resolve."""
 import argparse, xml.etree.ElementTree as ET
 from pathlib import Path
 import mujoco
-E1 = Path("/Users/nagareddy/urdf/with-electronics/johnny_with_electronics/johnny_e1.xml")
+import sys as _sys, os as _os; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'rl'))
+from repo_paths import E1_XML
+E1 = Path(E1_XML)
 PRINTED = ("base_link", "Battery_Holder_1", "BMS_HOLDER_1", "left_foot_1", "right_foot_1")
 p = argparse.ArgumentParser(); p.add_argument("--scale", type=float, required=True); p.add_argument("--out", default=None)
 a = p.parse_args()

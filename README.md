@@ -2,7 +2,7 @@
 
 Johnny is a small, home-built **18-DOF humanoid robot**: about 35 cm tall and about 2 kg, with 18 Feetech STS3215 servos
 and a Raspberry Pi 4B. Its skills are learned in simulation (MuJoCo + reinforcement learning) and run on the robot by
-a C++ runtime. A desktop app (Johnny Studio) shows live telemetry and lets you pose the robot and record gestures.
+a C++ runtime. A desktop app (Johnny Studio) and a small agent on the Pi show live telemetry and let you set up the servos, pose the robot and record gestures.
 
 ![Johnny from the front, three-quarter, side and back](johnny-design/images/johnny_overview.png)
 
@@ -39,7 +39,8 @@ johnny/
 ├── johnny-design/   the robot model: MuJoCo MJCF files, 71 CAD meshes, joint map, design renders
 ├── johnny-rl/       simulation and training: envs, PPO trainers, trained policies, exports for the runtime
 ├── johnny-core/     the C++20 runtime on the Pi: servo bus, sensors, state estimation, policy runner, safety, LLM planner port
-└── johnny-studio/   desktop app (Mac) + Pi agent: live telemetry, servo tools, poses and gestures
+├── johnny-studio/   desktop app (Mac): live telemetry on the 3D model, servo tools, poses and gestures
+└── johnny-agent/    Python server on the Pi that Johnny Studio talks to (telemetry, servo setup, gesture playback)
 ```
 
 | Module | Language / build | What it does | Read |
@@ -47,14 +48,17 @@ johnny/
 | [johnny-design](johnny-design/) | MJCF (XML) + STL, no build | The single source of the robot's geometry, masses and joints. Everything else loads these files. | [README](johnny-design/README.md) |
 | [johnny-rl](johnny-rl/) | Python 3.12, MuJoCo, Stable-Baselines3 | Trains the skills in simulation and **exports** them (weights, reference outputs, kinematics, collision model, datasets) for the robot. | [README](johnny-rl/README.md) |
 | [johnny-core](johnny-core/) | C++20, CMake (cross-compiles for the Pi) | Runs on the robot: 50 Hz control loop, policies, skills, alerts, safety guards, self-collision check, odometry, planner WebSocket. | [README](johnny-core/README.md) |
-| [johnny-studio](johnny-studio/) | Python + HTML/JS, own venv | The operator's app: 3D view with live telemetry, per-servo control and setup, gesture recording and replay. | [README](johnny-studio/README.md) |
+| [johnny-studio](johnny-studio/) | Python + HTML/JS, own venv | The operator's app on the Mac: 3D view with live telemetry, per-servo control and setup, gesture recording and replay. | [README](johnny-studio/README.md) |
+| [johnny-agent](johnny-agent/) | Python (on the Pi) | Studio's robot-side server: streams telemetry, runs Studio's servo and gesture commands; `--mock` simulates the robot on the Mac. | [README](johnny-agent/README.md) |
 
-Each module keeps its own language, dependencies and build; they share **files**, not code:
+Each module keeps its own language, dependencies and build; they share **files**, not code.
+On the Pi, johnny-agent (manual setup and gestures) and johnny-core (autonomous skills) both drive the servo bus, so
+one runs at a time; see [johnny-agent/README.md](johnny-agent/README.md#johnny-agent-vs-johnny-core-and-its-planner-port).
 
 ```
 johnny-design  ──MJCF + meshes──►  johnny-rl  ──exports (policy.json, weights, goldens, keyframes)──►  johnny-core (on the Pi)
       │                                                                                                   ▲      ▲
-      └──────────────MJCF──────────────►  johnny-studio  ◄──── WebSocket telemetry/commands ────────────┘      │
+      └──────────────MJCF──────────────►  johnny-studio ── WS :8765 ──► johnny-agent (on the Pi)              │
                                                                        local LLM planner (Mac) ── WS :8766 ──┘
 ```
 
@@ -62,14 +66,17 @@ johnny-design  ──MJCF + meshes──►  johnny-rl  ──exports (policy.js
 
 ```bash
 # simulation and training (johnny-rl)
-cd johnny-rl && python3.12 -m venv .mjvenv && .mjvenv/bin/pip install mujoco gymnasium numpy "stable-baselines3[extra]" tensorboard imageio imageio-ffmpeg
-cd rl && ../.mjvenv/bin/python verify_export.py      # check the exported policies
+cd johnny-rl && python3.12 -m venv .mjvenv && .mjvenv/bin/pip install -r requirements.txt
+cd rl && ../.mjvenv/bin/python verify_export.py exports/omni_e1t      # check an exported policy
 
-# on-robot runtime (johnny-core), on the Mac with a simulated robot
+# on-robot runtime (johnny-core), on the Mac with a simulated robot (uses johnny-rl's .mjvenv for MuJoCo)
 cd johnny-core && cmake -S . -B build && cmake --build build -j8 && ./build/johnny-tests
 
-# desktop app (johnny-studio)
+# desktop app (johnny-studio) with a simulated robot: press "Mock robot"
 cd johnny-studio && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/python johnny_studio.py
+
+# Pi agent: deploy from the Mac (see johnny-agent/README.md)
+cd johnny-agent && ./deploy_pi.sh pi@johnny.local
 
 # redraw the design images
 cd johnny-design && python tools/render_views.py
@@ -83,6 +90,7 @@ cd johnny-design && python tools/render_views.py
 
 ## History
 This repository merges three earlier repositories (johnny-core, johnny-rl, johnny-studio), with their full commit
-history, plus the robot model as `johnny-design`. Some older docs still give the previous locations
+history; the robot model was added as `johnny-design` and the Pi agent split out of johnny-studio as `johnny-agent`.
+The code finds everything by relative paths. Older docs and reports still mention the previous locations
 (`~/CLionProjects/johnny-core`, `~/PycharmProjects/johnny-rl`, `~/PycharmProjects/johnny-studio`,
 `~/urdf/with-electronics/...`); inside this repo they are the folders above.

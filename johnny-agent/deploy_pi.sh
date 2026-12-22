@@ -1,10 +1,10 @@
 #!/bin/bash
-# From the Mac: copy agent/ to the Pi and restart the service.   scripts/deploy_pi.sh [user@host]
+# From the Mac: copy johnny-agent/ to the Pi and restart the service.   ./deploy_pi.sh [user@host]
 # robot_config.json on the Pi is NOT overwritten (it holds the calibration) unless FORCE_CONFIG=1.
 set -euo pipefail
 HOST="${1:-pi@johnny.local}"
-cd "$(dirname "$0")/../agent"
-EXCL=(--exclude .venv --exclude __pycache__ --exclude '*.tmp')
+cd "$(dirname "$0")"
+EXCL=(--exclude .venv --exclude __pycache__ --exclude '*.tmp' --exclude tests --exclude deploy_pi.sh --exclude README.md)
 [ "${FORCE_CONFIG:-0}" = "1" ] || EXCL+=(--exclude robot_config.json)
 ssh "$HOST" 'mkdir -p ~/johnny-agent'
 ssh "$HOST" 'test -f ~/johnny-agent/robot_config.json' || scp robot_config.json "$HOST:johnny-agent/"

@@ -1,7 +1,7 @@
-"""Protocol + agent tests without hardware:  .venv/bin/python tests/test_agent.py"""
+"""Protocol + agent tests without hardware (from johnny-agent/):  python tests/test_agent.py"""
 import math, sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "agent"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import sts
 
 # packet bytes checked against the Feetech manual examples
@@ -36,7 +36,7 @@ print("all agent tests passed")
 import json, tempfile
 sys.argv = ["x"]
 import johnny_agent
-cfg = json.loads((Path(__file__).resolve().parents[1] / "agent" / "robot_config.json").read_text())
+cfg = json.loads((Path(__file__).resolve().parents[1] / "robot_config.json").read_text())
 with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
     json.dump(cfg, f)
 robot = johnny_agent.Robot(Path(f.name), mock=True)

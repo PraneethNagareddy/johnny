@@ -21,11 +21,11 @@ On-robot C++20 runtime for Johnny, the 18-DOF humanoid (Raspberry Pi 4B, 18× ST
 ```bash
 cmake -S . -B build && cmake --build build -j8     # fetches nlohmann_json + GoogleTest
 ./build/johnny-tests                               # 73 tests; policy and collision goldens read
-                                                   # ~/PycharmProjects/johnny-rl/rl/exports (skipped if missing)
+                                                   # ../johnny-rl/rl/exports (skipped if missing)
 ```
 Options:
 - `-DJOHNNY_MUJOCO=OFF` builds without self-collision.
-- `-DMUJOCO_ROOT=<mujoco release>` points to MuJoCo (the default is johnny-rl's .venv2 wheel).
+- `-DMUJOCO_ROOT=<mujoco release>` points to MuJoCo (the default is the wheel in `../johnny-rl/.mjvenv`).
 - `-DJOHNNY_RL_EXPORTS=<dir>` points to the policy and collision exports.
 - Cross-build: `-DCMAKE_TOOLCHAIN_FILE=cmake/aarch64-linux-gnu.cmake`.
 
@@ -33,7 +33,7 @@ Options:
 ```bash
 # mock robot on the Mac
 ./build/johnny-core --mock --hold --seconds 5 --rt-config config/rt_loop.json \
-    --collision-model ~/PycharmProjects/johnny-rl/rl/exports/collision/bundle/johnny_collision.xml
+    --collision-model ../johnny-rl/rl/exports/collision/johnny_collision.xml
 ./build/johnny-bus-bench --mock --ids 1-18 --exclude 12 --slow
 ./build/johnny-sysid --mock --config tests/data/robot_config.json --joints right-arm-elbow,right-arm-pitch --out sysid
 #   real bus: --port /dev/ttyACM0 --config ~/johnny-agent/robot_config.json ... --confirm  (robot on a stand)

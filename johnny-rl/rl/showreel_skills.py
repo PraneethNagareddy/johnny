@@ -20,8 +20,9 @@ from stable_baselines3 import PPO
 from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
 from PIL import Image, ImageDraw, ImageFont
 import glob
+from repo_paths import E1_XML, KEYFRAMES
 
-XML = "/Users/nagareddy/urdf/with-electronics/johnny_with_electronics/johnny_e1.xml"
+XML = E1_XML
 W, H, FPS = 640, 480, 25
 
 
@@ -162,7 +163,7 @@ def sit_stand(rec, seed):
     os.environ["JOHNNY_XML"] = XML
     import lunge_script as L, getup_script as g
     P = L.LungePlayer(); e = P.env; m, d = e.model, e.data
-    s = json.load(open("/Users/nagareddy/PycharmProjects/johnny-rl/stance/keyframes/kneel_to_stand_e1.json")); sit = json.load(open(P.SIT_SCRIPT))
+    s = json.load(open(KEYFRAMES / "kneel_to_stand_e1.json")); sit = json.load(open(P.SIT_SCRIPT))
     every = max(1, int(round(1 / (FPS * e.control_dt)))); k = [0]; cap = ["Sit down (crouch, hands back, legs out)"]
 
     def grab(tt=None, T=None):

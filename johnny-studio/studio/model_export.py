@@ -17,7 +17,9 @@ from pathlib import Path
 import mujoco
 import numpy as np
 
-DEFAULT_XML = os.path.expanduser("~/urdf/with-electronics/johnny_with_electronics/johnny_e1.xml")
+# the robot model lives in the monorepo's johnny-design module; JOHNNY_XML overrides it
+DEFAULT_XML = os.environ.get("JOHNNY_XML") or str(
+    Path(__file__).resolve().parents[2] / "johnny-design" / "mjcf" / "johnny_e1.xml")
 CACHE = Path(__file__).resolve().parent / "cache"
 
 

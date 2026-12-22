@@ -28,6 +28,7 @@ import model_export
 
 log = logging.getLogger("studio")
 ROOT = Path(__file__).resolve().parent.parent
+AGENT_DIR = ROOT.parent / "johnny-agent"          # the Pi agent (its --mock mode is Studio's mock robot)
 WEB = ROOT / "studio" / "web"
 GESTURES = ROOT / "gestures"
 SETTINGS = ROOT / "studio" / "cache" / "settings.json"
@@ -257,10 +258,10 @@ class Studio:
             await self.link.disconnect(); return {}
         if c == "start_mock":
             if not (self.mock_proc and self.mock_proc.poll() is None):
-                self.mock_proc = subprocess.Popen([sys.executable, str(ROOT / "agent" / "johnny_agent.py"), "--mock",
+                self.mock_proc = subprocess.Popen([sys.executable, str(AGENT_DIR / "johnny_agent.py"), "--mock",
                                                    "--port", str(MOCK_PORT), "--host", "127.0.0.1",
                                                    "--config", str(self._mock_cfg())],
-                                                  cwd=str(ROOT / "agent"), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                                                  cwd=str(AGENT_DIR), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 await asyncio.sleep(1.0)
             target = f"ws://127.0.0.1:{MOCK_PORT}"
             self.save_settings(autoconnect=False)
@@ -333,10 +334,10 @@ class Studio:
         return {"file": f"recordings/{st['path'].name}", "rows": st["rows"]}
 
     def _mock_cfg(self) -> Path:
-        """The mock robot uses its own copy of the config so 'set zero' tests never touch agent/robot_config.json."""
+        """The mock robot uses its own copy of the config so 'set zero' tests never touch johnny-agent/robot_config.json."""
         p = ROOT / "studio" / "cache" / "mock_robot_config.json"
         if not p.exists():
-            p.write_text((ROOT / "agent" / "robot_config.json").read_text())
+            p.write_text((AGENT_DIR / "robot_config.json").read_text())
         return p
 
     # ------------------------------------------------------------- http

@@ -1,8 +1,8 @@
 # Johnny Studio
 
-> **Part of the [johnny](../README.md) monorepo.** This module is the **operator's desktop app and the Pi agent**:
+> **Part of the [johnny](../README.md) monorepo.** This module is the **operator's desktop app** (runs on the Mac):
 > a 3D view of Johnny with live telemetry, per-servo control and setup (IDs, direction, zero, limits), poses, and
-> gesture recording and replay. The robot model it shows is [johnny-design](../johnny-design/)
+> gesture recording and replay. It talks to [johnny-agent](../johnny-agent/) on the robot's Pi. The robot model it shows is [johnny-design](../johnny-design/)
 > (`~/urdf/with-electronics/...` below is `../johnny-design/mjcf` in this repo).
 
 Desktop app for Johnny (18× STS3215, INA226, ICM-45686, Raspberry Pi 4B): live telemetry on the 3D model,
@@ -17,7 +17,7 @@ per-servo control, and gesture authoring that replays on the real robot — **ov
 
 ## Quick start (Mac, no robot needed)
 ```bash
-cd ~/PycharmProjects/johnny-studio
+cd johnny-studio
 .venv/bin/python johnny_studio.py          # native window      (or: open "Johnny Studio.app")
 .venv/bin/python johnny_studio.py --browser  # same, in your browser at http://127.0.0.1:8710
 ```
@@ -33,39 +33,9 @@ The MJCF is read from `~/urdf/with-electronics/johnny_with_electronics/johnny_e1
 in `studio/cache/` — delete that folder after the CAD changes to re-export.
 
 ## The robot side (Raspberry Pi)
-```bash
-scripts/deploy_pi.sh pi@<pi-host>            # copies agent/ to ~/johnny-agent (keeps the Pi's robot_config.json)
-ssh pi@<pi-host> 'bash ~/johnny-agent/install_pi.sh && sudo reboot'   # first time only
-```
-`install_pi.sh`: venv + deps (`websockets pyserial smbus2`), I2C on, UART on with the serial console off
-(PL011 on GPIO14/15 for the dock), hostname `johnny` (→ `ws://johnny.local:8765`), systemd service
-`johnny-agent@<user>` (auto-start, auto-restart). Logs: `journalctl -u johnny-agent@$USER -f`.
-It prints `/dev/serial/by-id/...` for the two FE-URT-1s and an `i2cdetect` scan — put those into `robot_config.json`.
-
-Run by hand: `python3 johnny_agent.py` (real hardware) · `python3 johnny_agent.py --mock` (no hardware).
-
-### First power-up: bring-up checklist (on the Pi)
-```bash
-sudo systemctl stop johnny-agent@$USER          # frees the serial ports
-cd ~/johnny-agent && .venv/bin/python bringup.py --full-scan
-sudo systemctl start johnny-agent@$USER
-```
-PASS/WARN/FAIL for: each bus port opens, every configured servo answers (and no stray IDs), servo mode = position,
-voltage 9–13 V, temperature, EEPROM angle limits vs the joint range, sync-read time per bus, INA226 manufacturer/die
-IDs, ICM-45686 WHO_AM_I and |accel| ≈ 1 g. (`--mock` shows the format on any machine.)
-
-### `agent/robot_config.json` — fill these in once (or from the app: servo → Config tab)
-| key | meaning |
-|---|---|
-| `joints[].id / bus` | servo ID and bus (`left`/`right`) for each MJCF joint. **Placeholders: 1–18 in order L leg, L arm, R leg, R arm.** |
-| `joints[].sign` | +1/−1 so a positive angle turns the joint the same way as the MJCF axis. Check with the **+5°** button. |
-| `joints[].zero_ticks` | raw ticks at q = 0 (2048 after "Mark zero → servo calibration") |
-| `joints[].min_deg/max_deg` | enforced limits, copied from the MJCF (unlimited MJCF joints → ±180°) |
-| `buses.main.port` | the FE-URT adapter's serial port (prefer `/dev/serial/by-id/...`), 1 Mbaud. All 18 servos are on this one bus |
-| `ina226.shunt_ohm` | **placeholder 0.002 Ω** — set to your shunt |
-| `imu.address / mount_rpy_deg` | ICM-45686 at 0x68 (0x69 if AD0 high) and how it is mounted |
-| `uart` | dock link: `/dev/serial0`, 921600 baud, 10 Hz telemetry (auto-throttled to the line rate) |
-| `safety` | `warn_temp_c` (overtemp warning), `lead_in_speed` (rad/s cap for the move to a gesture's first pose) |
+The Pi runs **[johnny-agent](../johnny-agent/)** (its own module): install, deploy, bring-up checklist, the
+`robot_config.json` reference and the protocol are documented there. Studio's **Mock robot** button starts
+`../johnny-agent/johnny_agent.py --mock` on this Mac.
 
 ### Calibration walk-through (first power-up)
 1. Support Johnny. Connect. **Scan buses** → every ID should show on the expected bus.
@@ -108,27 +78,18 @@ a robot ghost shows the real pose. Keyframes with per-step durations, duplicate,
 ```
 `t` is seconds from the end of the lead-in; joints missing from a keyframe hold their previous value.
 
-## Protocol (agent ⇄ studio, identical over WebSocket and UART newline-JSON)
-→ `{"cmd": "...", "rid": n, ...}` ← `{"type": "reply", "rid": n, "ok": true, "result": ...}`;
-pushed: `hello` (config + register table), `telemetry` (20 Hz WS / ≤10 Hz UART), `event` (gesture_started/done/stopped, overtemp).
-Commands: `ping get_config torque set_position set_joints read_reg read_all_regs write_reg set_zero update_joint
-play_gesture stop scan`. Over UART the studio first sends `{"cmd":"hello"}`.
-
 ## Layout
 ```
-agent/            runs on the Pi: johnny_agent.py, sts.py (Feetech protocol + mock bus), sensors.py (INA226, ICM-45686),
-                  robot_config.json, install_pi.sh, johnny-agent.service, requirements-pi.txt
 studio/           Mac: server.py (aiohttp, robot link, gestures, recording), model_export.py (MJCF → JSON + meshes,
                   FK verified vs MuJoCo), physics.py (gesture physics check), web/ (three.js UI, vendored three r170)
 johnny_studio.py  desktop window (pywebview)        Johnny Studio.app  double-clickable app (built by scripts/build_app.sh; sources in scripts/app/)
 gestures/         *.gesture.json                     recordings/  telemetry CSVs
-scripts/          deploy_pi.sh, screenshot.py (headless UI screenshots), pty_pair.py (virtual dock cable for tests)
-tests/            test_agent.py (protocol + mock bus)
+scripts/          build_app.sh, screenshot.py (headless UI screenshots), pty_pair.py (virtual dock cable for tests)
+tests/            smoke_ui.py (end-to-end UI flows against the mock robot)
 ```
 
 ## Tests
 ```bash
-.venv/bin/python tests/test_agent.py          # STS packets, sign-magnitude, mock bus incl. missing servo, calibration
 .venv/bin/python studio/model_export.py       # re-export + FK check vs MuJoCo (prints max error, ~1e-15 m)
 .venv/bin/python studio/physics.py gestures/wave.gesture.json
 .venv/bin/python tests/smoke_ui.py [--webkit]  # with the server running: 11 end-to-end UI flows against the mock robot

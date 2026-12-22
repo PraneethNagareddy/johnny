@@ -10,8 +10,10 @@ Train or evaluate on the new model with --xml <out> (configs record xml_path, so
 """
 import json, argparse, numpy as np, mujoco
 from pathlib import Path
+import sys as _sys, os as _os; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'rl'))
+from repo_paths import D2_XML
 
-XML = "/Users/nagareddy/CLionProjects/johnny-sim/descriptor2-com-adjusted/descriptor2.xml"
+XML = D2_XML
 p = argparse.ArgumentParser()
 p.add_argument("--parts", default=str(Path(__file__).with_name("electronics.json")))
 p.add_argument("--xml", default=XML); p.add_argument("--out", default="descriptor3.xml")

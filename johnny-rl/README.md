@@ -48,18 +48,18 @@ The full registry with deploy files and numbers: [rl/SIM2REAL_POLICIES.md](rl/SI
 ```bash
 cd johnny-rl
 python3.12 -m venv .mjvenv
-.mjvenv/bin/pip install mujoco gymnasium numpy "stable-baselines3[extra]" tensorboard imageio imageio-ffmpeg pillow
+.mjvenv/bin/pip install -r requirements.txt        # exact versions the policies were trained with
 cd rl
-../.mjvenv/bin/python verify_export.py              # exported policies match the trained ones
+../.mjvenv/bin/python verify_export.py exports/omni_e1t   # an exported policy matches the trained one
 ../.mjvenv/bin/python motion_report.py --help       # evaluate a policy
 ```
 The live viewer needs `mjpython` (macOS). Training runs on CPU (the networks are small).
 
-Scripts read the robot model from `JOHNNY_XML` or a `--xml` flag. Older scripts default to
-`~/urdf/with-electronics/johnny_with_electronics/johnny_e1.xml`; in this repo that file is
-`../johnny-design/mjcf/johnny_e1.xml`.
+Scripts find the robot model in `../johnny-design/mjcf/` through `rl/repo_paths.py` (override with `JOHNNY_XML` or
+`--xml`). Old absolute model paths saved in `runs/*/config.json` are mapped to the repo automatically. The old-model
+runs (descriptor2) need that model, which is not in the repo: set `JOHNNY_D2_XML`.
 
-Not in git: the Python venvs, and `rl/exports/collision/bundle/` (109 MB of meshes for johnny-core);
-rebuild the bundle with `rl/export_collision_model.py`.
+Not in git: the Python venvs. `rl/exports/collision/johnny_collision.xml` loads its meshes from
+`johnny-design` by a relative path, so the old 109 MB mesh bundle is no longer needed.
 
 More background for working on this code: [rl/CLAUDE.md](rl/CLAUDE.md).

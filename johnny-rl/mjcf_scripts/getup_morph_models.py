@@ -2,16 +2,18 @@
 alpha=0: new electronics massless, feet 275.5 g, the 3 removed front cells (descriptor2 positions) present as
 massive visual-free bodies. alpha=1: exactly johnny_e1."""
 import sys, xml.etree.ElementTree as ET
-E1 = "/Users/nagareddy/urdf/with-electronics/johnny_with_electronics/johnny_e1.xml"
+import sys as _sys, os as _os; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'rl'))
+from repo_paths import D2_XML, DESIGN, E1_XML
+E1 = E1_XML
 ELEC = ("Battery_Holder", "BMS_HOLDER", "Daly_Smart_BMS", "Raspberry-Pi", "fe_urt", "xt60", "XT60", "perfboard", "servo_hub", "IMU-", "mg2d10")
-D2 = ET.parse("/Users/nagareddy/CLionProjects/johnny-sim/descriptor2-com-adjusted/descriptor2.xml").getroot()
+D2 = ET.parse(D2_XML).getroot()
 FRONT = [(float(b.find("inertial").get("mass")), b.find("inertial").get("pos")) for b in D2.iter("body") if b.get("name", "").startswith("Battery_21700")]
 assert len(FRONT) == 6
 CELL_I = "3.826e-06 2.98e-05 2.98e-05 0 0 0"
 out = sys.argv[1]
 for a in [float(x) for x in sys.argv[2:]]:
     r = ET.parse(E1).getroot()
-    r.find("compiler").set("meshdir", "/Users/nagareddy/urdf/with-electronics/johnny_with_electronics/")
+    r.find("compiler").set("meshdir", str(DESIGN) + "/")
     base = None
     for b in r.iter("body"):
         n = b.get("name", ""); i = b.find("inertial")

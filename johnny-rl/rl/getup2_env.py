@@ -27,6 +27,7 @@ from gymnasium import spaces
 
 from getup_env import GetUpEnv
 from humanoid_env import DEFAULT_XML, PushRecoveryEnv
+from repo_paths import KEYFRAMES
 
 
 def _minjerk(x):
@@ -38,8 +39,8 @@ SYM = ("hip", "knee", "ankle", "arm_pitch", "arm_roll", "elbow")
 
 
 class GetUp2Env(GetUpEnv):
-    def __init__(self, xml_path=DEFAULT_XML, prone_script="/Users/nagareddy/PycharmProjects/johnny-rl/stance/keyframes/getup_script_prone_t22.json",
-                 rollover_script="/Users/nagareddy/PycharmProjects/johnny-rl/stance/keyframes/getup_script_rollover.json", supine_p=0.5, side_p=0.0, hold_s=3.0,
+    def __init__(self, xml_path=DEFAULT_XML, prone_script=str(KEYFRAMES / "getup_script_prone_t22.json"),
+                 rollover_script=str(KEYFRAMES / "getup_script_rollover.json"), supine_p=0.5, side_p=0.0, hold_s=3.0,
                  pose_w=2.0, rise_w=1.0, stand_w=3.0, energy_w=0.01, res_scale=0.3, res_scale_arm=0.5, retries=0,
                  script_kind="sym", servo_rand=0.0, **kw):
         # script_kind: "sym" = getup_script.py keyframes (6 symmetric numbers); "lunge" = lunge_script.py keyframes (10

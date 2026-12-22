@@ -21,8 +21,9 @@ import mujoco
 from humanoid_env import PushRecoveryEnv, BASE_BODY
 from verify_kinematics import fk
 from verify_capsules import seg_seg_dist, capsule_world
+from repo_paths import E1_XML
 
-XML = "/Users/nagareddy/urdf/with-electronics/johnny_with_electronics/johnny_e1.xml"
+XML = E1_XML
 
 
 def fit_capsule(P):

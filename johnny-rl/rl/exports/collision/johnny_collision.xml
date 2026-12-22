@@ -1,5 +1,5 @@
 <mujoco model="johnny_e1">
-  <compiler angle="radian" meshdir="/Users/nagareddy/urdf/with-electronics/johnny_with_electronics/"/>
+  <compiler angle="radian" meshdir="../../../../johnny-design/mjcf/"/>
 
   <option timestep="0.005"/>
 

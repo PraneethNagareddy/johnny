@@ -27,7 +27,8 @@ KEYFRAMES = _ROOT / "stance" / "keyframes"                       # searched keyf
 from getup_env import GetUpEnv
 
 import os
-XML = (os.environ.get("JOHNNY_XML") or "/Users/nagareddy/CLionProjects/johnny-sim/descriptor2-com-adjusted/descriptor2.xml")  # override for other models
+from repo_paths import D2_XML
+XML = (os.environ.get("JOHNNY_XML") or D2_XML)  # override for other models
 SERVO = dict(servo_speed=4.7, joint_damping=0.64, armature=0.01, frictionloss=0.05, knee_min=0.0)
 PARAMS = ("hip", "knee", "ankle", "arm_pitch", "arm_roll", "elbow")
 MODES = {"supine": 0, "prone": 1}
