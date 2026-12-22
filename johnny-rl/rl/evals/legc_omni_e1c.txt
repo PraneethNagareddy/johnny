@@ -1,0 +1,5 @@
+omni_e1c  back  : L/R leg contact on  13% of steps, deepest  2.8 mm | left_foot <-> right_foot (138)
+omni_e1c  spinL : L/R leg contact on  26% of steps, deepest 10.3 mm | left_foot <-> right_foot (143); left_ankle_pitch_move_bracket <-> right_ankle_pitch_move_bracket (19)
+omni_e1c  spinR : L/R leg contact on  24% of steps, deepest 14.5 mm | left_foot <-> right_foot (200); left_ankle_pitch_move_bracket <-> right_ankle_pitch_move_bracket (47); left_foot <-> right_ankle_roll_joint (38)
+omni_e1c  arcL  : L/R leg contact on  22% of steps, deepest  4.8 mm | left_foot <-> right_foot (147)
+omni_e1c  arcR  : L/R leg contact on  30% of steps, deepest 13.9 mm | left_foot <-> right_foot (225)

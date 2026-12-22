@@ -1,0 +1,2 @@
+supine : stood 23/29 | time to stand (held 1 s) median 7.6 s | peak joint speed median 2.7 rad/s | action jerk 0.000 | energy 186 J
+prone  : stood 10/11 | time to stand (held 1 s) median 4.9 s | peak joint speed median 2.5 rad/s | action jerk 0.000 | energy 56 J

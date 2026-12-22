@@ -1,0 +1,1 @@
+start seated, retries 2: stood 16/20 | attempts used [2, 2, 2, 3, 3, 2, 2, 3, 2, 2, 2, 2, 3, 2, 3, 3, 2, 2, 2, 2] | median time 15.5 s

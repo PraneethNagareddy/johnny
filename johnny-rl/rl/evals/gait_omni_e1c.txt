@@ -1,0 +1,4 @@
+cmd vx 0.15 m/s | distance per 10s episode: [1.51 1.51 1.51] m | falls 0/3
+stride length (same foot, fwd): median 12.3 cm (IQR 12.3-12.3) | n strides 63
+steps/s 2.44 | swing clearance median 20.5 mm | L/R alternation 100%
+time in flight (both feet up) 0% | double support 17% | single support 83%

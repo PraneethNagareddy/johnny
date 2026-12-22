@@ -1,0 +1,512 @@
+{
+ "format": "johnny-policy/1",
+ "run": "squat_e1",
+ "source": {
+  "model": "runs/squat_e1/final_model.zip",
+  "stats": "runs/squat_e1/vecnormalize.pkl",
+  "model_sha256": "11fa915d7a1af7037d0e9a8db445d441cd87a44379c75c291ac88c917578a69f",
+  "xml": "/Users/nagareddy/urdf/with-electronics/johnny_with_electronics/johnny_e1.xml"
+ },
+ "control_dt": 0.02,
+ "joint_names": [
+  "right-arm-roll",
+  "right-arm-pitch",
+  "right-arm-elbow",
+  "left-arm-roll",
+  "left-arm-pitch",
+  "left-arm-elbow",
+  "left-hip-yaw",
+  "left-hip-roll",
+  "left-hip-pitch",
+  "left-knee",
+  "left-ankle-pitch",
+  "left-ankle-roll",
+  "right-hip-yaw",
+  "right-hip-roll",
+  "right-hip-pitch",
+  "right-knee",
+  "right-ankle-pitch",
+  "right-ankle-roll"
+ ],
+ "joint_names_note": "MJCF order = obs/action order. '<side>-hip-yaw' rotates about the FORWARD axis (abduction), '<side>-hip-roll' about the VERTICAL axis (yaw). Map servos by axis.",
+ "q_default": [
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "ctrl_lo": [
+  -3.14159,
+  -2.094395,
+  -2.094395,
+  -3.14159,
+  -2.094395,
+  -2.094395,
+  -1.570796,
+  -3.14159,
+  -2.094395,
+  0.0,
+  -1.570796,
+  -0.523599,
+  -0.785398,
+  -3.14159,
+  -2.094395,
+  0.0,
+  -1.570796,
+  -1.047198
+ ],
+ "ctrl_hi": [
+  3.14159,
+  2.094395,
+  2.094395,
+  3.14159,
+  2.094395,
+  2.094395,
+  0.785398,
+  3.14159,
+  0.645772,
+  1.570796,
+  1.570796,
+  1.047198,
+  1.570796,
+  3.14159,
+  0.645772,
+  1.570796,
+  1.570796,
+  0.523599
+ ],
+ "action_scale": [
+  0.8,
+  0.8,
+  0.8,
+  0.8,
+  0.8,
+  0.8,
+  0.4,
+  0.4,
+  0.4,
+  0.4,
+  0.4,
+  0.4,
+  0.4,
+  0.4,
+  0.4,
+  0.4,
+  0.4,
+  0.4
+ ],
+ "obs_dim": 64,
+ "obs_layout": [
+  {
+   "name": "gravity_base",
+   "start": 0,
+   "size": 3,
+   "desc": "-R_base[2,:] (world -z in base_link frame)"
+  },
+  {
+   "name": "gyro",
+   "start": 3,
+   "size": 3,
+   "desc": "0.25 * gyro (rad/s, base_link axes)"
+  },
+  {
+   "name": "joint_pos",
+   "start": 6,
+   "size": 18,
+   "desc": "q - q_default (rad, MJCF coords)"
+  },
+  {
+   "name": "joint_vel",
+   "start": 24,
+   "size": 18,
+   "desc": "0.05 * qdot (rad/s)"
+  },
+  {
+   "name": "prev_action",
+   "start": 42,
+   "size": 18,
+   "desc": "raw clipped action a of the previous step"
+  },
+  {
+   "name": "skill",
+   "start": 60,
+   "size": 4,
+   "desc": "[depth_cmd, depth_ref, moving*sign(depth_cmd-depth_from), min(1, move_t/move_s)]"
+  }
+ ],
+ "obs_norm": {
+  "mean": [
+   0.0011168634370105222,
+   -0.0036463522613941505,
+   -0.9998295688794285,
+   9.554747590261361e-05,
+   3.811722196128815e-05,
+   -0.0008473757357424105,
+   -0.33769713624436276,
+   -1.449567951497929,
+   0.138762984569245,
+   -0.3035747940883646,
+   1.5033448908685891,
+   0.0940420081769927,
+   -0.06083512070375266,
+   0.09813958933155283,
+   -0.3010120471151162,
+   0.6106278063440369,
+   -0.3058077097075558,
+   0.06287794537642573,
+   0.05839190957788237,
+   -0.027884860452115637,
+   -0.30212894098964965,
+   0.6096281193559555,
+   -0.3078454050829395,
+   -0.06152168797148728,
+   -0.001477011450560835,
+   -0.006120492058491127,
+   0.00047303341690293176,
+   -0.0015955572955777511,
+   0.006338517190485593,
+   0.0003926012869701133,
+   -0.00026986532885858115,
+   0.00039325041828489597,
+   -0.0013465858069625922,
+   0.0028097382755117766,
+   -0.0013914930548743223,
+   0.00026811548152507635,
+   0.00026514562011899294,
+   -0.00011935178008257441,
+   -0.0013553176726781165,
+   0.0028015764878790185,
+   -0.0013864656090201565,
+   -0.0002558723291422599,
+   0.09837629040726913,
+   -0.1065772575298977,
+   0.17416004146427574,
+   0.14107750525725987,
+   0.18101703889832227,
+   0.11810603664451458,
+   -0.11677668222930862,
+   0.24675882983457031,
+   -0.02149507338501993,
+   -0.06278401657942118,
+   -0.00816072768216221,
+   0.17821456105163846,
+   0.11322860187086209,
+   -0.06990020630290254,
+   -0.02256869093532458,
+   -0.06708045414992367,
+   -0.0098671366308612,
+   -0.16972385583531646,
+   0.44294224448513386,
+   0.4186105186924025,
+   0.08791880182706406,
+   0.7669084250839969
+  ],
+  "var": [
+   0.00047365871974116175,
+   0.0006524158831635576,
+   0.00039985723568692396,
+   0.002385476627156309,
+   0.002198804024545268,
+   0.0030707693421636417,
+   0.0811251218380555,
+   0.058116346421839854,
+   0.021921418663380158,
+   0.06477561205312389,
+   0.056692503055558945,
+   0.014419759934983126,
+   0.0011009123700314657,
+   0.008096299082571787,
+   0.058060162209191045,
+   0.23066289232909667,
+   0.05739426189901016,
+   0.0011594650871479357,
+   0.0012246956610832635,
+   0.007768634771136959,
+   0.058566576811984024,
+   0.23057534273272637,
+   0.05750211525938218,
+   0.0012815777987129676,
+   0.0014575563087184677,
+   0.0016749452916817972,
+   0.0013122143816000716,
+   0.0013931784580581304,
+   0.0016757287459930248,
+   0.0013046943734163344,
+   0.00015834742238585433,
+   0.00031448392570116915,
+   0.00036339987328074734,
+   0.0007884717603369347,
+   0.0003468821359411815,
+   0.0002564215479370109,
+   0.0001549722168804713,
+   0.0002809114477043779,
+   0.0003605520788934407,
+   0.0007895549439789106,
+   0.00034371240944903336,
+   0.00023505348721308402,
+   0.04259064864838716,
+   0.033391945660211024,
+   0.043783509091490196,
+   0.06874569155483803,
+   0.0219791759036479,
+   0.03148939429095252,
+   0.01554469383564423,
+   0.05950830592736047,
+   0.01050348997813368,
+   0.013104317147546327,
+   0.011737930191088543,
+   0.017958189745681037,
+   0.015529508059380335,
+   0.05746265440458622,
+   0.010859832389144015,
+   0.012562315975027378,
+   0.011077296324707804,
+   0.01836556791418785,
+   0.1333867734530492,
+   0.11124533420787673,
+   0.4376923808365019,
+   0.10483883862078142
+  ],
+  "eps": 1e-08,
+  "clip": 10.0,
+  "formula": "clip((obs - mean) / sqrt(var + eps), -clip, clip)"
+ },
+ "actor": {
+  "layers": [
+   [
+    64,
+    256
+   ],
+   [
+    256,
+    256
+   ],
+   [
+    256,
+    128
+   ],
+   [
+    128,
+    18
+   ]
+  ],
+  "activation": "ELU(alpha=1)",
+  "output": "linear = action mean (deterministic); log_std ignored"
+ },
+ "weights": [
+  {
+   "name": "l0.weight",
+   "shape": [
+    256,
+    64
+   ],
+   "offset_floats": 0,
+   "count": 16384
+  },
+  {
+   "name": "l0.bias",
+   "shape": [
+    256
+   ],
+   "offset_floats": 16384,
+   "count": 256
+  },
+  {
+   "name": "l1.weight",
+   "shape": [
+    256,
+    256
+   ],
+   "offset_floats": 16640,
+   "count": 65536
+  },
+  {
+   "name": "l1.bias",
+   "shape": [
+    256
+   ],
+   "offset_floats": 82176,
+   "count": 256
+  },
+  {
+   "name": "l2.weight",
+   "shape": [
+    128,
+    256
+   ],
+   "offset_floats": 82432,
+   "count": 32768
+  },
+  {
+   "name": "l2.bias",
+   "shape": [
+    128
+   ],
+   "offset_floats": 115200,
+   "count": 128
+  },
+  {
+   "name": "l3.weight",
+   "shape": [
+    18,
+    128
+   ],
+   "offset_floats": 115328,
+   "count": 2304
+  },
+  {
+   "name": "l3.bias",
+   "shape": [
+    18
+   ],
+   "offset_floats": 117632,
+   "count": 18
+  }
+ ],
+ "weights_dtype": "float32 little-endian, row-major [out,in]",
+ "controller": {
+  "order": [
+   "a = clip(action_mean, -1, 1)",
+   "a_f = action_filter*a + (1-action_filter)*a_f",
+   "desired = q_default + ref_offsets(phase, cmd, standing) + action_scale*a_f",
+   "q_target = clip(desired, q_target_prev - max_ctrl_speed*dt, q_target_prev + max_ctrl_speed*dt)",
+   "q_target = clip(q_target, ctrl_lo, ctrl_hi)",
+   "(send q_target, wait dt)",
+   "phase = 0 if standing else (phase + dt/gait_period) mod 1",
+   "ref_yaw = wrap(ref_yaw + cmd_yaw*dt); heading_err = wrap(yaw - ref_yaw)",
+   "prev_action = a; build next obs"
+  ],
+  "action_filter": 0.6,
+  "max_ctrl_speed": 4.0,
+  "standing_rule": "|vx|<0.03 and |vy|<0.03 and |yaw|<0.1",
+  "reset": "a_f=0, prev_action=0, q_target_prev=q_default, phase=0, ref_yaw=current yaw, heading_err=0"
+ },
+ "ref_gait": {
+  "gait_period": 0.7,
+  "stance_frac": 0.6,
+  "leg_len": 0.137,
+  "ref_roll": 0.0,
+  "ref_lift": 0.0,
+  "ref_stride": 0.0,
+  "ref_sway_lead": 0.05,
+  "ref_arm_down": 1.4,
+  "ref_arm_swing": 0.0,
+  "ref_turn": 0.0,
+  "ref_side": 0.0,
+  "joint_idx": {
+   "hip_pitch": [
+    8,
+    14
+   ],
+   "knee": [
+    9,
+    15
+   ],
+   "ankle_pitch": [
+    10,
+    16
+   ],
+   "hip_roll_sway": [
+    7,
+    13
+   ],
+   "ankle_roll": [
+    11,
+    17
+   ],
+   "yaw_turn": [
+    7,
+    13
+   ],
+   "abduction": [
+    6,
+    12
+   ],
+   "ankle_roll_side": [
+    11,
+    17
+   ],
+   "arm_pitch": [
+    4,
+    1
+   ],
+   "arm_roll": [
+    3,
+    0
+   ]
+  },
+  "joint_idx_note": "each list is [left, right]; left leg phase = phase, right = phase + 0.5",
+  "reference_impl": "rl/walk_env.py WalkEnv._ref_offsets (golden.jsonl has ref_offsets per step)"
+ },
+ "skill": "squat",
+ "skill_params": {
+  "knee_max": 1.45,
+  "ankle_share": 0.5,
+  "arm_fwd": 1.0,
+  "move_s": 1.6,
+  "update": [
+   "move_t += dt (at the START of step, before ref_offsets)",
+   "depth_ref = depth_from + (depth_cmd - depth_from) * minjerk(move_t / move_s)",
+   "new command c: depth_from = depth_ref, depth_cmd = c, move_t = 0",
+   "ref = standing ref (arms down) + knee += knee_max*depth_ref, hip_pitch += -(1-ankle_share)*k, ankle_pitch += -ankle_share*k, arm_roll += -arm_fwd*depth_ref"
+  ],
+  "minjerk": "x=clip(x,0,1); 10x^3 - 15x^4 + 6x^5",
+  "reset": "depth_cmd=depth_ref=depth_from=0, move_t=inf"
+ },
+ "frames": {
+  "base_body": "base_link",
+  "imu_site": "imu_site on base_link, no rotation: gyro in base_link axes",
+  "fwd_b": [
+   0.003562996247874556,
+   -0.9999936525087235,
+   0.0
+  ],
+  "gravity_obs_nominal": [
+   -0.0,
+   -0.0,
+   -1.0
+  ]
+ },
+ "golden": {
+  "steps": 700,
+  "schedule_s_vx_vy_yaw": [
+   [
+    1.0,
+    0.0
+   ],
+   [
+    3.5,
+    1.0
+   ],
+   [
+    3.5,
+    0.0
+   ],
+   [
+    3.0,
+    0.5
+   ],
+   [
+    3.0,
+    0.0
+   ]
+  ],
+  "fell": false,
+  "numpy_vs_torch_max_abs": 1.9792885419533945e-07,
+  "tolerance": 1e-05
+ }
+}

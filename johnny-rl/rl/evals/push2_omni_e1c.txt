@@ -1,0 +1,8 @@
+omni_e1c push standing 0.10 BW (0.30 N s): survived 20/20  {'front': 5, 'back': 5, 'left': 5, 'right': 5}
+omni_e1c push standing 0.15 BW (0.46 N s): survived 20/20  {'front': 5, 'back': 5, 'left': 5, 'right': 5}
+omni_e1c push standing 0.20 BW (0.61 N s): survived 15/20  {'front': 0, 'back': 5, 'left': 5, 'right': 5}
+omni_e1c push standing 0.25 BW (0.76 N s): survived 12/20  {'front': 0, 'back': 2, 'left': 5, 'right': 5}
+omni_e1c push walking  0.10 BW (0.30 N s): survived 17/20  {'front': 4, 'back': 5, 'left': 5, 'right': 3}
+omni_e1c push walking  0.15 BW (0.46 N s): survived 10/20  {'front': 0, 'back': 5, 'left': 5, 'right': 0}
+omni_e1c push walking  0.20 BW (0.61 N s): survived 10/20  {'front': 0, 'back': 5, 'left': 5, 'right': 0}
+omni_e1c push walking  0.25 BW (0.76 N s): survived 0/20  {'front': 0, 'back': 0, 'left': 0, 'right': 0}

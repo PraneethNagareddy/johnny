@@ -1,0 +1,2 @@
+omni_e1s  sideL : L/R leg contact on   1% of steps, deepest  0.8 mm | left_foot <-> right_foot (20)
+omni_e1s  sideR : L/R leg contact on   5% of steps, deepest  3.1 mm | left_foot <-> right_foot (76); left_ankle_pitch_move_bracket <-> right_ankle_pitch_move_bracket (4)

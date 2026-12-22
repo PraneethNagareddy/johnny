@@ -1,0 +1,6 @@
+omni_e1c push standing 0.20 BW: survived 15/20
+omni_e1c push standing 0.25 BW: survived 12/20
+omni_e1c push standing 0.30 BW: survived 10/20
+omni_e1c push walking  0.20 BW: survived 10/20
+omni_e1c push walking  0.25 BW: survived 0/20
+omni_e1c push walking  0.30 BW: survived 0/20

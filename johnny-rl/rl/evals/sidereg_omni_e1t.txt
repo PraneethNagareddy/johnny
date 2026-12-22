@@ -1,0 +1,10 @@
+omni_e1t side vy +0.05: falls 0/5 | measured vy +0.030 vx +0.004 yaw -0.00 | min foot gap 7.7 cm
+omni_e1t side vy -0.05: falls 0/5 | measured vy -0.024 vx +0.010 yaw +0.01 | min foot gap 6.9 cm
+omni_e1t side vy +0.08: falls 0/5 | measured vy +0.047 vx +0.006 yaw +0.00 | min foot gap 7.1 cm
+omni_e1t side vy -0.08: falls 0/5 | measured vy -0.044 vx +0.010 yaw +0.01 | min foot gap 6.3 cm
+omni_e1t cmd (0.15, 0, 0): falls 0/5 | measured vx +0.157 vy +0.004 yaw +0.00
+omni_e1t cmd (-0.12, 0, 0): falls 0/5 | measured vx -0.096 vy +0.005 yaw +0.02
+omni_e1t cmd (0, 0, 0.6): falls 0/5 | measured vx +0.005 vy +0.003 yaw +0.61
+omni_e1t cmd (0, 0, -0.6): falls 0/5 | measured vx +0.004 vy -0.004 yaw -0.62
+omni_e1t cmd (0.15, 0, 0.4): falls 0/5 | measured vx +0.149 vy +0.011 yaw +0.40
+omni_e1t cmd (0, 0, 0): falls 0/5 | measured vx +0.000 vy -0.000 yaw +0.00
