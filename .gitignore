@@ -1,3 +1,7 @@
 .DS_Store
 __pycache__/
 *.pyc
+
+# IDE files that differ per machine / checkout
+.idea/vcs.xml
+.idea/workspace.xml
