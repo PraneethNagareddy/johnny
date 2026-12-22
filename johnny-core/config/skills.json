@@ -1,0 +1,70 @@
+{
+  "_comment": "Skills registered by SkillManager::load_config. Policy export dirs are relative to JOHNNY_RL_EXPORTS (or absolute). Keyframe files are relative to this file, or '@exports/...' = inside JOHNNY_RL_EXPORTS.",
+  "policies": {
+    "walk": {
+      "export": "omni_e1t"
+    },
+    "run": {
+      "export": "run_e1b"
+    },
+    "squat": {
+      "export": "squat_e1c"
+    },
+    "oneleg": {
+      "export": "oneleg_e1"
+    },
+    "getup": {
+      "export": "getup3_e1"
+    }
+  },
+  "keyframes": [
+    "@exports/keyframes/sit.json",
+    "@exports/keyframes/scoot_back.json",
+    "@exports/keyframes/scoot_fwd.json"
+  ],
+  "safe_sit": {
+    "depth": 1.0,
+    "duration_s": 2.5
+  },
+  "guards": {
+    "_note": "johnny-rl loads dataset 2026-12-22: these saturate servos (|load|>=0.9 for 1-4 s) and/or push the hands on the floor",
+    "sit": {
+      "overload": "alert",
+      "overload_s": 5,
+      "arm_contact": false
+    },
+    "scoot_back": {
+      "overload": "alert",
+      "overload_s": 5,
+      "arm_contact": false
+    },
+    "scoot_fwd": {
+      "overload": "alert",
+      "overload_s": 5,
+      "arm_contact": false
+    },
+    "getup": {
+      "overload": "alert",
+      "overload_s": 5,
+      "arm_contact": false
+    },
+    "oneleg": {
+      "overload": "alert",
+      "overload_s": 5,
+      "arm_contact": false
+    },
+    "safe_sit": {
+      "overload": "alert",
+      "overload_s": 5,
+      "arm_contact": false
+    },
+    "relax": {
+      "overload": "off",
+      "arm_contact": false
+    },
+    "estop": {
+      "overload": "off",
+      "arm_contact": false
+    }
+  }
+}
