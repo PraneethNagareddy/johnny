@@ -1,0 +1,57 @@
+{
+  "_comment": [
+    "What runs inside the 50 Hz RT loop (a tree, executed depth-first) and the threads outside it.",
+    "Every node may set enabled, every_n_ticks, budget_us, params; every_n_ticks and params inherit from the parent.",
+    "Effective enabled = parent AND self, but essential leaves (E in ARCHITECTURE.md section 4) always run every tick.",
+    "Planned leaves are listed so this file is the full overview; this build reports them as planned."
+  ],
+  "hz": 50,
+  "overrun_risk_fraction": 0.8,
+  "rt_loop": {
+    "name": "rt_loop",
+    "children": [
+      { "name": "input", "children": [
+        { "name": "drain_commands", "budget_us": 50 } ] },
+      { "name": "sensing", "children": [
+        { "name": "bus_read_fast", "budget_us": 4000 },
+        { "name": "imu_snapshot", "budget_us": 20 } ] },
+      { "name": "estimation", "children": [
+        { "name": "core", "budget_us": 100 },
+        { "name": "foot_contact", "enabled": true, "budget_us": 100, "params": { "contact_m": 0.002, "release_m": 0.003, "gap_full_m": 0.01 } },
+        { "name": "posture_classify", "enabled": true, "budget_us": 50 },
+        { "name": "unexpected_contact", "enabled": true, "budget_us": 50,
+          "params": { "arm_err_rad": 0.07, "arm_load": 0.40, "arm_err_s": 0.1, "bump_gyro_rad_s": 0.8, "cooldown_s": 2.0 } } ] },
+      { "name": "control", "children": [
+        { "name": "skill_step", "budget_us": 1000 } ] },
+      { "name": "safety", "enabled": true, "budget_us": 1000, "children": [
+        { "name": "watchdogs" },
+        { "name": "estop" },
+        { "name": "fall_detect", "enabled": true },
+        { "name": "battery_cutoff" },
+        { "name": "servo_temperature_guard", "enabled": true,
+          "params": { "limit_c": 62, "shutdown_c": 67, "hyst_c": 5 } },
+        { "name": "servo_overload_guard", "enabled": true,
+          "params": { "overload_frac": 0.9, "overload_s": 1.0, "clear_frac": 0.6, "backoff_rad": 0.05, "alert_cooldown_s": 10 } },
+        { "name": "rate_limit" },
+        { "name": "joint_limits" },
+        { "name": "self_collision", "enabled": true, "every_n_ticks": 1, "budget_us": 700,
+          "params": { "mode_policy": "alert", "mode_scripted": "block", "margin_m": 0.0 } } ] },
+      { "name": "output", "children": [
+        { "name": "bus_write", "budget_us": 1000 },
+        { "name": "publish_state", "budget_us": 20 } ] },
+      { "name": "housekeeping", "children": [
+        { "name": "bus_read_slow", "enabled": true, "budget_us": 2000,
+          "params": { "servos_per_tick": 3, "fields": ["load", "voltage", "temperature", "status", "current"] } },
+        { "name": "log_frame", "enabled": true, "budget_us": 20 } ] }
+    ]
+  },
+  "threads": {
+    "imu":       { "enabled": true, "rate_hz": 400 },
+    "battery":   { "enabled": true, "rate_hz": 10 },
+    "alerts":    { "enabled": true },
+    "telemetry": { "enabled": true },
+    "net":       { "enabled": false, "_note": "planned: Studio WS :8765 + UART" },
+    "planner":   { "enabled": false, "_note": "planned: planner WS :8766 (see ARCHITECTURE.md section 10)" },
+    "ros2_bridge": { "enabled": false, "_note": "planned: separate johnny_ros2 node" }
+  }
+}

@@ -1,0 +1,6 @@
+cmake-build-*/
+build*/
+.idea/workspace.xml
+.DS_Store
+policies/
+*.jlog
