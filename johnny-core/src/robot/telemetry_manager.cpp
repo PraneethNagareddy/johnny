@@ -96,6 +96,9 @@ CsvLogSink::CsvLogSink(const std::string& path) {
   for (int j = 0; j < kNumJoints; ++j) std::fprintf(f_, ",q%d", j);
   for (int j = 0; j < kNumJoints; ++j) std::fprintf(f_, ",dq%d", j);
   for (int j = 0; j < kNumJoints; ++j) std::fprintf(f_, ",tgt%d", j);
+  for (int j = 0; j < kNumJoints; ++j) std::fprintf(f_, ",temp%d", j);
+  for (int j = 0; j < kNumJoints; ++j) std::fprintf(f_, ",status%d", j);
+  for (int j = 0; j < kNumJoints; ++j) std::fprintf(f_, ",slowerr%d", j);
   std::fprintf(f_, "\n");
   if (alerts_) std::fprintf(alerts_, "t_ns,type,severity,source,joint,servo_id,value,text\n");
 }
@@ -118,6 +121,9 @@ void CsvLogSink::onState(const JohnnyState& s) {
   for (double v : s.q) std::fprintf(f_, ",%.5f", v);
   for (double v : s.dq) std::fprintf(f_, ",%.4f", v);
   for (double v : s.target) std::fprintf(f_, ",%.5f", v);
+  for (auto v : s.temp_c) std::fprintf(f_, ",%d", static_cast<int>(v));
+  for (auto v : s.servo_status) std::fprintf(f_, ",%u", static_cast<unsigned>(v));
+  for (auto v : s.slow_errors) std::fprintf(f_, ",%u", static_cast<unsigned>(v));
   std::fprintf(f_, "\n");
 }
 

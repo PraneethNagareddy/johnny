@@ -77,6 +77,7 @@ class StateEstimator {
   EdgeTrigger moving_, imu_fault_;
   bool moving_now_ = false;
   std::array<EdgeTrigger, kNumJoints> joint_fault_{}, joint_hot_{};
+  std::array<bool, kNumJoints> slow_err_alerted_{};
   Posture last_upright_ = Posture::Unknown;
 };
 

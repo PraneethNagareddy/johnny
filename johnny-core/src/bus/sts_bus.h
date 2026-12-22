@@ -57,6 +57,7 @@ class StsBus {
   std::vector<std::uint8_t> scan(std::uint8_t first = 0, std::uint8_t last = 253);
 
   const BusStats& stats() const { return stats_; }
+  void set_stats(const BusStats& s) { stats_ = s; }  ///< bus owner only (Studio scan: missing IDs are not errors)
   const BusOptions& options() const { return opt_; }
   SerialPort& port() { return port_; }
 

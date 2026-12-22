@@ -142,6 +142,32 @@ TEST(SkillManager, PlansTransitionChainOrRejects) {
   EXPECT_NEAR(static_cast<PolicySkill*>(sm.find("walk"))->command()[0], 0.2, 1e-12);
 }
 
+TEST(SkillManager, NoChainRejectsUnlessPostureHoldsNow) {
+  // real robot 2026-12-22: held by hand with bent knees -> "squatting" -> walk planned safe_sit -> getup -> walk
+  if (!have_exports()) GTEST_SKIP();
+  World w;
+  SkillManager sm(*w.robot);
+  sm.load_config(std::string(JOHNNY_TEST_DATA) + "/../../config/skills.json", exports());
+  ASSERT_TRUE(sm.allow_chains);
+  auto r = sm.request("walk", {}, state(Posture::Squatting));
+  ASSERT_EQ(r.status, SkillManager::Status::Accepted) << r.str();
+  EXPECT_EQ(r.chain, (std::vector<std::string>{"safe_sit", "getup", "walk"})) << r.str();
+
+  SkillManager sm2(*w.robot);
+  sm2.load_config(std::string(JOHNNY_TEST_DATA) + "/../../config/skills.json", exports());
+  sm2.allow_chains = false;
+  r = sm2.request("walk", {}, state(Posture::Squatting));
+  EXPECT_EQ(r.status, SkillManager::Status::Rejected);
+  EXPECT_NE(r.str().find("posture squatting: walk can't start; chains off"), std::string::npos) << r.str();
+  EXPECT_NE(r.str().find("would run safe_sit -> getup -> walk"), std::string::npos) << r.str();
+  r = sm2.request("run", {0.4, 0, 0}, state(Posture::Standing));
+  EXPECT_EQ(r.status, SkillManager::Status::Rejected) << r.str();
+  // the precondition holds directly: accepted as usual
+  r = sm2.request("walk", {}, state(Posture::Standing));
+  EXPECT_EQ(r.status, SkillManager::Status::Accepted) << r.str();
+  EXPECT_EQ(r.chain, (std::vector<std::string>{"walk"}));
+}
+
 TEST(SkillManager, ParallelOnlyWithDisjointResourcesAndQueuesBehindNever) {
   World w;
   SkillManager sm(*w.robot);

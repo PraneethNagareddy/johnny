@@ -9,9 +9,11 @@
 //   output/      bus_write (E, t_write), publish_state (E)
 //   housekeeping/ bus_read_slow, log_frame              (* = planned, listed but not implemented yet)
 // E = essential: always runs, every tick, whatever the config says.
+#include <array>
 #include <atomic>
 #include <functional>
 #include <memory>
+#include <string>
 #include <string_view>
 
 #include "collision/collision_iface.h"
@@ -56,6 +58,9 @@ class TargetSource {
   }
   /// Per-source safety rate limit (rad/s); 0 = the configured value. Get-up needs 40 (fast arm throws).
   virtual double rate_limit_rad_s() const { return 0; }
+  /// Studio authority: may an operator (Studio motion, bus service window) take over from this source now?
+  /// The skill layer says no while a real skill (walk, squat, getup ...) runs or a plan is pending.
+  virtual bool operator_may_take_over() const { return true; }
 };
 
 /// Read-only: no goal writes, torque untouched. Desired = measured, so the safety rate limit tracks the pose.
@@ -76,6 +81,27 @@ class HoldSource final : public TargetSource {
  private:
   JointTargets q_{};
   JointMask mask_{};
+};
+
+/// Studio / operator motion (Command::Operator*): scripted, so it goes through every safety stage and the
+/// self-collision block. On enter it holds the joints whose torque is on at their measured pose; the others are
+/// not written until a command names them. Fall detection is off (bench work: Johnny may lie on the table),
+/// like johnny-agent, which had none.
+class OperatorSource final : public TargetSource {
+ public:
+  std::string_view name() const override { return "operator"; }
+  void enter(Robot& robot, const JohnnyState& s) override;
+  void step(const JohnnyState& s, const Command&, JointTargets& desired, JointMask& drive) override;
+  bool fall_detection() const override { return false; }
+  /// RT thread (ControlLoop::handle): staged, applied on the next step (or after enter).
+  void set(std::uint32_t mask, const std::array<double, kNumJoints>& q);
+  void release(std::uint32_t mask);
+
+ private:
+  void apply_staged();
+  JointTargets q_{}, staged_q_{};
+  JointMask drive_{};
+  std::uint32_t staged_set_ = 0, staged_release_ = 0;
 };
 
 struct TickContext {
@@ -115,7 +141,24 @@ class ControlLoop {
   std::vector<std::string> configure(const RtLoopConfig& cfg);
 
   /// Any thread, lock-free.
-  bool post(const Command& c) { return commands_.push(c); }
+  bool post(const Command& c) {
+    if (c.kind == Command::Kind::EStop) estop_req_.store(true, std::memory_order_release);
+    return commands_.push(c);
+  }
+
+  // ---- bus service window (Studio register tools, scan, wiggle, set_zero, calibration edits)
+  /// Any non-RT thread: ask the loop to pause between ticks so the caller owns the servo bus (and may edit joint
+  /// configs via Robot::setJointConfig). Refused while a skill that can't be taken over is active, or if the
+  /// loop doesn't answer within `timeout_ms` (not running). While paused nothing runs: no reads, no writes, no
+  /// safety stages; servos hold their last goal by themselves. Keep it short.
+  bool acquire_bus(int timeout_ms, std::string* why = nullptr);
+  enum LeaseFlags : unsigned { kLeaseMoved = 1, kLeaseRecalibrated = 2 };
+  /// Ends the window. kLeaseMoved: servo speed / acc registers or positions were changed (the loop resets acc /
+  /// speed and re-syncs the operator pose); kLeaseRecalibrated: joint configs changed (limits reloaded too).
+  void release_bus(unsigned flags = 0);
+  /// The service owner polls this between bus transactions: an EStop was posted, give the bus back now.
+  bool service_abort() const { return estop_req_.load(std::memory_order_acquire); }
+  std::uint64_t paused_ticks() const { return paused_ticks_.load(std::memory_order_relaxed); }
   void setSource(std::unique_ptr<TargetSource> src);  ///< before run(), or from the RT thread
 
   /// One iteration, no waiting (tests / step-driven simulation).
@@ -141,6 +184,9 @@ class ControlLoop {
  private:
   void build_pipeline();
   void handle(const Command& c);
+  OperatorSource* operator_source(bool create);  ///< current or pending; creates a pending one if asked
+  void torque_on_at_present(std::uint32_t mask);
+  bool service_tick();  ///< lease handling at the start of a tick; true = paused, skip the tick
   void switch_source(std::unique_ptr<TargetSource> src);
   void housekeeping();
 
@@ -179,6 +225,13 @@ class ControlLoop {
   std::uint64_t coll_ticks_ = 0;
   bool coll_alerted_ = false;
   EdgeTrigger torque_off_edge_, overrun_edge_, bus_lost_edge_, overrun_risk_edge_;
+  enum Lease : int { kLeaseIdle, kLeaseRequested, kLeaseGranted, kLeaseDenied };
+  std::atomic<int> lease_{kLeaseIdle};
+  std::atomic<unsigned> lease_done_flags_{0};
+  std::atomic<bool> lease_released_{false};
+  std::array<char, 96> lease_why_{};
+  std::atomic<bool> estop_req_{false};
+  std::atomic<std::uint64_t> paused_ticks_{0};
 };
 
 }  // namespace johnny

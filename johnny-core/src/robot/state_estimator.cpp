@@ -111,7 +111,15 @@ void StateEstimator::estimate_core(const Inputs& in) {
     s.target[j] = jt->target();
     s.load[j] = jt->load();
     s.temp_c[j] = static_cast<std::int16_t>(sv.temperature());
+    s.slow_seq[j] = sv.slowSeq();
+    s.slow_errors[j] = sv.slowErrors();
     s.servo_status[j] = static_cast<std::uint8_t>(sv.status());
+    s.ticks[j] = static_cast<std::int16_t>(sv.presentTicks());
+    s.goal_ticks[j] = static_cast<std::int16_t>(jt->targetTicks());
+    s.servo_v[j] = static_cast<float>(sv.voltage());
+    s.servo_a[j] = static_cast<float>(sv.current());
+    if (sv.moving()) s.moving_joints |= 1u << j;
+    else s.moving_joints &= ~(1u << j);
     if (!jt->enabled()) continue;
     bool fault = !sv.online() || sv.status() != 0;
     if (fault) {
@@ -139,6 +147,12 @@ void StateEstimator::estimate_core(const Inputs& in) {
           break;
         default: break;
       }
+    }
+    if (sv.slowErrors() > 0 && !slow_err_alerted_[j]) {  // once per joint: the count is in the state / CSV log
+      slow_err_alerted_[j] = true;
+      std::snprintf(txt, sizeof txt, "%s (id %d) slow read dropped: %d C vs %d C", jt->name().c_str(), sv.id(),
+                    sv.lastRejectedTemp(), sv.temperature());
+      raise(AlertType::Log, Severity::Info, txt, sv.lastRejectedTemp(), j, sv.id());
     }
     if (joint_hot_[j].update(is_hot) == EdgeTrigger::Edge::Rising) {
       std::snprintf(txt, sizeof txt, "%s (id %d) %d C", jt->name().c_str(), sv.id(), sv.temperature());

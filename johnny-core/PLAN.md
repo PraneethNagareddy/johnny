@@ -70,16 +70,32 @@ Acceptance:
 - [ ] on the robot (on the gantry): stand 60 s, walk forward 0.1 m/s for 10 s, stop; no falls, no overruns
 - [~] sysid tool: step and chirp logs at 200+ Hz delivered to johnny-rl (`johnny-sysid` built, mock 200 Hz; robot run pending)
 
-## M4: Studio protocol v2 + GoalManager / planner WS
-Needs: **Praneeth's OK to replace `johnny_agent.py`**, and M3.
-Build: the WS :8765 + UART server (v1 commands unchanged, v2 additions); GoalManager; planner WS :8766;
-heartbeat; authority rules.
+## M4: Studio protocol v2 + GoalManager / planner WS **(Studio server built on the mock, 2026-12-22; robot pending)**
+Approved by Praneeth on 2026-12-22: johnny-core replaces `johnny_agent.py` for the bus. Built:
+- the Studio WS server on :8765 (`--studio`), with the agent's wire format and telemetry
+- OperatorSource, the bus service window and the authority rules
+- the v2 commands
+- GoalManager and the planner WS :8766
+
+Phase 2: the dock UART transport. Design: ARCHITECTURE.md §13.
 
 Acceptance:
-- [ ] Studio `tests/test_agent.py` passes against `johnny-core --mock` (pointed at its WS port)
-- [ ] Studio UI: connect, telemetry, set_joints, play_gesture and the bus tools all work on the robot
+- [x] the protocol-level agent test against `johnny-core --mock --studio`:
+      `tools/studio_protocol_test.py` (36 checks, all pass).
+  - It covers what `johnny-agent/tests/test_agent.py` checks in-process: square-pose zero, direction flip, and
+    the speed/acc reset.
+  - It also covers the smoke_ui flows: set position, registers, zero, config, wiggle, rest pose, gesture + stop
+    and scan, plus the v2 commands and the authority rules.
+  - `test_agent.py` itself imports johnny_agent.py and can't run against another process.
+- [x] 0 overruns on the mock with Studio connected and polling (20 Hz telemetry, bus tools, gestures)
+- [x] unit: wire prefix, operator motion rate-limited, lease pause / refuse while a skill runs, torque off wins,
+      server commands in-process (tests/test_studio.cpp)
+- [ ] `johnny-studio/tests/smoke_ui.py` against `johnny-core --mock --studio 8766`. Not run yet: it drives a
+      Studio server instance and writes Studio's settings file, and the owner's Studio.app was running.
+- [ ] Studio UI on the robot: connect, telemetry, set_joints, play_gesture, the bus tools, while walking (refusals)
+- [ ] dock UART (/dev/serial0, 921600) on the same handle()
 - [x] Goal tests: lifecycle events for every status; trained-range clamps reported; timeout and heartbeat → stand;
-      an operator goal preempts a planner goal (tests/test_goals.cpp, test_ws.cpp; GoalManager + :8766 need no OK)
+      an operator goal preempts a planner goal (tests/test_goals.cpp, test_ws.cpp)
 - [~] A scripted planner client (Python) runs "stand, walk, turn 90°, sit": on the mock ✓ (johnny-rl
       planner_bridge.py --demo, 2026-12-22); on the robot pending
 

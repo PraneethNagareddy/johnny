@@ -8,7 +8,10 @@
 //   johnny-core --config ... --hold --seconds 10             # Pi, hold pose (robot on a stand!)
 //   johnny-core ... --log /tmp/run.csv                       # per-tick CSV (+ .alerts.csv)
 //
-// Do not run while johnny-agent (Studio) owns the bus: `sudo systemctl stop johnny-agent` first.
+//   johnny-core ... --studio 8765                            # Studio protocol (johnny-agent's) on WS :8765
+//
+// Do not run while johnny-agent (Studio) owns the bus: `sudo systemctl stop johnny-agent` first. With --studio,
+// johnny-core replaces it (Studio connects to johnny-core on the same port).
 #include <atomic>
 #include <csignal>
 #include <cstdio>
@@ -24,6 +27,7 @@
 #include "skills/skill_manager.h"
 #include <thread>
 #include "goals/planner_server.h"
+#include "net/studio_server.h"
 
 using namespace johnny;
 
@@ -38,14 +42,15 @@ void usage() {
       "            [--calib-s 2] [--report-s 1] [--log run.csv] [--no-fall-detect] [--rt-config config/rt_loop.json]\n"
       "            [--collision-model johnny_collision.xml]   (MuJoCo builds: enables safety.self_collision)\n"
       "            [--kinematics kinematics.json] (enables estimation.foot_contact)\n"
-      "            [--skills config/skills.json] [--exports DIR] [--skill NAME [--vx --vy --yaw --depth --side]]\n"
-      "            [--planner PORT (8766; needs --skills)] [--planner-host 0.0.0.0] [--planner-token SECRET]");
+      "            [--skills config/skills.json] [--exports DIR] [--skill NAME [--vx --vy --yaw --depth --side]] [--no-chain]\n"
+      "            [--planner PORT (8766; needs --skills)] [--planner-host 0.0.0.0] [--planner-token SECRET]\n"
+      "            [--studio PORT (8765)] [--studio-host 0.0.0.0] [--studio-hz 20] [--studio-no-save]");
 }
 }  // namespace
 
 int main(int argc, char** argv) {
   try {
-    Args args(argc, argv, {"mock", "hold", "no-sync-read", "no-fall-detect", "help"});
+    Args args(argc, argv, {"mock", "hold", "no-sync-read", "no-fall-detect", "no-chain", "studio-no-save", "help"});
     if (args.has("help")) {
       usage();
       return 0;
@@ -102,6 +107,8 @@ int main(int argc, char** argv) {
       std::string list;
       for (auto& n : skills->names()) list += " " + n;
       std::printf("skills:%s\n", list.c_str());
+      if (args.has("no-chain")) skills->allow_chains = false;
+      if (!skills->allow_chains) std::printf("skills: transition chains OFF (a skill runs only if its posture holds now)\n");
     }
     ControlLoop loop(robot, sc, lo);
     if (args.has("kinematics")) {
@@ -160,6 +167,22 @@ int main(int argc, char** argv) {
       if (!planner->start(&err)) throw std::runtime_error("planner: " + err);
       std::printf("planner: ws://%s:%d\n", args.str("planner-host", "0.0.0.0").c_str(), planner->port());
     }
+    std::unique_ptr<StudioServer> studio;
+    if (args.has("studio")) {
+      StudioOptions so;
+      so.host = args.str("studio-host", "0.0.0.0");
+      so.port = static_cast<int>(args.num("studio", 8765));
+      so.telemetry_hz = args.num("studio-hz", 20);
+      so.config_path = cfg_path;
+      so.mock = mock;
+      // the mock's default config is the test fixture: keep Studio's edits in memory
+      so.save_config = !args.has("studio-no-save") && !(mock && !args.has("config"));
+      studio = std::make_unique<StudioServer>(robot, loop, skills.get(), so);
+      std::string err;
+      if (!studio->start(&err)) throw std::runtime_error("studio: " + err);
+      std::printf("studio: ws://%s:%d (%s, config %s%s)\n", so.host.c_str(), studio->port(), mock ? "MOCK" : "robot",
+                  cfg_path.c_str(), so.save_config ? "" : ", edits not saved");
+    }
     // --mock world: the mock IMU turns at the commanded yaw rate (so closed-loop turns work on the Mac)
     std::atomic<bool> world_stop{false};
     std::thread world;
@@ -175,6 +198,7 @@ int main(int argc, char** argv) {
     world_stop = true;
     if (world.joinable()) world.join();
     if (planner) planner->stop();
+    if (studio) studio->stop();
 
     bool any_torque = false;
     for (auto* j : robot.joints()) any_torque |= j->servo().torqueEnabled();

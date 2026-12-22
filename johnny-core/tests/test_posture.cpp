@@ -2,6 +2,7 @@
 // Instant classification (no debounce), motion hysteresis run along each labelled sequence as on the robot.
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cmath>
 #include <filesystem>
 #include <fstream>

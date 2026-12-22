@@ -59,7 +59,7 @@ Note: this directory is **not a git repository**, so nothing is committed. Run `
 1. ~~StandFromSit~~ (= getup from Sitting) ✓; ~~Scoot~~ ✓; ~~servo temperature / overload guards~~ ✓;
    ~~GoalManager + planner WS :8766~~ ✓ (2026-12-22).
 2. ~~UnexpectedContact stage~~ v1 ✓ (alert-only). Tune all guard / contact thresholds on the robot.
-3. Studio protocol v2 server (needs Praneeth's OK). (`loop_stats` ✓ on the planner port; `johnny-sysid` ✓ on the mock, run on the robot when the Pi is back.)
+3. ~~Studio protocol v2 server~~ ✓ on the mock (2026-12-22, approved); robot run + dock UART next. (`loop_stats` ✓ on the planner port; `johnny-sysid` ✓ on the mock, run on the robot when the Pi is back.)
 4. ROS 2 package (last).
 
 ## Known issues
@@ -159,3 +159,41 @@ Note: this directory is **not a git repository**, so nothing is committed. Run `
 - johnny-rl's `rl/fit_sysid.py` reads johnny-sysid/2 unchanged (mock files: bus ack 0.31 ms, read 0.45 ms). Convention
   recorded in each JSON; README "Sysid how-to" (static hold needs a real gravity load: arm-pitch ~0.7 rad from hanging).
 - Night summary from johnny-rl: `~/PycharmProjects/johnny-rl/rl/CORE_COLLAB_NIGHT_REPORT.md`.
+
+## 2026-12-22 evening — first real-robot walk attempt (hand-held): two fixes
+- **False overheat.** One slow reply said 62 C on right-ankle-pitch (joint 16, id 2). Before and after, it read 34 C. The guard
+  had no debounce, so the robot sat down. Fixed in two places:
+  - `Servo::applySlow` drops a whole slow reply if its temperature is > 100 C or jumps > 5 C from the last accepted value
+    (load and status come from the same frame and are just as suspect). A real, persistent step is still accepted after 3
+    replies that agree with each other.
+  - Dropped replies are counted per joint (`JohnnyState::slow_errors`), with one Info alert per joint ("slow read dropped").
+  - `ServoGuard::temperature` acts only after `confirm_reads` (default 3, settable in rt_loop.json) consecutive new slow-read
+    samples at or over the limit. Ticks with no new sample don't count.
+  - The CSV log now has `temp0..17`, `status0..17` and `slowerr0..17`.
+- **Root cause search:** no deterministic misattribution path was found. Each reply is checksum-checked, matched by servo ID,
+  and its length must equal the request's (fast 4 B vs slow 11 B), so a stray fast reply can't land in the slow block. The
+  register offsets are right (63 = temp at offset 3 of 60..70), and the buffers are per call. Remaining suspects:
+  - a corrupted frame that passes the 8-bit checksum (1 in 256);
+  - a second process on the same tty (johnny-agent still polling);
+  - a genuine glitch from the servo.
+
+  The new slowerr columns will tell these apart next time.
+- **No auto get-up chain.** A limp robot held by hand was classified `squatting`, so the plan was safe_sit -> getup -> walk.
+  `--no-chain`, or skills.json `"allow_transition_chains": false`, now rejects a request whose posture precondition doesn't
+  hold right now, and gives the chain it would have run. Run is also rejected unless walk is already running. Alert
+  reactions (relax, safe_sit) still fire.
+- Tests 109/109 (MuJoCo off: 107/107), warning-free (gtest's own char8_t warning aside).
+
+## 2026-12-22 late — M4: Studio protocol server (johnny-core replaces johnny-agent on the bus)
+- `johnny-core --studio 8765` speaks johnny-agent's protocol: hello, 20 Hz telemetry in the same shape plus a
+  `core` block, and every agent command. Studio needs no change. See ARCHITECTURE.md §13 for the design:
+  - OperatorSource for motion, through all the safety stages
+  - `ControlLoop::acquire_bus()`, a service window, for the register and calibration tools
+  - authority: refused while a skill runs; stop and torque-off always win
+  - v2: skill, velocity, estop, clear_faults, loop_stats
+- Calibration keeps the agent's square-pose and remap rules. A sign flip no longer mirrors min/max. The config
+  file is backed up once per session and written through a .tmp file.
+- `tools/studio_protocol_test.py`: 36/36 against `--mock --studio`, 0 overruns. The C++ tests are 113/113
+  (MuJoCo off: 111/111), warning-free.
+- Left: the dock UART transport, smoke_ui.py, the robot run, and the Studio mock-port clash (:8766 = planner;
+  proposed Studio `MOCK_PORT = 8767`).

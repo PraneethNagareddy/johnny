@@ -17,18 +17,24 @@ JohnnyState healthy() {
   }
   return s;
 }
+/// One new slow-read sample for every joint, then the guard.
+std::uint32_t sample(ServoGuard& g, JohnnyState& s, std::array<double, kNumJoints>& w) {
+  for (auto& q : s.slow_seq) ++q;
+  return g.temperature(s, w);
+}
 }  // namespace
 
 TEST(ServoGuard, TemperatureAlertsOnceLimpsArmsNeverLegs) {
   ServoGuard g;
+  g.params().confirm_reads = 1;  // the debounce has its own test
   JohnnyState s = healthy();
   std::array<double, kNumJoints> w{};
   w.fill(1.0);
-  EXPECT_EQ(g.temperature(s, w), 0u);
+  EXPECT_EQ(sample(g, s, w), 0u);
   EXPECT_EQ(g.n_events(), 0);
   s.temp_c[1] = 63;   // arm: over the limit
   s.temp_c[9] = 64;   // left knee: over the limit
-  std::uint32_t f = g.temperature(s, w);
+  std::uint32_t f = sample(g, s, w);
   EXPECT_TRUE(f & kFlagServoHot);
   ASSERT_EQ(g.n_events(), 2);
   EXPECT_EQ(g.event(0).type, AlertType::ServoOverheat);
@@ -36,26 +42,78 @@ TEST(ServoGuard, TemperatureAlertsOnceLimpsArmsNeverLegs) {
   EXPECT_EQ(g.event(1).joint, 9);
   EXPECT_EQ(w[1], 1.0);  // below shutdown: targets untouched
   g.clear_events();
-  g.temperature(s, w);
+  sample(g, s, w);
   EXPECT_EQ(g.n_events(), 0);  // once per joint
   s.temp_c[1] = 68;            // arm over shutdown -> limp (target = measured)
   s.temp_c[9] = 69;            // leg over shutdown -> never limped
-  g.temperature(s, w);
+  sample(g, s, w);
   EXPECT_DOUBLE_EQ(w[1], s.q[1]);
   EXPECT_EQ(w[9], 1.0);
   EXPECT_EQ(g.limp_joints(), 1u << 1);
   // re-armed only after cooling below limit - hyst
   s.temp_c[1] = 60;
-  g.temperature(s, w);
+  sample(g, s, w);
   s.temp_c[1] = 63;
   g.clear_events();
-  g.temperature(s, w);
+  sample(g, s, w);
   EXPECT_EQ(g.n_events(), 0);
   s.temp_c[1] = 55;
-  g.temperature(s, w);
+  sample(g, s, w);
   s.temp_c[1] = 63;
-  g.temperature(s, w);
+  sample(g, s, w);
   EXPECT_EQ(g.n_events(), 1);
+}
+
+TEST(ServoGuard, TemperatureNeedsConsecutiveSamples) {
+  // real robot 2026-12-22: a single 62 C sample on right-ankle-pitch (34 C before and after) sat a walking robot down
+  ServoGuard g;
+  ASSERT_EQ(g.params().confirm_reads, 3);
+  JohnnyState s = healthy();
+  std::array<double, kNumJoints> w{};
+  w.fill(1.0);
+  const int j = 16;  // right-ankle-pitch
+  s.temp_c[j] = 62;
+  EXPECT_EQ(sample(g, s, w), 0u);
+  EXPECT_EQ(sample(g, s, w), 0u);
+  s.temp_c[j] = 34;  // one good sample in between resets the count
+  EXPECT_EQ(sample(g, s, w), 0u);
+  s.temp_c[j] = 62;
+  EXPECT_EQ(sample(g, s, w), 0u);
+  // ticks without a new slow-read sample don't count, however many there are
+  for (int i = 0; i < 50; ++i) EXPECT_EQ(g.temperature(s, w), 0u);
+  EXPECT_EQ(sample(g, s, w), 0u);
+  EXPECT_EQ(g.n_events(), 0);
+  EXPECT_TRUE(sample(g, s, w) & kFlagServoHot);  // 3rd consecutive sample
+  ASSERT_EQ(g.n_events(), 1);
+  EXPECT_EQ(g.event(0).joint, j);
+  EXPECT_TRUE(g.temperature(s, w) & kFlagServoHot);  // stays hot between samples
+}
+
+TEST(Servo, SlowReadDropsImplausibleTemperatureJump) {
+  Servo sv(2, nullptr);
+  std::array<std::uint8_t, 11> r{};
+  r[2] = 112;  // 11.2 V
+  auto feed = [&](int t, int status = 0) {
+    r[3] = static_cast<std::uint8_t>(t);
+    r[5] = static_cast<std::uint8_t>(status);
+    return sv.applySlow(r.data());
+  };
+  EXPECT_TRUE(feed(34));
+  EXPECT_TRUE(feed(35));
+  EXPECT_FALSE(feed(62, 0x20));  // one bad frame: dropped whole (status too), counted
+  EXPECT_EQ(sv.temperature(), 35);
+  EXPECT_EQ(sv.status(), 0);
+  EXPECT_EQ(sv.slowErrors(), 1u);
+  EXPECT_EQ(sv.lastRejectedTemp(), 62);
+  EXPECT_TRUE(feed(34));
+  EXPECT_EQ(sv.slowSeq(), 3u);
+  EXPECT_FALSE(feed(200));  // impossible
+  // a real, persistent step is accepted after kTempConfirm agreeing replies
+  EXPECT_FALSE(feed(68));
+  EXPECT_FALSE(feed(68));
+  EXPECT_TRUE(feed(69));
+  EXPECT_EQ(sv.temperature(), 69);
+  EXPECT_EQ(sv.slowErrors(), 4u);
 }
 
 TEST(ServoGuard, OverloadSustainedEasesScriptedAlertsPolicy) {
@@ -130,7 +188,7 @@ TEST(ServoGuard, HotArmServoInTheLoopAlertsAndGoesLimp) {
   const int j = 1;  // an arm joint
   const int id = robot.joint(j).servo().id();
   robot.hardware().mock_port->servo(static_cast<std::uint8_t>(id))->temp = 68.5;
-  run(60);  // the slow round-robin read reaches every servo within ~1 s
+  run(120);  // each servo is read every ~N/servos_per_tick ticks; 3 replies to accept the step + 3 to confirm
   bool saw = false;
   for (auto& a : alerts)
     if (a.type == AlertType::ServoOverheat && a.severity == Severity::Critical && a.joint == j) saw = true;

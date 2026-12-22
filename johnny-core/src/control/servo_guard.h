@@ -1,6 +1,9 @@
 #pragma once
 // safety.servo_temperature_guard / safety.servo_overload_guard: per-joint servo protection in the RT layer.
 //  temperature (servo temp_c from the slow round-robin read):
+//    a joint counts as hot only after confirm_reads consecutive NEW slow-read samples (JohnnyState::slow_seq) at or
+//    over limit_c (real robot 2026-12-22: one bad sample sat down a walking robot); implausible jumps are already
+//    dropped by Servo::applySlow.
 //    >= limit_c    -> kFlagServoHot + ServoOverheat (Critical) once per joint (re-armed limit_c - hyst_c);
 //                     the SkillManager reacts to a hot LEG like a critical battery (stop first, then safe_sit)
 //    >= shutdown_c -> ARM joints go limp (target = measured q: no holding torque). Legs are never limped here:
@@ -32,6 +35,7 @@ struct GuardProfile {
 
 struct ServoGuardParams {
   int limit_c = 62, shutdown_c = 67, hyst_c = 5;  ///< STS3215 default self-protection: 70 C
+  int confirm_reads = 3;                          ///< consecutive slow-read samples over limit_c before acting
   double overload_frac = 0.9, overload_s = 1.0, clear_frac = 0.6;
   double backoff_rad = 0.05;
   double alert_cooldown_s = 10;  ///< per joint, on top of the clear_frac re-arm
@@ -62,6 +66,8 @@ class ServoGuard {
   void push(AlertType t, Severity s, int j, double v);
   ServoGuardParams p_;
   std::array<bool, kNumJoints> hot_alerted_{}, ovl_alerted_{};
+  std::array<std::uint32_t, kNumJoints> seen_seq_{};
+  std::array<int, kNumJoints> over_n_{};
   std::array<double, kNumJoints> ovl_time_{}, ovl_cool_{};
   std::uint32_t limp_ = 0, eased_ = 0;
   std::array<Event, kMaxEvents> ev_{};

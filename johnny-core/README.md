@@ -20,7 +20,7 @@ On-robot C++20 runtime for Johnny, the 18-DOF humanoid (Raspberry Pi 4B, 18× ST
 ## Build and test
 ```bash
 cmake -S . -B build && cmake --build build -j8     # fetches nlohmann_json + GoogleTest
-./build/johnny-tests                               # 73 tests; policy and collision goldens read
+./build/johnny-tests                               # 113 tests; policy and collision goldens read
                                                    # ../johnny-rl/rl/exports (skipped if missing)
 ```
 Options:
@@ -41,6 +41,10 @@ Options:
 # on the Pi (stop johnny-agent first; monitor only, no torque)
 ./build/johnny-bus-bench --port /dev/ttyACM0 --ids 1-18 --exclude 12 --cycles 1000 --slow
 ./build/johnny-core --config ~/johnny-agent/robot_config.json --rt-config config/rt_loop.json
+# Studio talks to johnny-core instead of johnny-agent (same port and protocol; stop johnny-agent first)
+./build/johnny-core --config ~/johnny-agent/robot_config.json --rt-config config/rt_loop.json \
+    --skills config/skills.json --no-chain --studio 8765
+../johnny-studio/.venv/bin/python tools/studio_protocol_test.py   # Mac: protocol acceptance vs --mock --studio
 tools/pi_acceptance.sh --minutes 10      # all PLAN.md M2 measurements in one go (monitor only, logs to acceptance-*/)
 ```
 

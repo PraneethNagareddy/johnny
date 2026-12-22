@@ -35,7 +35,13 @@ struct JohnnyState {
   std::array<double, kNumJoints> q{}, dq{}, target{}, load{};
   std::array<bool, kNumJoints> online{}, enabled{}, torque{};
   std::array<std::int16_t, kNumJoints> temp_c{};
+  std::array<std::uint32_t, kNumJoints> slow_seq{};     ///< per joint: accepted slow reads (a new temp_c sample)
+  std::array<std::uint32_t, kNumJoints> slow_errors{};  ///< per joint: slow replies dropped as implausible
   std::array<std::uint8_t, kNumJoints> servo_status{};
+  std::array<std::int16_t, kNumJoints> ticks{}, goal_ticks{};  ///< raw present / commanded goal position
+  std::array<float, kNumJoints> servo_v{}, servo_a{};          ///< servo supply V, current A (slow read)
+  std::uint32_t moving_joints = 0;                             ///< bit j = servo "moving" flag
+  std::uint64_t bus_errors = 0;                                ///< timeouts + missing replies + servo errors
   ImuState imu;
   bool imu_fresh = false;  ///< sample younger than 5 ms at estimation time
   BatteryStatus battery;

@@ -9,6 +9,8 @@ namespace johnny {
 
 void ServoGuard::reset() {
   hot_alerted_.fill(false);
+  seen_seq_.fill(0);
+  over_n_.fill(0);
   ovl_alerted_.fill(false);
   ovl_time_.fill(0);
   ovl_cool_.fill(0);
@@ -23,17 +25,23 @@ void ServoGuard::push(AlertType t, Severity s, int j, double v) {
 std::uint32_t ServoGuard::temperature(const JohnnyState& s, std::array<double, kNumJoints>& work) {
   std::uint32_t f = 0;
   limp_ = 0;
+  const int need = std::max(1, p_.confirm_reads);
   for (int j = 0; j < kNumJoints; ++j) {
-    if (!s.enabled[j] || !s.online[j]) continue;
+    if (!s.enabled[j] || !s.online[j]) {
+      over_n_[j] = 0;
+      continue;
+    }
     const int t = s.temp_c[j];
-    if (t >= p_.limit_c) {
-      f |= kFlagServoHot;
-      if (!hot_alerted_[j]) {
-        hot_alerted_[j] = true;
-        push(AlertType::ServoOverheat, Severity::Critical, j, t);
-      }
-    } else if (t < p_.limit_c - p_.hyst_c) {
-      hot_alerted_[j] = false;
+    if (s.slow_seq[j] != seen_seq_[j]) {  // a new slow-read sample for this joint
+      seen_seq_[j] = s.slow_seq[j];
+      over_n_[j] = t >= p_.limit_c ? std::min(over_n_[j] + 1, need) : 0;
+      if (t < p_.limit_c - p_.hyst_c) hot_alerted_[j] = false;
+    }
+    if (over_n_[j] < need) continue;
+    f |= kFlagServoHot;
+    if (!hot_alerted_[j]) {
+      hot_alerted_[j] = true;
+      push(AlertType::ServoOverheat, Severity::Critical, j, t);
     }
     if (t >= p_.shutdown_c && !is_leg_joint(j)) {
       work[j] = s.q[j];

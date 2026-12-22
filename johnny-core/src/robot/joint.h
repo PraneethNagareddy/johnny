@@ -15,6 +15,14 @@ class Joint {
   const std::string& name() const { return cfg_.name; }
   int index() const { return cfg_.index; }  ///< MJCF index 0..17
   const JointConfig& config() const { return cfg_; }
+  /// New calibration / limits (same servo id). Only while nothing else uses the joint (the loop paused).
+  void setConfig(const JointConfig& c) {
+    const int id = cfg_.id;
+    cfg_ = c;
+    cfg_.id = id;
+    target_ = cfg_.clamp(target_);
+    have_prev_ = false;
+  }
   Servo& servo() { return servo_; }
   const Servo& servo() const { return servo_; }
 

@@ -91,6 +91,14 @@ class Safety {
   /// ctrl range so safety never clips a target the policy expects to reach.
   void set_limits(const std::array<double, kNumJoints>& lo, const std::array<double, kNumJoints>& hi);
   void restore_limits() { lo_ = base_lo_, hi_ = base_hi_; }  ///< back to the robot_config limits
+  /// New robot_config limits (Studio update_joint / set_zero, applied while the loop is paused); also active now.
+  void set_base_limits(const RobotConfig& cfg) {
+    for (int j = 0; j < kNumJoints; ++j) {
+      base_lo_[j] = cfg.joints[j].min_rad;
+      base_hi_[j] = cfg.joints[j].max_rad;
+    }
+    restore_limits();
+  }
   const std::array<double, kNumJoints>& lo() const { return lo_; }
   const std::array<double, kNumJoints>& hi() const { return hi_; }
   SafetyConfig& config() { return sc_; }

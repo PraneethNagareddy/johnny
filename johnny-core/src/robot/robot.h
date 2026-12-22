@@ -58,6 +58,12 @@ class Robot {
   void stop();
 
   const RobotConfig& config() const { return cfg_; }
+  /// Studio calibration edits (zero / sign / limits; not id / bus). Only while the control loop is paused
+  /// (ControlLoop::acquire_bus) or not running.
+  void setJointConfig(int mjcf_index, const JointConfig& c) {
+    cfg_.joints.at(static_cast<std::size_t>(mjcf_index)) = c;
+    if (Joint* j = joint_ptrs_.at(static_cast<std::size_t>(mjcf_index))) j->setConfig(c);
+  }
   double dt() const { return opt_.dt; }
 
   const JointArray& joints() const { return joint_ptrs_; }  ///< MJCF order

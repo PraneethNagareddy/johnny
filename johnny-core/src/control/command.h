@@ -3,6 +3,8 @@
 #include <array>
 #include <cstdint>
 
+#include "joints/joint_map.h"
+
 namespace johnny {
 
 struct Command {
@@ -15,6 +17,10 @@ struct Command {
     Velocity,     ///< walking command (consumed by the skill layer); decays to 0 if not refreshed in 0.5 s
     Skill,        ///< SkillManager::request(skill, params); switches the loop to the skill manager
     SkillStop,    ///< stop the active skill safely (walk: zero velocity and stand; others: hold)
+    // Studio / operator motion (OperatorSource; refused while a skill that can't be taken over is running)
+    OperatorJoints,  ///< targets q[j] for the joints in `mask`; torque_on: torque those joints on (at present first)
+    OperatorTorque,  ///< torque_on true / false for the joints in `mask` (off: no longer driven)
+    OperatorHold,    ///< hold where we are: the torqued joints keep their measured pose (Studio "stop")
   };
   Kind kind = Kind::Monitor;
   double vx = 0, vy = 0, yaw = 0;
@@ -23,6 +29,10 @@ struct Command {
   double depth = 0;  ///< squat depth 0..1
   int side = 0;      ///< oneleg: +1 stand on left, -1 stand on right, 0 both feet
   std::uint32_t req_id = 0;  ///< echoed in SkillStatus::last_req_id (GoalManager correlation)
+  // Operator* parameters
+  std::array<double, kNumJoints> q{};  ///< MJCF rad
+  std::uint32_t mask = 0;              ///< bit j = MJCF joint j
+  bool torque_on = false;
 
   static Command make_skill(const char* name, double vx = 0, double vy = 0, double yaw = 0, double depth = 0,
                             int side = 0) {

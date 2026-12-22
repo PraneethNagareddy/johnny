@@ -83,10 +83,16 @@ class SkillManager final : public TargetSource {
   std::uint32_t limits_version() const override;
   bool fall_detection() const override;
   double rate_limit_rad_s() const override { return main_ ? main_->rate_limit_rad_s() : 0; }
+  /// Studio may take over only when nothing real runs: idle, Hold or Relax, no plan or queue pending (RT thread).
+  bool operator_may_take_over() const override;
 
   void set_estop(std::function<void()> f) { ctx_.estop = std::move(f); }
   int velocity_timeout_ticks = 25;  ///< 0.5 s at 50 Hz
   double handover_v = 0.2;          ///< walk <-> run matched speed (m/s)
+  /// false (skills.json "allow_transition_chains": false, or johnny-core --no-chain): a request whose posture
+  /// precondition doesn't hold right now is REJECTED instead of planning transitions (safe_sit -> getup -> walk).
+  /// For hand-held / first tests: nothing runs that wasn't asked for. Alert reactions (relax, safe_sit) still run.
+  bool allow_chains = true;
 
  private:
   struct Planned {

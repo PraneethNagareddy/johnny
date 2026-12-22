@@ -88,6 +88,7 @@ add_library(johnny STATIC
   src/goals/goal_manager.cpp
   src/goals/planner_server.cpp
   src/net/ws_server.cpp
+  src/net/studio_server.cpp
 )
 target_include_directories(johnny PUBLIC src)
 target_link_libraries(johnny PUBLIC nlohmann_json::nlohmann_json Threads::Threads)
@@ -134,7 +135,8 @@ if(JOHNNY_BUILD_TESTS)
     tests/test_servo_guard.cpp
     tests/test_contact.cpp
     tests/test_sysid.cpp
-    tests/test_odometry.cpp)
+    tests/test_odometry.cpp
+    tests/test_studio.cpp)
   if(JOHNNY_MUJOCO)
     target_sources(johnny-tests PRIVATE tests/test_collision.cpp)
   endif()

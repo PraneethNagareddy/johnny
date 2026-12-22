@@ -121,6 +121,7 @@ std::vector<std::string> SkillManager::load_config(const std::string& path, cons
     else
       warn.push_back("safe_sit: no pose and no squat export: not registered");
   }
+  allow_chains = j.value("allow_transition_chains", allow_chains);
   // per-skill guard profiles: {"sit": {"overload": "alert", "overload_s": 5, "arm_contact": false}}
   const nlohmann::json guards = j.value("guards", nlohmann::json::object());
   for (auto& [name, g] : guards.items()) {
@@ -156,6 +157,13 @@ std::string SkillManager::active() const {
   std::string s;
   for (Skill* a : active_) s += (s.empty() ? "" : "+") + std::string(a->name());
   return s.empty() ? "idle" : s;
+}
+
+bool SkillManager::operator_may_take_over() const {
+  if (!plan_.empty() || !queued_.empty()) return false;
+  for (Skill* a : active_)
+    if (a != hold_ && a->name() != "relax") return false;
+  return true;
 }
 
 std::string_view SkillManager::name() const { return main_ ? main_->name() : std::string_view("skills"); }
@@ -255,6 +263,16 @@ SkillManager::Result SkillManager::request(std::string_view n, const SkillParams
     publish(AlertType::Log, Severity::Warning, "skill " + std::string(n) + " " + r.str());
     return r;
   }
+  if (!allow_chains && !chain.empty()) {
+    std::string via;
+    for (Skill* c : chain) via += std::string(c->name()) + " -> ";
+    r.why.fail("posture %s: %s can't start; chains off (--no-chain)", std::string(to_string(s.posture)).c_str(),
+               std::string(t->name()).c_str());
+    r.why.fail("would run %s%s", via.c_str(), std::string(t->name()).c_str());
+    last_ = r;
+    publish(AlertType::Log, Severity::Warning, "skill " + std::string(n) + " " + r.str());
+    return r;
+  }
   // other preconditions: the first skill must be able to run now (posture checked by the plan)
   Skill* first = chain.empty() ? t : chain.front();
   Readiness ready = first->canRun(s);
@@ -274,6 +292,12 @@ SkillManager::Result SkillManager::request(std::string_view n, const SkillParams
   }
   // run starts only from a running walk (via the hand-over); from anything else walk comes first
   if (t->name() == "run" && !(main_ && (main_->name() == "walk" || main_->name() == "run"))) {
+    if (!allow_chains) {
+      r.why.fail("run needs a running walk; chains off: request walk first");
+      last_ = r;
+      publish(AlertType::Log, Severity::Warning, "skill " + std::string(n) + " " + r.str());
+      return r;
+    }
     if (Skill* w = find("walk")) chain.push_back(w);
   }
   r.chain.clear();

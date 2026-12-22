@@ -38,8 +38,8 @@ Repo: `/Users/nagareddy/CLionProjects/johnny-core`. Build/test: §14.
 | `battery` | OTHER | 10 Hz | INA226 over I2C, BatteryManager → `Seqlock<BatteryStatus>`, battery alerts |
 | `alerts` | OTHER | on demand | AlertBus dispatcher (calls the subscribers) |
 | `telemetry` | OTHER | on demand | drains the `JohnnyState` queue and alerts into the sinks |
-| `net` **[planned]** | OTHER | — | Studio WebSocket :8765 + UART, JSON protocol |
-| `planner` **[planned]** | OTHER | — | planner WebSocket :8766 → GoalManager (§10b) |
+| `studio` (+ worker, gesture) | OTHER | 20 Hz telemetry | Studio WebSocket :8765 (UART: phase 2), §13 |
+| `planner` | OTHER | ~50 Hz | planner WebSocket :8766 → GoalManager (§10b) |
 | `ros2` **[planned]** | OTHER | — | rclcpp executor (in the separate `johnny_ros2` node) |
 
 The RT thread never takes a lock and never allocates per tick. Data crosses threads only through
@@ -668,29 +668,60 @@ The safety-critical reactions happen in the RT safety layer within one tick. Ale
 
 ## 13. Studio protocol, telemetry and ROS 2
 
-- **Studio protocol v2 [planned, needs Praneeth's OK to replace the Pi agent]**: the same transports (WS :8765 and
-  newline-JSON on /dev/serial0 at 921600) and the same `{"type": ..., ...}` message forms as `johnny_agent.py`.
-  The acceptance test is `johnny-agent/tests/test_agent.py` passing against `johnny-core --mock`.
-  - **v1, kept unchanged:** ping, get_config, torque, set_position, set_joints, read_reg, read_all_regs,
-    write_reg, set_zero, update_joint, play_gesture, stop, scan, wiggle, go_pose, power.
-    - Motion commands (`set_position`, `set_joints`, `go_pose`, `play_gesture`) become a scripted TargetSource,
-      so they go through safety and the self-collision block.
-    - Bus/EEPROM tools (`read_reg`, `write_reg`, `set_zero`, `scan`, `wiggle`) run only in Idle/Service, inside
-      the RT thread's bus slot; they are refused while a skill is active.
-  - **v2, added:**
-    - `{"type":"skill","name":"walk","params":{...}}` → a goal with source operator; the reply carries the
-      Accepted/Rejected reasons
-    - `{"type":"velocity","vx":..,"vy":..,"yaw":..}`: decays to 0 if not refreshed within 0.5 s
-    - `{"type":"estop"}` / `{"type":"clear_faults"}`
-    - `{"type":"list_skills"}` → names, resources, canRun reasons
-    - `{"type":"loop_stats"}` → the stage-tree table as JSON (LoopStats)
-    - `{"type":"service","on":true}`: Service mode, needed for bus tools
-    - `{"type":"log","on":true,"path":...}`: CSV log on/off
-    - `goal_submit` / `goal_cancel` / `goal_list` (same schema as §10b)
-  - **Telemetry**, at 10 Hz:
-    - the existing fields
-    - `core: {state, skill, posture, motion, health, battery_pct, safety_flags, self_collision, loop: {tick_p99_us, overruns}}`
-    - alerts are pushed as `{"type":"event","alert":{type, severity, text, joint, value, t}}`
+- **Studio protocol [built: M4 phase 1, 2026-12-22; Praneeth approved replacing the Pi agent]**
+  (`src/net/studio_server.{h,cpp}`, `johnny-core --studio 8765`). johnny-core speaks johnny-agent's protocol on
+  WS :8765, so one process owns the servo bus, IMU and INA226, and Studio keeps working while Johnny walks.
+  - **Wire format:** exactly the agent's. `{"cmd", "rid", ...}` → `{"type": "reply", "rid", "ok", "result" | "error"}`.
+    `hello` on connect (also sent in answer to `{"cmd":"hello"}`), and `telemetry` at 20 Hz (`--studio-hz`).
+    Every message starts with `{"type": "<t>"`, like Python's `json.dumps`, because Studio's recorder and UART
+    framing test that prefix. `hello.agent` is `"johnny-agent"`, which Studio's discovery requires;
+    `impl: "johnny-core"` and `version: 2` are added.
+  - **Telemetry:** the agent's shape: `servos[]` (id, joint, ok, ticks, q, speed, load %, voltage, temp, status,
+    moving, current_ma, torque, goal_ticks, q_goal), `power` (bus_v, current_a, power_w, shunt_mv, energy_wh),
+    `imu` (quat, rpy_deg, gyro, accel), `gesture`, `bus_errors`, `system`.
+    It adds `core` (source, posture, motion, health, tilt, safety flags, battery %, faults, self-collision,
+    `studio_blocked` reason, loop timing and overruns, odometry, skill status). Servo values come from
+    `JohnnyState`, which now also carries raw/goal ticks, servo V/A, the moving flags and the bus error count.
+    The server thread reads the seqlock and never touches the bus.
+  - **Threads:** the WS thread answers fast commands at once. A worker thread runs the bus/config tools and the
+    `skill` wait. A gesture thread posts targets at 50 Hz.
+  - **Motion → `Command::Operator{Joints,Torque,Hold}` → `OperatorSource`** (scripted). These are `set_joints`,
+    `set_position` (joint ids), `go_pose`, `play_gesture` and `torque`.
+    - They go through every safety stage: rate limit 4 rad/s, joint limits, and the self-collision block.
+    - The source holds the joints that have torque on at their measured pose. A joint that is turned on gets
+      goal = present first, then torque on, so it never jumps to an old goal.
+    - Fall detection is off for this source (bench work; the agent had none).
+    - `speed`/`acc` of set_position are ignored: the loop writes acc = speed = 0.
+  - **Bus tools → service window:** `read_reg`, `write_reg`, `read_all_regs`, `scan`, `wiggle`, `set_zero`,
+    `update_joint`, and raw-tick `set_position` for ids not in the config.
+    - `ControlLoop::acquire_bus()` pauses the loop between ticks. No stage runs and nothing is published; the
+      servos hold their own goal. The worker then owns the StsBus and may change joint configs.
+    - `release_bus(flags)` reloads the safety base limits after a recalibration, and re-syncs the operator pose
+      (or resets acc/speed in monitor) after moves.
+    - A posted EStop aborts a running scan or wiggle (`service_abort()`).
+    - Scan restores the bus stats afterwards, so missing IDs are not counted as errors.
+  - **Authority:** `TargetSource::operator_may_take_over()`. SkillManager says yes only when idle, holding or
+    relaxed, with no plan or queue pending.
+    - While a skill runs, Studio motion, bus tools and gestures are **refused with the reason**. This is checked
+      twice: by the server, which gives the reason in the reply, and in the RT `handle()`.
+    - `stop` → `SkillStop` while a skill runs (walk: stop and stand), otherwise `OperatorHold` (hold where we are).
+    - `torque off` always wins. For all joints, or while a skill runs, it means `TorqueOff` → Monitor.
+    - An e-stop (`estop`) or a latched torque-off refuses motion until `clear_faults`.
+  - **Calibration (`set_zero`, `update_joint`):** these keep the agent's square-pose and remap semantics.
+    - Studio's smoke test needs a pure zero change to shift limits and startup/rest to the same physical spot.
+    - Not copied from the agent: **a sign flip keeps min/max** (they are MJCF angles), where the agent mirrored them.
+    - The file is written through a .tmp file and a rename, after one `robot_config.json.bak-<time>` copy per
+      session. With `--mock` and no `--config`, edits stay in memory.
+    - id/bus changes are saved and replied with `restart_required`.
+  - **v2 commands:** `skill {name, vx, vy, yaw, depth, side}` (waits for the SkillManager verdict and replies
+    accepted/queued, or an error with the reasons), `skill_stop`, `velocity`, `estop`, `clear_faults`,
+    `zero_heading` (a Studio display offset only), `loop_stats`, `skill_status`, `list_skills`.
+  - **Events:** `gesture_started/done/stopped` (plus `reason`), `overtemp` (from the ServoOverheat alert), `power`,
+    and every alert as `{"type": "event", "event": "alert", "alert": {type, severity, source, text, joint, ...}}`.
+  - **Not yet (phase 2):** the dock UART transport (/dev/serial0, 921600, newline JSON: same `handle()`), and
+    the Bluetooth Wi-Fi setup (stays in johnny-agent/ble_setup.py, which needs no bus).
+  - **Port clash:** Studio's built-in mock agent uses :8766, the planner's default. The proposed fix is on
+    Studio's side (`MOCK_PORT = 8767`), because johnny-rl's planner_bridge already uses 8766.
 - **TelemetryManager [built]:** the RT thread pushes every JohnnyState into a lock-free queue. The telemetry
   thread hands states and alerts to the sinks: `ConsoleSink`, and `CsvLogSink` (one row per tick with t,
   obs→write µs, phase timings, posture, IMU, battery, q, dq and targets, plus `.alerts.csv`).

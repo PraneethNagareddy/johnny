@@ -1,5 +1,7 @@
 #include "control/control_loop.h"
 
+#include <cstdio>
+
 #include "core/rt.h"
 #include "kinematics/kinematics.h"
 #ifdef JOHNNY_HAVE_MUJOCO
@@ -62,6 +64,8 @@ class SkillSourceRef final : public TargetSource {
   std::uint32_t limits_version() const override { return m_.limits_version(); }
   bool fall_detection() const override { return m_.fall_detection(); }
   double rate_limit_rad_s() const override { return m_.rate_limit_rad_s(); }
+  bool operator_may_take_over() const override { return m_.operator_may_take_over(); }
+  GuardProfile guard_profile() const override { return m_.guard_profile(); }
   TargetSource& target() { return m_; }
 
  private:
@@ -89,6 +93,45 @@ void HoldSource::enter(Robot& robot, const JohnnyState& s) {
 void HoldSource::step(const JohnnyState&, const Command&, JointTargets& desired, JointMask& drive) {
   desired = q_;
   drive = mask_;
+}
+
+void OperatorSource::enter(Robot& robot, const JohnnyState& s) {
+  for (int j = 0; j < kNumJoints; ++j) {
+    drive_[j] = s.online[j] && s.torque[j];
+    q_[j] = s.q[j];
+  }
+  robot.jointBus().prepareForControl();  // acc = speed = 0 (a Studio set_position / wiggle may have left them set)
+  apply_staged();
+}
+
+void OperatorSource::set(std::uint32_t mask, const std::array<double, kNumJoints>& q) {
+  for (int j = 0; j < kNumJoints; ++j)
+    if (mask & (1u << j)) staged_q_[j] = q[j];
+  staged_set_ |= mask;
+  staged_release_ &= ~mask;
+}
+
+void OperatorSource::release(std::uint32_t mask) {
+  staged_release_ |= mask;
+  staged_set_ &= ~mask;
+}
+
+void OperatorSource::apply_staged() {
+  for (int j = 0; j < kNumJoints; ++j) {
+    const std::uint32_t b = 1u << j;
+    if (staged_set_ & b) {
+      q_[j] = staged_q_[j];
+      drive_[j] = true;
+    }
+    if (staged_release_ & b) drive_[j] = false;
+  }
+  staged_set_ = staged_release_ = 0;
+}
+
+void OperatorSource::step(const JohnnyState& s, const Command&, JointTargets& desired, JointMask& drive) {
+  apply_staged();
+  for (int j = 0; j < kNumJoints; ++j) desired[j] = drive_[j] ? q_[j] : s.q[j];
+  drive = drive_;
 }
 
 ControlLoop::ControlLoop(Robot& robot, SafetyConfig sc, Options opt)
@@ -281,6 +324,7 @@ void ControlLoop::build_pipeline() {
       g.limit_c = p.value("limit_c", g.limit_c);
       g.shutdown_c = p.value("shutdown_c", g.shutdown_c);
       g.hyst_c = p.value("hyst_c", g.hyst_c);
+      g.confirm_reads = p.value("confirm_reads", g.confirm_reads);
       g.overload_frac = p.value("overload_frac", g.overload_frac);
       g.overload_s = p.value("overload_s", g.overload_s);
       g.clear_frac = p.value("clear_frac", g.clear_frac);
@@ -397,6 +441,8 @@ void ControlLoop::build_pipeline() {
     s.period_us = last_period_us_;
     s.overruns = static_cast<std::uint32_t>(rate_.overruns());
     for (int j = 0; j < kNumJoints; ++j) s.target[j] = robot_.joint(j).target();
+    const auto& bs = robot_.bus().stats();
+    s.bus_errors = bs.timeouts + bs.missing_replies + bs.servo_errors;
     robot_.state().publish();
   });
 
@@ -439,6 +485,7 @@ void ControlLoop::handle(const Command& c) {
   AlertBus& ab = robot_.alerts();
   switch (c.kind) {
     case Command::Kind::EStop:
+      estop_req_.store(false, std::memory_order_release);
       safety_.trigger_estop();
       ab.publish(Alert::make(AlertType::EStop, Severity::Critical, "control", "emergency stop"));
       break;
@@ -472,10 +519,145 @@ void ControlLoop::handle(const Command& c) {
         pending_ = std::make_unique<SkillSourceRef>(*skills_);
       skills_->on_command(c);
       break;
+    case Command::Kind::OperatorJoints:
+    case Command::Kind::OperatorTorque:
+    case Command::Kind::OperatorHold: {
+      const bool torque_off_cmd = c.kind == Command::Kind::OperatorTorque && !c.torque_on;
+      if (torque_off_cmd) {  // always wins; never refused
+        JointMask m{};
+        for (int j = 0; j < kNumJoints; ++j) m[j] = (c.mask >> j) & 1u;
+        robot_.jointBus().setTorque(false, m);
+        if (!source_->operator_may_take_over() || (pending_ && !pending_->operator_may_take_over())) {
+          robot_.jointBus().setTorque(false);  // a skill can't run on half its joints: everything off
+          pending_ = std::make_unique<MonitorSource>();
+        } else if (OperatorSource* op = operator_source(source_->name() == "hold")) {
+          op->release(c.mask);
+        }
+        break;
+      }
+      if (safety_.latched() & kFlagTorqueOff) {
+        ab.publish(Alert::make(AlertType::Log, Severity::Warning, "control", "operator: torque off latched, clear faults"));
+        break;
+      }
+      if (!source_->operator_may_take_over() || (pending_ && !pending_->operator_may_take_over())) {
+        ab.publish(Alert::make(AlertType::Log, Severity::Warning, "control", "operator motion refused: a skill is active"));
+        break;
+      }
+      if (c.kind == Command::Kind::OperatorHold) {
+        pending_ = std::make_unique<OperatorSource>();
+        break;
+      }
+      OperatorSource* op = operator_source(true);
+      const JohnnyState& s = robot_.state().current();
+      std::uint32_t m = c.mask;
+      for (int j = 0; j < kNumJoints; ++j)
+        if (!s.enabled[j]) m &= ~(1u << j);
+      if (c.kind == Command::Kind::OperatorJoints) {
+        if (c.torque_on) torque_on_at_present(m);
+        op->set(m, c.q);
+      } else {  // torque on: hold where they are
+        torque_on_at_present(m);
+        op->set(m, s.q);
+      }
+      break;
+    }
   }
 }
 
+OperatorSource* ControlLoop::operator_source(bool create) {
+  if (auto* p = dynamic_cast<OperatorSource*>(pending_.get())) return p;
+  if (!pending_)
+    if (auto* p = dynamic_cast<OperatorSource*>(source_.get())) return p;
+  if (!create) return nullptr;
+  pending_ = std::make_unique<OperatorSource>();
+  return static_cast<OperatorSource*>(pending_.get());
+}
+
+void ControlLoop::torque_on_at_present(std::uint32_t mask) {
+  // goal = present position first, then torque on: the servo must not jump to an old goal register
+  const JohnnyState& s = robot_.state().current();
+  JointMask m{};
+  bool any = false;
+  for (int j = 0; j < kNumJoints; ++j)
+    if ((mask >> j) & 1u && s.online[j] && !s.torque[j]) {
+      robot_.joint(j).setTarget(s.q[j]);
+      m[j] = any = true;
+    }
+  if (!any) return;
+  JointBus& jb = robot_.jointBus();
+  jb.writeTargets(m);
+  jb.setTorque(true, m);
+}
+
+bool ControlLoop::acquire_bus(int timeout_ms, std::string* why) {
+  int expect = kLeaseIdle;
+  if (!lease_.compare_exchange_strong(expect, kLeaseRequested)) {
+    if (why) *why = "bus service window already in use";
+    return false;
+  }
+  const Nanos deadline = now_ns() + static_cast<Nanos>(timeout_ms) * 1'000'000;
+  for (;;) {
+    int l = lease_.load(std::memory_order_acquire);
+    if (l == kLeaseGranted) return true;
+    if (l == kLeaseDenied) {
+      if (why) *why = lease_why_.data();
+      lease_.store(kLeaseIdle, std::memory_order_release);
+      return false;
+    }
+    if (now_ns() > deadline) {
+      expect = kLeaseRequested;
+      if (lease_.compare_exchange_strong(expect, kLeaseIdle)) {
+        if (why) *why = "control loop not answering (not running?)";
+        return false;
+      }
+      continue;  // granted / denied just now
+    }
+    sleep_until_ns(now_ns() + 1'000'000);
+  }
+}
+
+void ControlLoop::release_bus(unsigned flags) {
+  lease_done_flags_.fetch_or(flags, std::memory_order_relaxed);
+  lease_released_.store(true, std::memory_order_relaxed);
+  lease_.store(kLeaseIdle, std::memory_order_release);
+}
+
+bool ControlLoop::service_tick() {
+  int l = lease_.load(std::memory_order_acquire);
+  if (l == kLeaseRequested) {
+    const bool busy = !source_->operator_may_take_over() || (pending_ && !pending_->operator_may_take_over());
+    if (busy) {
+      std::snprintf(lease_why_.data(), lease_why_.size(), "refused: %.40s is active (stop it first)",
+                    std::string(source_->name()).c_str());
+      lease_.store(kLeaseDenied, std::memory_order_release);
+      return false;
+    }
+    lease_.store(kLeaseGranted, std::memory_order_release);
+    l = kLeaseGranted;
+  }
+  if (l == kLeaseGranted) {
+    paused_ticks_.fetch_add(1, std::memory_order_relaxed);
+    return true;
+  }
+  if (lease_released_.exchange(false, std::memory_order_acquire)) {
+    const unsigned f = lease_done_flags_.exchange(0, std::memory_order_relaxed);
+    if (f & kLeaseRecalibrated) safety_.set_base_limits(robot_.config());
+    if (f & (kLeaseMoved | kLeaseRecalibrated)) {
+      if (source_->name() == "monitor") {
+        try {
+          robot_.jointBus().prepareForControl();
+        } catch (const std::exception&) {
+        }
+      } else if (!pending_ && source_->operator_may_take_over()) {
+        pending_ = std::make_unique<OperatorSource>();  // re-sync the held pose to what the servos read now
+      }
+    }
+  }
+  return false;
+}
+
 void ControlLoop::tick() {
+  if (service_tick()) return;  // Studio owns the bus between ticks: nothing runs
   const Nanos t0 = now_ns();
   if (last_tick_t_) last_period_us_ = static_cast<float>(ns_to_us(t0 - last_tick_t_));
   last_tick_t_ = t0;
